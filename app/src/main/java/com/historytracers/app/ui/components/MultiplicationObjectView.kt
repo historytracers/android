@@ -47,7 +47,11 @@ fun rememberMultiplicationObject(): MultiplicationObject {
         ) {
             MultiplicationObject.CustomImage(customPath)
         } else {
-            val index = selectedIndex.coerceIn(0, MultiplicationTableObjects.lastIndex)
+            val index = if (selectedIndex == MULTIPLICATION_CUSTOM_OBJECT_INDEX) {
+                0
+            } else {
+                selectedIndex.coerceIn(0, MultiplicationTableObjects.lastIndex)
+            }
             MultiplicationObject.Emoji(MultiplicationTableObjects[index])
         }
     }

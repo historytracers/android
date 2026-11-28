@@ -42,6 +42,8 @@ import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.ButtonYellowDark
 import com.historytracers.app.ui.theme.FlagBlueDark
 import com.historytracers.app.ui.theme.FlagBlueLight
+import java.io.IOException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -87,14 +89,28 @@ fun WhereAreWeFromScreen(
     val allSectionsCompleted = whereAreWeFromAllSectionIds.all { it in nextLevelCompleted }
 
     var claimingLevel by remember { mutableStateOf(false) }
-    fun claimLevel() {
-        if (claimingLevel || "where_are_we_from" in claimedLevels) return
+    fun claimLevel(onClaimed: () -> Unit) {
+        if (claimingLevel) return
+        if ("where_are_we_from" in claimedLevels) {
+            onClaimed()
+            return
+        }
         claimingLevel = true
         scope.launch {
-            withContext(NonCancellable) {
-                preferences.claimLevel("where_are_we_from", 0)
+            try {
+                val claimed = withContext(NonCancellable) {
+                    preferences.claimWhereAreWeFromLevel(whereAreWeFromAllSectionIds)
+                }
+                if (claimed) {
+                    onClaimed()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: IOException) {
+                // The claim was not persisted; leave the flag unclaimed so the user can retry.
+            } finally {
+                claimingLevel = false
             }
-            claimingLevel = false
         }
     }
 
@@ -548,8 +564,7 @@ fun WhereAreWeFromScreen(
 
                 FilledIconButton(
                     onClick = {
-                        claimLevel()
-                        onNavigateToCongratulation()
+                        claimLevel { onNavigateToCongratulation() }
                     },
                     enabled = allSectionsCompleted,
                     modifier = Modifier

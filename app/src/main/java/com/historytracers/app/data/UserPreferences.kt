@@ -768,6 +768,29 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         return total
     }
 
+    /**
+     * Claims the Where Are We From level only when every required section is
+     * completed inside the same DataStore edit, so a claim cannot be written
+     * from a stale completion snapshot. Returns true when the level is claimed,
+     * including when it had already been claimed, and false while sections are
+     * still missing.
+     */
+    suspend fun claimWhereAreWeFromLevel(requiredSections: List<String>): Boolean {
+        var claimed = false
+        context.dataStore.edit { preferences ->
+            val levelClaims = preferences[CLAIMED_LEVELS_KEY] ?: emptySet()
+            if ("where_are_we_from" in levelClaims) {
+                claimed = true
+                return@edit
+            }
+            val completed = preferences[WHERE_ARE_WE_FROM_SECTIONS_KEY] ?: emptySet()
+            if (!requiredSections.all { it in completed }) return@edit
+            preferences[CLAIMED_LEVELS_KEY] = levelClaims + "where_are_we_from"
+            claimed = true
+        }
+        return claimed
+    }
+
     val seenNewHubs: Flow<Set<String>> = context.dataStore.data.map { preferences ->
         preferences[SEEN_NEW_HUBS_KEY] ?: emptySet()
     }

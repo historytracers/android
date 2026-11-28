@@ -42,6 +42,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -239,12 +240,14 @@ private fun OddOrEvenClassContent(
     val content = contentList.firstOrNull { it.id == contentId }
 
     val initialScore = remember { currentScore }
+    val latestScore by rememberUpdatedState(currentScore)
     var totalAwarded by remember { mutableIntStateOf(0) }
 
     fun award(points: Int) {
         if (points <= 0) return
+        val base = maxOf(latestScore, initialScore + totalAwarded)
         totalAwarded += points
-        onScoreChanged(initialScore + totalAwarded)
+        onScoreChanged(base + points)
     }
 
     var arrivalHandled by remember(contentId) { mutableStateOf(false) }

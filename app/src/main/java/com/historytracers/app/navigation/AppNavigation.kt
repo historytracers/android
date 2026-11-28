@@ -2727,12 +2727,11 @@ fun AppNavigation() {
                         )
                     }
                     val oddOrEvenClassBack: () -> Unit = {
-                        if (!navController.popBackStack(Screen.WhereAreWeFrom.route, false)) {
-                            navController.navigate(Screen.WhereAreWeFrom.route) {
-                                popUpTo(0) { inclusive = true }
-                                launchSingleTop = true
-                            }
-                        }
+                        navController.popBackToOrigin(
+                            Screen.LatestAddition.route,
+                            Screen.WhereAreWeFrom.route,
+                            fallback = Screen.WhereAreWeFrom.route
+                        )
                     }
                     composable(Screen.OddOrEvenClassIntro.route) {
                         OddOrEvenClassIntroductionScreen(

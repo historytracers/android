@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -48,7 +49,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
@@ -225,17 +225,11 @@ private fun SubjectButton(
     circleSize: Dp,
     modifier: Modifier = Modifier
 ) {
-    val emojiSize = when {
-        subject.icons.size >= 3 -> 24.sp
-        subject.icons.size == 2 -> 30.sp
-        else -> 38.sp
-    }
-
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(
+        BoxWithConstraints(
             modifier = Modifier
                 .size(circleSize)
                 .shadow(4.dp, CircleShape)
@@ -247,12 +241,23 @@ private fun SubjectButton(
                 },
             contentAlignment = Alignment.Center
         ) {
+            val baseSize = when {
+                subject.icons.size >= 3 -> 24.dp
+                subject.icons.size == 2 -> 30.dp
+                else -> 38.dp
+            }
+            val iconCount = subject.icons.size.coerceAtLeast(1)
+            val iconGap = 2.dp * (iconCount - 1)
+            val availablePerIcon = ((maxWidth - iconGap) / iconCount).coerceAtMost(maxHeight)
+            val fittedEmojiSize = with(LocalDensity.current) {
+                minOf(availablePerIcon, baseSize).toSp()
+            }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 subject.icons.forEach { icon ->
-                    Text(text = icon, fontSize = emojiSize)
+                    Text(text = icon, fontSize = fittedEmojiSize)
                 }
             }
         }

@@ -43,6 +43,7 @@ data class SettingsScreenStrings(
     val changeImage: String,
     val adjustImage: String,
     val customImageHint: String,
+    val customImageSaveError: String,
 )
 
 val EnSettingsScreenStrings = SettingsScreenStrings(
@@ -85,6 +86,7 @@ val EnSettingsScreenStrings = SettingsScreenStrings(
     changeImage = "Change Image",
     adjustImage = "Adjust Image",
     customImageHint = "Pinch to zoom and drag the image to choose the visible part.",
+    customImageSaveError = "Could not save the image. Please try again.",
 )
 
 val PtSettingsScreenStrings = SettingsScreenStrings(
@@ -127,6 +129,7 @@ val PtSettingsScreenStrings = SettingsScreenStrings(
     changeImage = "Alterar Imagem",
     adjustImage = "Ajustar Imagem",
     customImageHint = "Aproxime com dois dedos e arraste a imagem para escolher a parte vis\u00edvel.",
+    customImageSaveError = "N\u00e3o foi poss\u00edvel salvar a imagem. Tente novamente.",
 )
 
 val EsSettingsScreenStrings = SettingsScreenStrings(
@@ -169,6 +172,7 @@ val EsSettingsScreenStrings = SettingsScreenStrings(
     changeImage = "Cambiar Imagen",
     adjustImage = "Ajustar Imagen",
     customImageHint = "Pellizca para ampliar y arrastra la imagen para elegir la parte visible.",
+    customImageSaveError = "No se pudo guardar la imagen. Int\u00e9ntalo de nuevo.",
 )
 
 val LocalSettingsScreenStrings = staticCompositionLocalOf { EnSettingsScreenStrings }

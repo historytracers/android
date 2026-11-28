@@ -14,14 +14,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -54,6 +58,7 @@ import kotlin.math.max
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+private const val CUSTOM_IMAGE_PREFIX = "multiplication_object_"
 private const val CUSTOM_IMAGE_FILE = "multiplication_object.png"
 private const val CUSTOM_IMAGE_TEMP = "multiplication_object.tmp"
 private const val MAX_SOURCE_DIMENSION = 1600
@@ -120,25 +125,28 @@ private fun applyOrientation(bitmap: Bitmap, orientation: Int): Bitmap {
 }
 
 /**
- * Saves the cropped image to the app's private storage. The fixed file name is
- * intentional: only one custom multiplication image is kept at a time.
+ * Saves the cropped image to the app's private storage under a new file name.
+ * A fresh name per save keeps the image identity distinct, so image loaders do
+ * not keep showing the previous picture. Obsolete images are removed only after
+ * the replacement has been written successfully.
  */
 fun saveCustomMultiplicationImage(context: Context, bitmap: Bitmap): String {
-    val file = File(context.filesDir, CUSTOM_IMAGE_FILE)
     val temp = File(context.filesDir, CUSTOM_IMAGE_TEMP)
     FileOutputStream(temp).use { output ->
         if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) {
             throw IOException("Could not encode the multiplication image")
         }
     }
-    if (file.exists() && !file.delete()) {
-        temp.delete()
-        throw IOException("Could not replace the multiplication image")
-    }
+    val file = File.createTempFile(CUSTOM_IMAGE_PREFIX, ".png", context.filesDir)
     if (!temp.renameTo(file)) {
         temp.copyTo(file, overwrite = true)
         temp.delete()
     }
+    context.filesDir.listFiles { candidate ->
+        candidate != file &&
+            (candidate.name == CUSTOM_IMAGE_FILE ||
+                candidate.name.startsWith(CUSTOM_IMAGE_PREFIX))
+    }?.forEach { obsolete -> obsolete.delete() }
     return file.absolutePath
 }
 
@@ -152,102 +160,127 @@ fun CustomImageAdjustDialog(
     title: String,
     hint: String,
     onDismiss: () -> Unit,
-    onSave: (Bitmap) -> Unit
+    onSave: (Bitmap) -> Unit,
+    error: String? = null
 ) {
     val s = LocalUiStrings.current
     val density = LocalDensity.current
-    val square = 260.dp
-    val squarePx = with(density) { square.toPx() }
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
-
-    fun clampOffset(candidate: Offset, scaleValue: Float): Offset {
-        val baseScale = max(squarePx / bitmap.width, squarePx / bitmap.height)
-        val scaledWidth = bitmap.width * baseScale * scaleValue
-        val scaledHeight = bitmap.height * baseScale * scaleValue
-        val maxX = ((scaledWidth - squarePx) / 2f).coerceAtLeast(0f)
-        val maxY = ((scaledHeight - squarePx) / 2f).coerceAtLeast(0f)
-        return Offset(
-            candidate.x.coerceIn(-maxX, maxX),
-            candidate.y.coerceIn(-maxY, maxY)
-        )
-    }
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(24.dp),
             tonalElevation = 6.dp
         ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+            BoxWithConstraints(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
             ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Spacer(Modifier.height(12.dp))
-                Box(
-                    modifier = Modifier
-                        .size(square)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(androidx.compose.ui.graphics.Color.Black)
-                        .pointerInput(bitmap) {
-                            detectTransformGestures { _, pan, zoom, _ ->
-                                val newScale = (scale * zoom).coerceIn(1f, 4f)
-                                scale = newScale
-                                offset = clampOffset(offset + pan, newScale)
-                            }
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        bitmap = bitmap.asImageBitmap(),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .graphicsLayer(
-                                scaleX = scale,
-                                scaleY = scale,
-                                translationX = offset.x,
-                                translationY = offset.y
-                            )
+                val heightLimit = if (maxHeight.value.isFinite()) {
+                    (maxHeight - 220.dp).coerceAtLeast(96.dp)
+                } else {
+                    320.dp
+                }
+                val square = minOf(maxWidth, heightLimit, 320.dp)
+                val squarePx = with(density) { square.toPx() }
+
+                fun clampOffset(candidate: Offset, scaleValue: Float): Offset {
+                    val baseScale = max(squarePx / bitmap.width, squarePx / bitmap.height)
+                    val scaledWidth = bitmap.width * baseScale * scaleValue
+                    val scaledHeight = bitmap.height * baseScale * scaleValue
+                    val maxX = ((scaledWidth - squarePx) / 2f).coerceAtLeast(0f)
+                    val maxY = ((scaledHeight - squarePx) / 2f).coerceAtLeast(0f)
+                    return Offset(
+                        candidate.x.coerceIn(-maxX, maxX),
+                        candidate.y.coerceIn(-maxY, maxY)
                     )
                 }
-                Spacer(Modifier.height(8.dp))
-                Slider(
-                    value = scale,
-                    onValueChange = {
-                        scale = it
-                        offset = clampOffset(offset, it)
-                    },
-                    valueRange = 1f..4f
-                )
-                Text(
-                    text = hint,
-                    style = MaterialTheme.typography.bodySmall,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = onDismiss) {
-                        Text(s.common.cancel)
-                    }
-                    Button(
-                        onClick = {
-                            onSave(
-                                cropToSquare(
-                                    bitmap = bitmap,
-                                    scale = scale,
-                                    offset = offset,
-                                    displaySizePx = squarePx
-                                )
-                            )
-                        }
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(square)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(androidx.compose.ui.graphics.Color.Black)
+                            .pointerInput(bitmap) {
+                                detectTransformGestures { _, pan, zoom, _ ->
+                                    val newScale = (scale * zoom).coerceIn(1f, 4f)
+                                    scale = newScale
+                                    offset = clampOffset(offset + pan, newScale)
+                                }
+                            },
+                        contentAlignment = Alignment.Center
                     ) {
-                        Text(s.common.ok)
+                        Image(
+                            bitmap = bitmap.asImageBitmap(),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .graphicsLayer(
+                                    scaleX = scale,
+                                    scaleY = scale,
+                                    translationX = offset.x,
+                                    translationY = offset.y
+                                )
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Slider(
+                        value = scale,
+                        onValueChange = {
+                            scale = it
+                            offset = clampOffset(offset, it)
+                        },
+                        valueRange = 1f..4f
+                    )
+                    Text(
+                        text = hint,
+                        style = MaterialTheme.typography.bodySmall,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    val errorText = error
+                    if (errorText != null) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = errorText,
+                            style = MaterialTheme.typography.bodySmall,
+                            textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = onDismiss) {
+                            Text(s.common.cancel)
+                        }
+                        Button(
+                            onClick = {
+                                onSave(
+                                    cropToSquare(
+                                        bitmap = bitmap,
+                                        scale = scale,
+                                        offset = offset,
+                                        displaySizePx = squarePx
+                                    )
+                                )
+                            }
+                        ) {
+                            Text(s.common.ok)
+                        }
                     }
                 }
             }

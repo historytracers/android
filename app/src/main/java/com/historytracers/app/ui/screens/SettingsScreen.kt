@@ -61,8 +61,10 @@ import com.historytracers.app.ui.theme.SkinColorPalette
 import com.historytracers.app.ui.theme.parseHexColor
 import com.historytracers.app.calendar.CalendarType
 import java.io.File
+import java.io.IOException
 import java.text.DateFormat
 import java.util.Date
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -345,6 +347,8 @@ private fun MultiplicationImageSection(xs: SettingsScreenStrings) {
     val customPath by preferences.multiplicationCustomImage.collectAsState(initial = "")
     var pendingBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var showAdjust by remember { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
+    var saveError by remember { mutableStateOf<String?>(null) }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
@@ -456,19 +460,33 @@ private fun MultiplicationImageSection(xs: SettingsScreenStrings) {
             bitmap = bitmap,
             title = xs.adjustImage,
             hint = xs.customImageHint,
+            error = saveError,
             onDismiss = {
                 showAdjust = false
                 pendingBitmap = null
+                saveError = null
             },
             onSave = { cropped ->
-                scope.launch {
-                    val path = withContext(Dispatchers.IO) {
-                        saveCustomMultiplicationImage(context, cropped)
+                if (!saving) {
+                    saving = true
+                    saveError = null
+                    scope.launch {
+                        try {
+                            val path = withContext(Dispatchers.IO) {
+                                saveCustomMultiplicationImage(context, cropped)
+                            }
+                            preferences.setMultiplicationCustomImage(path)
+                            preferences.setMultiplicationObject(MULTIPLICATION_CUSTOM_OBJECT_INDEX)
+                            showAdjust = false
+                            pendingBitmap = null
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: IOException) {
+                            saveError = xs.customImageSaveError
+                        } finally {
+                            saving = false
+                        }
                     }
-                    preferences.setMultiplicationCustomImage(path)
-                    preferences.setMultiplicationObject(MULTIPLICATION_CUSTOM_OBJECT_INDEX)
-                    showAdjust = false
-                    pendingBitmap = null
                 }
             }
         )
