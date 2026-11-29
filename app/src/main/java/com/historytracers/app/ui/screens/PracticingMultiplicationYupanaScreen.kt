@@ -33,10 +33,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
+import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.features.practicingMultiplicationYupanaScreenStringsForLanguage
 import com.historytracers.app.ui.features.yupanaSharedStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
@@ -45,6 +47,9 @@ import kotlinx.coroutines.launch
 import kotlin.math.min
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
+
+private const val MULTIPLYING_YUPANA_SMARTPHONE_FILE = "5b189bef-24c7-4463-ba7d-611b07c1a2a7"
+private const val MULTIPLYING_YUPANA_CONTENT_ID = "b5928c25-adbc-45fc-aae1-21c483a1e541"
 
 private const val ROWS = 4
 private const val MIN_MULTIPLIER = 1
@@ -300,7 +305,11 @@ fun PracticingMultiplicationYupanaScreen(
             Surface(tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), horizontalArrangement = Arrangement.Start, verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onNavigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = s.common.back) }
-                    Text(text = ys.multiplyingWithYupana, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 8.dp))
+                    Text(text = ys.multiplyingWithYupana, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 8.dp).weight(1f))
+                    ScreenAudioButton(
+                        lessonId = MULTIPLYING_YUPANA_SMARTPHONE_FILE,
+                        contentId = MULTIPLYING_YUPANA_CONTENT_ID
+                    )
                 }
             }
             Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
