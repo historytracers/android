@@ -75,6 +75,7 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         private val WHO_AM_I_SCROLL_KEY = intPreferencesKey("who_am_i_scroll")
         private val UNIVERSE_EXPANSION_STEP_KEY = intPreferencesKey("universe_expansion_step")
         private val MULTIPLICATION_OBJECT_KEY = intPreferencesKey("multiplication_object")
+        private val MULTIPLICATION_CUSTOM_IMAGE_KEY = stringPreferencesKey("multiplication_custom_image")
         private val QUIPU_PRACTICE_STATE_KEY = stringPreferencesKey("quipu_practice_state")
         private val WORKOUT_SECTIONS_KEY = stringSetPreferencesKey("workout_sections")
         private val FIRST_STEPS_SECTIONS_KEY = stringSetPreferencesKey("first_steps_sections")
@@ -155,7 +156,8 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         private val STRING_PREFERENCE_NAMES = setOf(
             LANGUAGE_KEY.name, LAST_ROUTE_KEY.name, LAST_COMPLETED_DATE_KEY.name,
             SKIN_COLOR_KEY.name, QUIPU_PRACTICE_STATE_KEY.name, CALENDAR_KEY.name,
-            DRIVE_SYNC_ACCOUNT_KEY.name, DRIVE_SYNC_RESET_ACCOUNT_KEY.name
+            DRIVE_SYNC_ACCOUNT_KEY.name, DRIVE_SYNC_RESET_ACCOUNT_KEY.name,
+            MULTIPLICATION_CUSTOM_IMAGE_KEY.name
         )
         private val STRING_SET_PREFERENCE_NAMES = setOf(
             COMPLETED_DATES_KEY.name, STREAK_DAYS_KEY.name, WORKOUT_SECTIONS_KEY.name,
@@ -261,7 +263,7 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
     }
 
     val lastRoute: Flow<String> = context.dataStore.data.map { preferences ->
-        preferences[LAST_ROUTE_KEY] ?: "index"
+        preferences[LAST_ROUTE_KEY] ?: "subjects"
     }
 
     suspend fun setLastRoute(route: String) {
@@ -766,6 +768,29 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         return total
     }
 
+    /**
+     * Claims the Where Are We From level only when every required section is
+     * completed inside the same DataStore edit, so a claim cannot be written
+     * from a stale completion snapshot. Returns true when the level is claimed,
+     * including when it had already been claimed, and false while sections are
+     * still missing.
+     */
+    suspend fun claimWhereAreWeFromLevel(requiredSections: List<String>): Boolean {
+        var claimed = false
+        context.dataStore.edit { preferences ->
+            val levelClaims = preferences[CLAIMED_LEVELS_KEY] ?: emptySet()
+            if ("where_are_we_from" in levelClaims) {
+                claimed = true
+                return@edit
+            }
+            val completed = preferences[WHERE_ARE_WE_FROM_SECTIONS_KEY] ?: emptySet()
+            if (!requiredSections.all { it in completed }) return@edit
+            preferences[CLAIMED_LEVELS_KEY] = levelClaims + "where_are_we_from"
+            claimed = true
+        }
+        return claimed
+    }
+
     val seenNewHubs: Flow<Set<String>> = context.dataStore.data.map { preferences ->
         preferences[SEEN_NEW_HUBS_KEY] ?: emptySet()
     }
@@ -789,6 +814,20 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
     suspend fun setMultiplicationObject(objectIndex: Int) {
         context.dataStore.edit { preferences ->
             preferences[MULTIPLICATION_OBJECT_KEY] = objectIndex
+        }
+    }
+
+    /**
+     * Absolute path of the custom image the user cropped for the multiplication
+     * tables, or an empty string when no custom image was saved yet.
+     */
+    val multiplicationCustomImage: Flow<String> = context.dataStore.data.map { preferences ->
+        preferences[MULTIPLICATION_CUSTOM_IMAGE_KEY] ?: ""
+    }
+
+    suspend fun setMultiplicationCustomImage(path: String) {
+        context.dataStore.edit { preferences ->
+            preferences[MULTIPLICATION_CUSTOM_IMAGE_KEY] = path
         }
     }
 
