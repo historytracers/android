@@ -32,12 +32,16 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
+import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.features.complementToTenScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.ButtonYellowDark
 import com.historytracers.app.ui.theme.OnButtonYellow
 import kotlinx.coroutines.launch
 import com.historytracers.app.ui.components.safeOpenUri
+
+private const val COMPLEMENT_TO_TEN_SMARTPHONE_FILE = "8b6a967e-d3ab-4d02-b7f1-00ebee4865e8"
+private const val COMPLEMENT_TO_TEN_CONTENT_ID = "44b5143d-ed9c-4bec-b0ba-946f70f4b0f4"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -109,7 +113,11 @@ fun ComplementToTenScreen(
                     }
                     AutoSizeTitleText(
                         text = cs.title,
-                        modifier = Modifier.padding(start = 8.dp)
+                        modifier = Modifier.padding(start = 8.dp).weight(1f)
+                    )
+                    ScreenAudioButton(
+                        lessonId = COMPLEMENT_TO_TEN_SMARTPHONE_FILE,
+                        contentId = COMPLEMENT_TO_TEN_CONTENT_ID
                     )
                 }
             }

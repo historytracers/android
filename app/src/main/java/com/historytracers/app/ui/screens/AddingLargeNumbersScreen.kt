@@ -34,6 +34,7 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
+import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.features.AddingLargeNumbersScreenStrings
 import com.historytracers.app.ui.features.abacusWriteStringsForLanguage
 import com.historytracers.app.ui.features.addingLargeNumbersScreenStringsForLanguage
@@ -44,6 +45,9 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
+
+private const val ADDING_LARGE_NUMBERS_SMARTPHONE_FILE = "fc81f15b-94dc-481c-9c8e-a7ecdb0bc826"
+private const val ADDING_LARGE_NUMBERS_CONTENT_ID = "d4b3ba87-f9c5-4f9a-8f49-80c843f48942"
 
 private const val COLUMNS = 2
 private const val SOROBAN_UPPER = 1
@@ -281,7 +285,11 @@ fun AddingLargeNumbersScreen(
                     }
                     AutoSizeTitleText(
                         text = alns.title,
-                        modifier = Modifier.padding(start = 8.dp)
+                        modifier = Modifier.padding(start = 8.dp).weight(1f)
+                    )
+                    ScreenAudioButton(
+                        lessonId = ADDING_LARGE_NUMBERS_SMARTPHONE_FILE,
+                        contentId = ADDING_LARGE_NUMBERS_CONTENT_ID
                     )
                 }
             }
