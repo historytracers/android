@@ -35,6 +35,7 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
+import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.features.bodyExerciseStringsForLanguage
 import com.historytracers.app.ui.features.clapScreenStringsForLanguage
 import com.historytracers.app.ui.theme.parseHexColor
@@ -43,6 +44,9 @@ import androidx.compose.ui.graphics.nativeCanvas
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.historytracers.app.ui.components.safeOpenUri
+
+private const val CLAP_SMARTPHONE_FILE = "b157654b-280f-41d1-92eb-27bd71575cc0"
+private const val CLAP_CONTENT_ID = "d26e70c5-7501-4fbd-8981-d09c4a14ed3c"
 
 private fun buildAndroidPath(): Path {
     return Path().apply {
@@ -149,7 +153,11 @@ fun ClapScreen(
                     }
                     AutoSizeTitleText(
                         text = bs.exercisingHands,
-                        modifier = Modifier.padding(start = 8.dp)
+                        modifier = Modifier.padding(start = 8.dp).weight(1f)
+                    )
+                    ScreenAudioButton(
+                        lessonId = CLAP_SMARTPHONE_FILE,
+                        contentId = CLAP_CONTENT_ID
                     )
                 }
             }

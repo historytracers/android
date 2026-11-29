@@ -42,11 +42,15 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
+import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.features.bodyExerciseStringsForLanguage
 import com.historytracers.app.ui.theme.parseHexColor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.historytracers.app.ui.components.safeOpenUri
+
+private const val FEET_HANDS_SMARTPHONE_FILE = "9d5dfaf2-3c11-4bb8-8523-8178c243a300"
+private const val FEET_HANDS_CONTENT_ID = "96566e1b-3a04-44f8-b9cd-cf761d24b953"
 
 private enum class Mode { CLAP, STEPS, JUMPS }
 
@@ -248,7 +252,11 @@ fun FeetAndHandsScreen(
                 }
                 AutoSizeTitleText(
                     text = bs.exercisingFeetAndHands,
-                    modifier = Modifier.padding(start = 8.dp)
+                    modifier = Modifier.padding(start = 8.dp).weight(1f)
+                )
+                ScreenAudioButton(
+                    lessonId = FEET_HANDS_SMARTPHONE_FILE,
+                    contentId = FEET_HANDS_CONTENT_ID
                 )
             }
         }
