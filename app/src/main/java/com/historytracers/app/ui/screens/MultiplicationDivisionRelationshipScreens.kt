@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -457,21 +458,40 @@ private fun RelationshipCenteredLines(text: String) {
 private fun RelationshipCats(text: String) {
     val rows = remember(text) { text.lines().map { it.trim() } }
     val catFontSize = MaterialTheme.typography.bodyLarge.fontSize * 2f
+    val catRegex = remember { Regex(Regex.escape(RELATIONSHIP_CAT)) }
 
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        rows.forEach { row ->
-            if (row.isEmpty()) {
-                Spacer(Modifier.height(8.dp))
-            } else {
-                Text(
-                    text = row,
-                    fontSize = catFontSize,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        // Shrink the cats when a row holds many of them (for example the two
+        // rows of six), so every row stays on a single line on narrow screens
+        // and with large system font sizes.
+        val mostCats = remember(rows, catRegex) {
+            rows.maxOfOrNull { row -> catRegex.findAll(row).count() } ?: 0
+        }
+        val fontSize = if (mostCats > 1) {
+            val fontScale = LocalDensity.current.fontScale
+            val fitted = (maxWidth.value * 0.95f / (mostCats * 1.2f * fontScale)).sp
+            if (fitted.value < catFontSize.value) fitted else catFontSize
+        } else {
+            catFontSize
+        }
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            rows.forEach { row ->
+                if (row.isEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                } else {
+                    Text(
+                        text = row,
+                        fontSize = fontSize,
+                        maxLines = 1,
+                        softWrap = false,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         }
     }
