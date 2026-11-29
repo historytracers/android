@@ -33,12 +33,16 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
+import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.features.carryingScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.ButtonYellowDark
 import com.historytracers.app.ui.theme.OnButtonYellow
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
+
+private const val CARRYING_SMARTPHONE_FILE = "da3291d5-1fa5-4d1c-8997-050eb6ca74dd"
+private const val CARRYING_CONTENT_ID = "8b62af52-e23c-40fb-916e-5e50cbd3a35b"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -101,7 +105,11 @@ fun CarryingScreen(
                     }
                     AutoSizeTitleText(
                         text = rs.title,
-                        modifier = Modifier.padding(start = 8.dp)
+                        modifier = Modifier.padding(start = 8.dp).weight(1f)
+                    )
+                    ScreenAudioButton(
+                        lessonId = CARRYING_SMARTPHONE_FILE,
+                        contentId = CARRYING_CONTENT_ID
                     )
                 }
             }

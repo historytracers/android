@@ -39,6 +39,7 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
+import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.features.practicingAdditionYupanaScreenStringsForLanguage
 import com.historytracers.app.ui.features.yupanaSharedStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
@@ -47,6 +48,9 @@ import kotlinx.coroutines.launch
 import kotlin.math.min
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
+
+private const val PRACTICING_ADDITION_YUPANA_SMARTPHONE_FILE = "9ad2e59e-1129-4bd5-bd1a-7b7c9e05bc8f"
+private const val PRACTICING_ADDITION_YUPANA_CONTENT_ID = "9cf94a42-fb5d-4f71-8f95-4d6775a37108"
 
 private const val ROWS = 4
 private const val MAX_DIGIT_LEVEL = 9
@@ -499,7 +503,11 @@ fun PracticingAdditionYupanaScreen(
                     }
                     AutoSizeTitleText(
                         text = xs.practicingWithYupana,
-                        modifier = Modifier.padding(start = 8.dp)
+                        modifier = Modifier.padding(start = 8.dp).weight(1f)
+                    )
+                    ScreenAudioButton(
+                        lessonId = PRACTICING_ADDITION_YUPANA_SMARTPHONE_FILE,
+                        contentId = PRACTICING_ADDITION_YUPANA_CONTENT_ID
                     )
                 }
             }

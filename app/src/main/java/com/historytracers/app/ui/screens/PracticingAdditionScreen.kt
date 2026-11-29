@@ -34,6 +34,7 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
+import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.features.AbacusWriteStrings
 import com.historytracers.app.ui.features.HubTitleStrings
 import com.historytracers.app.ui.features.PlaceValueStrings
@@ -49,6 +50,8 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
 
+private const val PRACTICING_ADDITION_SMARTPHONE_FILE = "c56578e8-a850-4404-96b9-b6689898f035"
+private const val PRACTICING_ADDITION_CONTENT_ID = "d02aad3c-741f-44d6-a406-816c3e8f1a04"
 
 private const val COLUMNS = 9
 private const val SOROBAN_UPPER = 1
@@ -314,7 +317,11 @@ fun PracticingAdditionScreen(
                     }
                     AutoSizeTitleText(
                         text = pas.practicingAddition,
-                        modifier = Modifier.padding(start = 8.dp)
+                        modifier = Modifier.padding(start = 8.dp).weight(1f)
+                    )
+                    ScreenAudioButton(
+                        lessonId = PRACTICING_ADDITION_SMARTPHONE_FILE,
+                        contentId = PRACTICING_ADDITION_CONTENT_ID
                     )
                 }
             }

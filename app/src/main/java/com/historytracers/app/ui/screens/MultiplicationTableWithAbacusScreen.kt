@@ -33,6 +33,7 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
+import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.features.abacusWriteStringsForLanguage
 import com.historytracers.app.ui.features.hubTitleStringsForLanguage
 import com.historytracers.app.ui.features.miscStringsForLanguage
@@ -41,6 +42,9 @@ import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.OnButtonYellow
 import kotlinx.coroutines.delay
 import com.historytracers.app.ui.components.safeOpenUri
+
+private const val MULTIPLICATION_TABLE_ABACUS_SMARTPHONE_FILE = "de11dc80-9dc3-4e3b-8ee3-42aa4ef150d4"
+private const val MULTIPLICATION_TABLE_ABACUS_CONTENT_ID = "b0baa7e3-cdd2-4c9d-9fae-067286e8da10"
 
 private const val COLUMNS = 9
 private const val SOROBAN_UPPER = 1
@@ -121,7 +125,6 @@ fun MultiplicationTableWithAbacusScreen(
     var showSourcesMenu by remember { mutableStateOf(false) }
     var showMainTextSubmenu by remember { mutableStateOf(false) }
     var showJessicaSubmenu by remember { mutableStateOf(false) }
-    var showWhatIsItDialog by remember { mutableStateOf(false) }
 
     val currentResult = selectedNumber.toLong() * currentStep.toLong()
     val equationText = if (currentStep > 0) "$currentStep \u00D7 $selectedNumber = $currentResult" else ""
@@ -192,7 +195,11 @@ fun MultiplicationTableWithAbacusScreen(
                     }
                     AutoSizeTitleText(
                         text = mcs.multiplicationTableWithAbacus,
-                        modifier = Modifier.padding(start = 8.dp)
+                        modifier = Modifier.padding(start = 8.dp).weight(1f)
+                    )
+                    ScreenAudioButton(
+                        lessonId = MULTIPLICATION_TABLE_ABACUS_SMARTPHONE_FILE,
+                        contentId = MULTIPLICATION_TABLE_ABACUS_CONTENT_ID
                     )
                 }
             }
@@ -518,35 +525,6 @@ fun MultiplicationTableWithAbacusScreen(
                     }
                 }
 
-                Spacer(Modifier.height(24.dp))
-
-                FilledIconButton(
-                    onClick = { showWhatIsItDialog = true },
-                    modifier = Modifier.size(96.dp),
-                    shape = CircleShape,
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = ButtonYellow
-                    )
-                ) {
-                    Text(
-                        text = "?",
-                        style = MaterialTheme.typography.displayLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = OnButtonYellow
-                    )
-                }
-
-                Spacer(Modifier.height(24.dp))
-
-                Text(
-                    text = xs.whatIsIt,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Normal,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 32.dp)
-                )
-
                 Spacer(Modifier.height(12.dp))
             }
         }
@@ -646,19 +624,6 @@ fun MultiplicationTableWithAbacusScreen(
                 )
             }
         }
-    }
-
-    if (showWhatIsItDialog) {
-        AlertDialog(
-            onDismissRequest = { showWhatIsItDialog = false },
-            title = { Text(xs.whatIsIt) },
-            text = { Text(xs.multiplicationTableDescription) },
-            confirmButton = {
-                TextButton(onClick = { showWhatIsItDialog = false }) {
-                    Text(s.common.ok)
-                }
-            }
-        )
     }
 }
 

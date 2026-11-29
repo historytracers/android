@@ -34,6 +34,7 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
+import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.features.bodyExerciseStringsForLanguage
 import com.historytracers.app.ui.features.miscStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
@@ -44,6 +45,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
+
+private const val EXERCISING_MULTIPLICATION_SMARTPHONE_FILE = "ce9a05a1-14e4-4e61-81f9-68a07b0b0c45"
+private const val EXERCISING_MULTIPLICATION_CONTENT_ID = "a50253c2-c8ad-4374-95e9-47661834102f"
 
 private fun buildHandPath(): Path {
     return Path().apply {
@@ -448,7 +452,11 @@ fun RelationshipScreen(
                     }
                     AutoSizeTitleText(
                         text = bs.exercisingMultiplication,
-                        modifier = Modifier.padding(start = 8.dp)
+                        modifier = Modifier.padding(start = 8.dp).weight(1f)
+                    )
+                    ScreenAudioButton(
+                        lessonId = EXERCISING_MULTIPLICATION_SMARTPHONE_FILE,
+                        contentId = EXERCISING_MULTIPLICATION_CONTENT_ID
                     )
                 }
             }

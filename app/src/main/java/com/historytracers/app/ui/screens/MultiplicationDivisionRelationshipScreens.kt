@@ -20,9 +20,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -457,21 +461,60 @@ private fun RelationshipCenteredLines(text: String) {
 private fun RelationshipCats(text: String) {
     val rows = remember(text) { text.lines().map { it.trim() } }
     val catFontSize = MaterialTheme.typography.bodyLarge.fontSize * 2f
+    val textMeasurer = rememberTextMeasurer()
+    val density = LocalDensity.current
 
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        rows.forEach { row ->
-            if (row.isEmpty()) {
-                Spacer(Modifier.height(8.dp))
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        // Shrink the cats when a row holds many of them (for example the two
+        // rows of six), so every row stays on a single line on narrow screens
+        // and with large system font sizes. The widest row is measured with the
+        // same measurer the Text uses, so separators (spaces) and wide glyphs
+        // are counted exactly instead of being estimated.
+        val fontSize = remember(rows, maxWidth, density, catFontSize, textMeasurer) {
+            val availableWidth = with(density) { maxWidth.toPx() }
+            val rowTexts = rows.filter { it.isNotEmpty() }
+            if (availableWidth <= 0f || rowTexts.isEmpty()) {
+                catFontSize
             } else {
-                Text(
-                    text = row,
-                    fontSize = catFontSize,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                var candidate = catFontSize
+                var attempts = 0
+                while (attempts < 4) {
+                    val widest = rowTexts.maxOf { row ->
+                        textMeasurer.measure(
+                            text = AnnotatedString(row),
+                            style = TextStyle(fontSize = candidate),
+                            maxLines = 1,
+                            softWrap = false
+                        ).size.width
+                    }
+                    if (widest <= availableWidth) break
+                    // 2% safety margin so rounding never clips the row.
+                    candidate = (candidate.value * (availableWidth / widest) * 0.98f)
+                        .coerceAtLeast(1f)
+                        .sp
+                    attempts++
+                }
+                if (candidate.value < catFontSize.value) candidate else catFontSize
+            }
+        }
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            rows.forEach { row ->
+                if (row.isEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                } else {
+                    Text(
+                        text = row,
+                        fontSize = fontSize,
+                        maxLines = 1,
+                        softWrap = false,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         }
     }

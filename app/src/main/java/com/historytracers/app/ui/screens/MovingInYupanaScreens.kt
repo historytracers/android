@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.historytracers.app.data.UserPreferences
@@ -40,10 +41,18 @@ import com.historytracers.app.ui.components.drawHandNumbers
 import com.historytracers.app.ui.components.drawOneHand
 import com.historytracers.app.ui.components.drawYupanaRow
 import com.historytracers.app.ui.components.getMarkersForDigit
+import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.features.movingInYupanaScreenStringsForLanguage
 import com.historytracers.app.ui.features.yupanaSharedStringsForLanguage
 import com.historytracers.app.ui.theme.parseHexColor
 import com.historytracers.app.ui.components.safeOpenUri
+
+private const val MOVING_YUPANA_SMARTPHONE_FILE = "f7a6071d-b257-4e07-bba0-a4c15c43ace2"
+private const val ISKAY_CONTENT_ID = "3c133b0f-12f8-43fe-87f7-b94ed2a64e94"
+private const val KIMSA_CONTENT_ID = "c29e24ae-e1cc-4f2c-b7f2-c8c30496b3c8"
+private const val PISQA_CONTENT_ID = "06d78b90-63c4-4804-99da-bf95e93127df"
+private const val PICHANA_CONTENT_ID = "c4187516-c4fc-46ef-9cc4-9b24704da99f"
+private const val KINKIN_CONTENT_ID = "a362b162-26d7-4cf3-89bf-4ee72b60fffe"
 
 private const val ORIGINAL_TEXT_URL = "https://www.historytracers.org/index.html?page=class_content&arg=c742c649-bf12-4d3f-ba8c-52f91455fc95"
 private const val DHAVIT_PREM_URL = "https://www.researchgate.net/publication/334520917_TAWA_PUKLLAY_-_LA_ARITMETICA_INCA_DE_RECONOCIMIENTO_DE_FORMAS_Y_MOVIMIENTOS_OPERABLE_EN_PARALELO_Y_QUE_NO_REQUIERE_CALCULOS_NUMERICOS_MENTALES"
@@ -59,6 +68,7 @@ fun IskayMovementScreen(
 ) {
     val xs = movingInYupanaScreenStringsForLanguage(LocalAppLanguage.current)
     YupanaMovementContent(
+        contentId = ISKAY_CONTENT_ID,
         title = xs.iskayTitle,
         description = xs.iskayDescription,
         equation = xs.iskayEquation,
@@ -94,6 +104,7 @@ fun KimsaMovementScreen(
 ) {
     val xs = movingInYupanaScreenStringsForLanguage(LocalAppLanguage.current)
     YupanaMovementContent(
+        contentId = KIMSA_CONTENT_ID,
         title = xs.kimsaTitle,
         description = xs.kimsaDescription,
         equation = xs.kimsaEquation,
@@ -131,6 +142,7 @@ fun PisqaMovementScreen(
 ) {
     val xs = movingInYupanaScreenStringsForLanguage(LocalAppLanguage.current)
     YupanaMovementContent(
+        contentId = PISQA_CONTENT_ID,
         title = xs.pisqaTitle,
         description = xs.pisqaDescription,
         equation = xs.pisqaEquation,
@@ -179,6 +191,7 @@ fun PichanaMovementScreen(
     val movedLeftValue = if (useFirstOption) 3 else 5
 
     YupanaMovementContent(
+        contentId = PICHANA_CONTENT_ID,
         title = xs.pichanaTitle,
         description = xs.pichanaDescription,
         equation = if (useFirstOption) xs.pichanaEquation12 else xs.pichanaEquation23,
@@ -230,6 +243,7 @@ fun KinkinMovementScreen(
 ) {
     val xs = movingInYupanaScreenStringsForLanguage(LocalAppLanguage.current)
     YupanaMovementContent(
+        contentId = KINKIN_CONTENT_ID,
         title = xs.kinkinTitle,
         description = xs.kinkinDescription,
         equation = xs.kinkinEquation,
@@ -258,6 +272,7 @@ fun KinkinMovementScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun YupanaMovementContent(
+    contentId: String,
     title: String,
     description: String,
     equation: String,
@@ -338,11 +353,23 @@ private fun YupanaMovementContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(title) },
+                title = {
+                    Text(
+                        text = title,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = s.common.back)
                     }
+                },
+                actions = {
+                    ScreenAudioButton(
+                        lessonId = MOVING_YUPANA_SMARTPHONE_FILE,
+                        contentId = contentId
+                    )
                 }
             )
         }

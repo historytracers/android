@@ -34,6 +34,7 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
+import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.features.AbacusWriteStrings
 import com.historytracers.app.ui.features.HubTitleStrings
 import com.historytracers.app.ui.features.MultiplyingWithoutLimitsScreenStrings
@@ -50,6 +51,9 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
+
+private const val MULTIPLYING_WITHOUT_LIMITS_SMARTPHONE_FILE = "d3e40a9c-1666-4907-b7f4-6ccc3e0a60e8"
+private const val MULTIPLYING_WITHOUT_LIMITS_CONTENT_ID = "7bd66559-6319-47cc-9a34-a5a1c20a2eed"
 
 private const val COLUMNS = 9
 private const val SOROBAN_UPPER = 1
@@ -408,7 +412,11 @@ fun MultiplyingWithoutLimitsScreen(
                 }
                 AutoSizeTitleText(
                     text = ms.mw3Title,
-                    modifier = Modifier.padding(start = 8.dp)
+                    modifier = Modifier.padding(start = 8.dp).weight(1f)
+                )
+                ScreenAudioButton(
+                    lessonId = MULTIPLYING_WITHOUT_LIMITS_SMARTPHONE_FILE,
+                    contentId = MULTIPLYING_WITHOUT_LIMITS_CONTENT_ID
                 )
             }
         }

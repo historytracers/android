@@ -45,11 +45,13 @@ import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.components.MarkdownText
+import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.features.practicingSubtractionTypedScreenStringsForLanguage
 import kotlin.random.Random
 
 private const val SUB_TYPED_SMARTPHONE_FILE = "d34954f9-220e-416f-bcfc-8f8ab3d06c72"
+private const val SUB_TYPED_CONTENT_ID = "38cbfb00-c683-41b0-a22b-da2b571f2555"
 private const val SUB_TYPED_ORIGINAL_TEXT_URL =
     "https://www.historytracers.org/index.html?page=class_content&arg=cc21bf40-cb71-4f3c-a82a-8785f5d97611"
 private const val SUB_TYPED_DIGITS = 3
@@ -911,7 +913,11 @@ fun PracticingSubtractionTypedScreen(
                     }
                     AutoSizeTitleText(
                         text = xs.title,
-                        modifier = Modifier.padding(start = 8.dp)
+                        modifier = Modifier.padding(start = 8.dp).weight(1f)
+                    )
+                    ScreenAudioButton(
+                        lessonId = SUB_TYPED_SMARTPHONE_FILE,
+                        contentId = SUB_TYPED_CONTENT_ID
                     )
                 }
             }

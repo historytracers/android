@@ -38,6 +38,7 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
+import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.features.bodyExerciseStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.OnButtonYellow
@@ -46,6 +47,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
+
+private const val EXERCISING_ADDITION_SMARTPHONE_FILE = "17d2f17e-bb6a-4058-9caa-4d05353758c7"
+private const val EXERCISING_ADDITION_CONTENT_ID = "223d60dc-f520-46fb-bba1-8479e95bc9c5"
 
 private fun buildHandPath(): Path {
     return Path().apply {
@@ -347,7 +351,11 @@ fun ExercisingAdditionScreen(
                     }
                     AutoSizeTitleText(
                         text = bs.exercisingAddition,
-                        modifier = Modifier.padding(start = 8.dp)
+                        modifier = Modifier.padding(start = 8.dp).weight(1f)
+                    )
+                    ScreenAudioButton(
+                        lessonId = EXERCISING_ADDITION_SMARTPHONE_FILE,
+                        contentId = EXERCISING_ADDITION_CONTENT_ID
                     )
                 }
             }

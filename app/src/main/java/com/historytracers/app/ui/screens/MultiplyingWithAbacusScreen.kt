@@ -34,6 +34,7 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
+import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.features.AbacusWriteStrings
 import com.historytracers.app.ui.features.HubTitleStrings
 import com.historytracers.app.ui.features.MwStrings
@@ -48,6 +49,9 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
+
+private const val MULTIPLYING_WITH_ABACUS_SMARTPHONE_FILE = "918275b8-ce79-44ad-9e81-827cca360465"
+private const val MULTIPLYING_WITH_ABACUS_CONTENT_ID = "de685289-9fc8-4537-8e60-fc22c9bd7d75"
 
 private const val COLUMNS = 9
 private const val SOROBAN_UPPER = 1
@@ -312,7 +316,11 @@ fun MultiplyingWithAbacusScreen(
                     }
                     AutoSizeTitleText(
                         text = ms.multiplyingWithAbacusDescription,
-                        modifier = Modifier.padding(start = 8.dp)
+                        modifier = Modifier.padding(start = 8.dp).weight(1f)
+                    )
+                    ScreenAudioButton(
+                        lessonId = MULTIPLYING_WITH_ABACUS_SMARTPHONE_FILE,
+                        contentId = MULTIPLYING_WITH_ABACUS_CONTENT_ID
                     )
                 }
             }
