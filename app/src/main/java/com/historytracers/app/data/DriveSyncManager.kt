@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.data
 
+import android.accounts.Account
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import com.google.android.gms.auth.GoogleAuthException
-import com.google.android.gms.auth.GoogleAuthUtil
-import com.google.android.gms.auth.UserRecoverableAuthException
-import com.google.android.gms.auth.api.signin.GoogleSignIn
-import com.google.android.gms.auth.api.signin.GoogleSignInAccount
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.auth.api.identity.AuthorizationClient
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.AuthorizationResult
+import com.google.android.gms.auth.api.identity.ClearTokenRequest
+import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.common.api.Scope
@@ -20,7 +21,9 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 import java.time.Instant
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
@@ -45,17 +48,27 @@ enum class PendingResetChoice { APPLY, KEEP_BACKUP }
 data class DriveSyncResult(
     val success: Boolean,
     val error: DriveSyncError? = null,
-    val recoverIntent: Intent? = null,
+    /** Consent screen to show when [DriveSyncError.PERMISSION_REQUIRED] can be resolved. */
+    val resolution: PendingIntent? = null,
     val lastSync: Long = 0L,
     val detail: String? = null
 )
+
+/** Outcome of asking Google for access to the user's Drive. */
+sealed interface DriveAuthorization {
+    data class Granted(val email: String) : DriveAuthorization
+    /** The user must pick an account and/or grant access in Google's consent screen. */
+    data class NeedsUser(val pendingIntent: PendingIntent) : DriveAuthorization
+    data object Failed : DriveAuthorization
+}
 
 /**
  * Synchronizes [UserPreferences] with a JSON backup file stored in the signed-in
  * user's own Google Drive.
  *
  * There is no History Tracers server involved: the app talks to the Google Drive REST
- * API directly using the access token obtained from Google Sign-In. The `drive.file`
+ * API directly using an access token obtained from the Google Identity Services
+ * AuthorizationClient. The `drive.file`
  * scope grants access to files this app creates or that the user explicitly shares with
  * it; the app uses it to create and update its backup file.
  *
@@ -70,12 +83,15 @@ class DriveSyncManager(private val context: Context) {
     companion object {
         private const val BACKUP_FILE_NAME = "History Tracers Backup.json"
         private const val DRIVE_SCOPE_URL = "https://www.googleapis.com/auth/drive.file"
-        private const val DRIVE_SCOPE = "oauth2:$DRIVE_SCOPE_URL"
+        // Lets the app read the account's email, shown in Settings and used to bind a
+        // pending reset to one account.
+        private const val EMAIL_SCOPE = "email"
+        private const val USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo"
         private const val FILES_URL = "https://www.googleapis.com/drive/v3/files"
         private const val UPLOAD_URL = "https://www.googleapis.com/upload/drive/v3/files"
         private const val CONNECT_TIMEOUT_MS = 15_000
         private const val READ_TIMEOUT_MS = 15_000
-        private const val SIGN_IN_TIMEOUT_SECONDS = 60L
+        private const val AUTHORIZATION_TIMEOUT_SECONDS = 60L
 
         // A process-wide lock: different DriveSyncManager instances (Settings and the
         // background sync) must not race while choosing/creating the backup file.
@@ -84,23 +100,56 @@ class DriveSyncManager(private val context: Context) {
         fun isPlayServicesAvailable(context: Context): Boolean =
             GoogleApiAvailability.getInstance()
                 .isGooglePlayServicesAvailable(context) == ConnectionResult.SUCCESS
-
-        fun signInOptions(): GoogleSignInOptions =
-            GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-                .requestEmail()
-                .requestScopes(Scope(DRIVE_SCOPE_URL))
-                .build()
     }
 
-    fun signInIntent(): Intent = GoogleSignIn.getClient(context, signInOptions()).signInIntent
+    private fun authorizationClient(): AuthorizationClient = Identity.getAuthorizationClient(context)
 
-    /** Returns the account when sign-in succeeded, or null when the user cancelled/failed. */
-    fun completeSignIn(resultData: Intent?): GoogleSignInAccount? = runCatching {
-        val task = GoogleSignIn.getSignedInAccountFromIntent(resultData)
-        if (task.isSuccessful) task.result else null
-    }.getOrNull()
+    /** Targets [accountEmail] when known, so background syncs never switch accounts. */
+    private fun authorizationRequest(accountEmail: String?): AuthorizationRequest {
+        val builder = AuthorizationRequest.builder()
+            .setRequestedScopes(listOf(Scope(DRIVE_SCOPE_URL), Scope(EMAIL_SCOPE)))
+        if (!accountEmail.isNullOrBlank()) {
+            builder.setAccount(Account(accountEmail, "com.google"))
+        }
+        return builder.build()
+    }
 
-    fun signedInAccount(): GoogleSignInAccount? = GoogleSignIn.getLastSignedInAccount(context)
+    /** Starts connecting Drive: access is granted silently or needs the user's consent. */
+    suspend fun beginAuthorization(): DriveAuthorization = withContext(Dispatchers.IO) {
+        runCatching {
+            val result = Tasks.await(
+                authorizationClient().authorize(authorizationRequest(null)),
+                AUTHORIZATION_TIMEOUT_SECONDS,
+                TimeUnit.SECONDS
+            )
+            resolveAuthorization(result)
+        }.getOrElse { DriveAuthorization.Failed }
+    }
+
+    /** Completes the consent screen started from [DriveAuthorization.NeedsUser] or a sync resolution. */
+    suspend fun completeAuthorization(resultData: Intent?): DriveAuthorization =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                resolveAuthorization(authorizationClient().getAuthorizationResultFromIntent(resultData))
+            }.getOrElse { DriveAuthorization.Failed }
+        }
+
+    private fun resolveAuthorization(result: AuthorizationResult): DriveAuthorization {
+        if (result.hasResolution()) {
+            return result.pendingIntent?.let { DriveAuthorization.NeedsUser(it) }
+                ?: DriveAuthorization.Failed
+        }
+        val token = result.accessToken ?: return DriveAuthorization.Failed
+        val email = fetchEmail(token) ?: return DriveAuthorization.Failed
+        return DriveAuthorization.Granted(email)
+    }
+
+    private fun fetchEmail(token: String): String? =
+        JsonParser.parseString(execute(token, "GET", USERINFO_URL)).asJsonObject
+            .get("email")
+            ?.takeIf { it.isJsonPrimitive }
+            ?.asString
+            ?.takeIf { it.isNotBlank() }
 
     /**
      * Downloads every copy of the backup, merges them into the local preferences and
@@ -115,15 +164,12 @@ class DriveSyncManager(private val context: Context) {
             withContext(Dispatchers.IO) { runSyncLocked(preferences, pendingResetChoice) }
         }
 
+    /**
+     * Forgets the connected account locally. The Drive grant itself is kept (as the old
+     * sign-out did), so reconnecting the same account does not ask for consent again.
+     */
     suspend fun disconnect(preferences: UserPreferences) = SYNC_MUTEX.withLock {
         withContext(Dispatchers.IO) {
-            runCatching {
-                Tasks.await(
-                    GoogleSignIn.getClient(context, signInOptions()).signOut(),
-                    SIGN_IN_TIMEOUT_SECONDS,
-                    TimeUnit.SECONDS
-                )
-            }
             preferences.setDriveSyncEnabled(false)
             preferences.setDriveSyncAccount("")
             preferences.setDriveSyncLastSync(0L)
@@ -137,22 +183,33 @@ class DriveSyncManager(private val context: Context) {
         if (!isPlayServicesAvailable(context)) {
             return DriveSyncResult(false, DriveSyncError.PLAY_SERVICES_UNAVAILABLE)
         }
-        val account = signedInAccount()
-            ?: return DriveSyncResult(false, DriveSyncError.NOT_SIGNED_IN)
-        val accountObject = account.account
-            ?: account.email?.let { android.accounts.Account(it, "com.google") }
-            ?: return DriveSyncResult(false, DriveSyncError.NOT_SIGNED_IN)
+        val currentEmail = preferences.driveSyncAccount.first()
+        if (currentEmail.isBlank()) return DriveSyncResult(false, DriveSyncError.NOT_SIGNED_IN)
 
+        var token: String? = null
         try {
-            val token = GoogleAuthUtil.getToken(context, accountObject, DRIVE_SCOPE)
-            val backups = findBackupFiles(token)
+            val authorization = Tasks.await(
+                authorizationClient().authorize(authorizationRequest(currentEmail)),
+                AUTHORIZATION_TIMEOUT_SECONDS,
+                TimeUnit.SECONDS
+            )
+            if (authorization.hasResolution()) {
+                return DriveSyncResult(
+                    false,
+                    DriveSyncError.PERMISSION_REQUIRED,
+                    resolution = authorization.pendingIntent
+                )
+            }
+            val accessToken = authorization.accessToken
+                ?: return DriveSyncResult(false, DriveSyncError.NOT_SIGNED_IN)
+            token = accessToken
+            val backups = findBackupFiles(accessToken)
             val existingFileId = backups.firstOrNull()?.id
 
             // After "Reset Classes" the local state must win: upload it as-is instead
             // of merging the old remote progress back in. The reset only applies to the
             // account it was created for (or to the first account when it happened
             // before Drive was connected).
-            val currentEmail = account.email ?: ""
             var resetPending = preferences.driveSyncResetPending.first()
             val resetAccount = preferences.driveSyncResetAccount.first()
             // A reset made before any account was connected must not silently wipe an
@@ -169,7 +226,7 @@ class DriveSyncManager(private val context: Context) {
             // Download everything first: a failed download must abort the sync before any
             // local change, otherwise the upload below would overwrite (and the cleanup
             // would delete) progress that was never merged.
-            val remoteBackups = backups.map { backup -> downloadBackup(token, backup.id) }
+            val remoteBackups = backups.map { backup -> downloadBackup(accessToken, backup.id) }
             val remoteResetVersion = remoteBackups
                 .mapNotNull { json -> json?.let { preferences.backupResetVersion(it) } }
                 .maxOrNull()
@@ -205,11 +262,11 @@ class DriveSyncManager(private val context: Context) {
 
             val resetVersionBefore = preferences.driveSyncResetVersion.first()
             val backupJson = preferences.exportBackupJson()
-            uploadBackup(token, existingFileId, backupJson)
+            uploadBackup(accessToken, existingFileId, backupJson)
 
             // Keep one canonical backup; remove older duplicates from previous races.
             backups.drop(1).forEach { duplicate ->
-                runCatching { deleteBackup(token, duplicate.id) }
+                runCatching { deleteBackup(accessToken, duplicate.id) }
             }
 
             val now = System.currentTimeMillis()
@@ -221,15 +278,30 @@ class DriveSyncManager(private val context: Context) {
                 preferences.setDriveSyncResetPending(false)
             }
             return DriveSyncResult(success = true, lastSync = now)
-        } catch (e: UserRecoverableAuthException) {
-            return DriveSyncResult(false, DriveSyncError.PERMISSION_REQUIRED, recoverIntent = e.intent)
-        } catch (e: GoogleAuthException) {
-            return DriveSyncResult(false, DriveSyncError.NOT_SIGNED_IN, detail = e.message)
+        } catch (e: ExecutionException) {
+            // The authorization request failed (no account, access denied, ...).
+            return DriveSyncResult(false, DriveSyncError.NOT_SIGNED_IN, detail = e.cause?.message)
+        } catch (e: TimeoutException) {
+            return DriveSyncResult(false, DriveSyncError.NO_CONNECTION, detail = e.message)
         } catch (e: DriveHttpException) {
             val error = if (e.status == 401 || e.status == 403) {
                 DriveSyncError.NOT_SIGNED_IN
             } else {
                 DriveSyncError.SERVER
+            }
+            // A rejected token stays cached by Play services; drop it so the next sync
+            // gets a fresh one.
+            val rejectedToken = token
+            if (e.status == 401 && rejectedToken != null) {
+                runCatching {
+                    Tasks.await(
+                        authorizationClient().clearToken(
+                            ClearTokenRequest.builder().setToken(rejectedToken).build()
+                        ),
+                        AUTHORIZATION_TIMEOUT_SECONDS,
+                        TimeUnit.SECONDS
+                    )
+                }
             }
             return DriveSyncResult(false, error, detail = e.message)
         } catch (e: IOException) {

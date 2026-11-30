@@ -697,8 +697,7 @@ fun PracticingAdditionYupanaScreen(
                                           val rBase = rows[placeIdx].rightDigit
                                           val carryIn = carryIntoRow[placeIdx]
                                           val total = lv + rBase + carryIn
-                                          val lang = context.resources.configuration.locales[0].toLanguageTag()
-                                          val wm = if (lang == "pt-BR") "Sem movimentos" else if (lang == "es-ES") "Sin movimiento" else "Without moves"
+                                          val wm = ys.ypWithoutMoves
                                           val moves = writeSumOnYupana(wm, lv, rBase, carryIn)
                                           if (carryIn > 0)
                                               "$lv + $rBase + $carryIn ${ys.ypCarry} = $total (${placeLabels[placeIdx]}): ${moves.joinToString(", ")}"

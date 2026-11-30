@@ -2,9 +2,10 @@
 package com.historytracers.app.ui.screens
 
 import android.app.Activity
-import android.content.Intent
+import android.app.PendingIntent
 import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
@@ -42,6 +43,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.historytracers.app.data.DriveAuthorization
 import com.historytracers.app.data.DriveSyncError
 import com.historytracers.app.data.PendingResetChoice
 import com.historytracers.app.data.DriveSyncManager
@@ -508,8 +510,7 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
     var busy by remember { mutableStateOf(false) }
     var statusText by remember { mutableStateOf<String?>(null) }
     var statusIsError by remember { mutableStateOf(false) }
-    var pendingRecoverIntent by remember { mutableStateOf<Intent?>(null) }
-    var retrySync by remember { mutableIntStateOf(0) }
+    var pendingAuthorization by remember { mutableStateOf<PendingIntent?>(null) }
     var showResetConfirmation by remember { mutableStateOf(false) }
 
     val playServicesAvailable = remember { DriveSyncManager.isPlayServicesAvailable(context) }
@@ -526,9 +527,9 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
                 }
                 statusIsError = !result.success
                 if (result.error == DriveSyncError.PERMISSION_REQUIRED &&
-                    result.recoverIntent != null
+                    result.resolution != null
                 ) {
-                    pendingRecoverIntent = result.recoverIntent
+                    pendingAuthorization = result.resolution
                 }
                 if (result.error == DriveSyncError.RESET_CONFIRMATION_REQUIRED) {
                     showResetConfirmation = true
@@ -545,43 +546,43 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
         }
     }
 
-    val recoveryLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
+    fun onAuthorization(authorization: DriveAuthorization) {
+        when (authorization) {
+            is DriveAuthorization.Granted -> scope.launch {
+                preferences.setDriveSyncAccount(authorization.email)
+                preferences.setDriveSyncEnabled(true)
+                startSync(null)
+            }
+            is DriveAuthorization.NeedsUser -> pendingAuthorization = authorization.pendingIntent
+            DriveAuthorization.Failed -> {
+                statusIsError = true
+                statusText = if (account.isBlank()) xs.driveSyncNotSignedIn else xs.driveSyncPermissionRequired
+            }
+        }
+    }
+
+    // Google's account picker / consent screen, used both to connect and when a sync
+    // reports that access must be granted again.
+    val authorizationLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
-            retrySync++
+            scope.launch { onAuthorization(syncManager.completeAuthorization(result.data)) }
         } else {
-            statusIsError = true
-            statusText = xs.driveSyncPermissionRequired
+            onAuthorization(DriveAuthorization.Failed)
         }
     }
 
-    LaunchedEffect(pendingRecoverIntent) {
-        val intent = pendingRecoverIntent
-        if (intent != null) {
-            pendingRecoverIntent = null
-            recoveryLauncher.launch(intent)
+    LaunchedEffect(pendingAuthorization) {
+        val pendingIntent = pendingAuthorization
+        if (pendingIntent != null) {
+            pendingAuthorization = null
+            authorizationLauncher.launch(IntentSenderRequest.Builder(pendingIntent).build())
         }
     }
 
-    LaunchedEffect(retrySync) {
-        if (retrySync > 0) startSync(null)
-    }
-
-    val signInLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        val signedIn = syncManager.completeSignIn(result.data)
-        if (signedIn == null) {
-            statusIsError = true
-            statusText = xs.driveSyncNotSignedIn
-        } else {
-            scope.launch {
-                preferences.setDriveSyncAccount(signedIn.email ?: "")
-                preferences.setDriveSyncEnabled(true)
-            }
-            startSync(null)
-        }
+    val connectDrive: () -> Unit = {
+        scope.launch { onAuthorization(syncManager.beginAuthorization()) }
     }
 
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -604,7 +605,7 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
                 statusText = null
                 if (checked) {
                     if (account.isBlank()) {
-                        signInLauncher.launch(syncManager.signInIntent())
+                        connectDrive()
                     } else {
                         scope.launch { preferences.setDriveSyncEnabled(true) }
                         startSync(null)
@@ -626,7 +627,7 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
     }
 
     if (syncEnabled && account.isBlank()) {
-        TextButton(onClick = { signInLauncher.launch(syncManager.signInIntent()) }) {
+        TextButton(onClick = connectDrive) {
             Text(xs.driveSyncSignIn)
         }
     }

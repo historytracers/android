@@ -490,7 +490,10 @@ fun SuanpanWritingScreen(
     }
 }
 
-if (currentValue == targetValue.value.toLong() && !showCongrats.value) {
+// A rod above 9 (both upper beads raised) is not a digit: never accept it as correct,
+// even though the displayed value caps it at 9.
+val allRodsAreDigits = state.value.all { it.value <= 9 }
+if (allRodsAreDigits && currentValue == targetValue.value.toLong() && !showCongrats.value) {
         showCongrats.value = true
         onScoreChanged(currentScore + 2)
         scope.launch { preferences.recordLessonCompletion() }
