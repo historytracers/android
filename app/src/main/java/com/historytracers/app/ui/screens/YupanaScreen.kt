@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.observeAllCompleted
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -222,7 +223,7 @@ fun YupanaScreen(
                         claimLevel("yupana_group2")
                         onNavigateToCongratulation()
                     },
-                    enabled = controller2.allCompleted,
+                    enabled = controller2.observeAllCompleted(),
                     modifier = Modifier.size(96.dp),
                     shape = CircleShape,
                     colors = IconButtonDefaults.filledIconButtonColors(
@@ -314,7 +315,7 @@ fun YupanaScreen(
                         claimLevel("yupana_group3")
                         onNavigateToCongratulation()
                     },
-                    enabled = controller3.allCompleted,
+                    enabled = controller3.observeAllCompleted(),
                     modifier = Modifier.size(96.dp),
                     shape = CircleShape,
                     colors = IconButtonDefaults.filledIconButtonColors(
@@ -418,7 +419,7 @@ fun YupanaScreen(
                         claimLevel("yupana_group4")
                         onNavigateToCongratulation()
                     },
-                    enabled = controller4.allCompleted,
+                    enabled = controller4.observeAllCompleted(),
                     modifier = Modifier.size(96.dp),
                     shape = CircleShape,
                     colors = IconButtonDefaults.filledIconButtonColors(

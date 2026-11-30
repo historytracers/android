@@ -333,7 +333,7 @@ if (value == targetValue.value.toLong() && !showCongrats.value) {
     onScoreChanged(currentScore + 2)
     scope.launch {
         preferences.recordLessonCompletion()
-        preferences.markAbacusSectionCompleted("schyoty_writing")
+        preferences.markAnotherWayToCountSectionCompleted("schyoty_writing")
     }
 }
 }

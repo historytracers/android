@@ -13,6 +13,8 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.google.gson.Gson
 import com.google.gson.JsonArray
@@ -23,7 +25,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
+// A corrupted file would otherwise throw on every read and crash each launch; start
+// over with empty preferences instead (Drive sync can restore the progress).
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "user_preferences",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
+)
 
 fun detectDefaultLanguage(locale: Locale = Locale.getDefault()): String {
     val lang = locale.language.lowercase()
@@ -96,11 +103,14 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         private val MULTIPLICATION_TABLE_SECTIONS_KEY = stringSetPreferencesKey("multiplication_table_sections")
         private val CLAIMED_LEVELS_KEY = stringSetPreferencesKey("claimed_levels")
         private val ONBOARDING_COMPLETED_KEY = booleanPreferencesKey("onboarding_completed")
+        private val NOTIFICATION_PERMISSION_REQUESTED_KEY =
+            booleanPreferencesKey("notification_permission_requested")
         private val SEEN_NEW_HUBS_KEY = stringSetPreferencesKey("seen_new_hubs")
         private val AWARDED_SCREENS_KEY = stringSetPreferencesKey("awarded_screens")
         private val ARRIVAL_AWARDED_SCREENS_KEY = stringSetPreferencesKey("arrival_awarded_screens")
         private val CALENDAR_KEY = stringPreferencesKey("calendar")
         private val YUPANA_LESSONS_MIGRATED_KEY = booleanPreferencesKey("yupana_lessons_migrated_to_another_way_to_count")
+        private val ABACUS_LESSONS_MIGRATED_KEY = booleanPreferencesKey("abacus_lessons_migrated_to_another_way_to_count")
 
         private val DRIVE_SYNC_ENABLED_KEY = booleanPreferencesKey("drive_sync_enabled")
         private val DRIVE_SYNC_ACCOUNT_KEY = stringPreferencesKey("drive_sync_account")
@@ -119,6 +129,7 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
             DRIVE_SYNC_LAST_SYNC_KEY.name,
             DRIVE_SYNC_RESET_PENDING_KEY.name,
             DRIVE_SYNC_RESET_ACCOUNT_KEY.name,
+            NOTIFICATION_PERMISSION_REQUESTED_KEY.name,
             LAST_ROUTE_KEY.name,
             BREAK_START_TIME_KEY.name,
             FIRST_STEPS_SCROLL_KEY.name,
@@ -151,7 +162,9 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         private val BOOLEAN_PREFERENCE_NAMES = setOf(
             REMINDER_ENABLED_KEY.name, ONBOARDING_COMPLETED_KEY.name,
             WHO_AM_I_LESSONS_MIGRATED_KEY.name, YUPANA_LESSONS_MIGRATED_KEY.name,
-            DRIVE_SYNC_ENABLED_KEY.name, DRIVE_SYNC_RESET_PENDING_KEY.name
+            ABACUS_LESSONS_MIGRATED_KEY.name,
+            DRIVE_SYNC_ENABLED_KEY.name, DRIVE_SYNC_RESET_PENDING_KEY.name,
+            NOTIFICATION_PERMISSION_REQUESTED_KEY.name
         )
         private val STRING_PREFERENCE_NAMES = setOf(
             LANGUAGE_KEY.name, LAST_ROUTE_KEY.name, LAST_COMPLETED_DATE_KEY.name,
@@ -203,6 +216,17 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
     suspend fun setOnboardingCompleted() {
         context.dataStore.edit { preferences ->
             preferences[ONBOARDING_COMPLETED_KEY] = true
+        }
+    }
+
+    /** Whether the app already asked for the notification permission on its own. */
+    val notificationPermissionRequested: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[NOTIFICATION_PERMISSION_REQUESTED_KEY] ?: false
+    }
+
+    suspend fun setNotificationPermissionRequested() {
+        context.dataStore.edit { preferences ->
+            preferences[NOTIFICATION_PERMISSION_REQUESTED_KEY] = true
         }
     }
 
@@ -282,8 +306,13 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         }
     }
 
+    /**
+     * The streak as it stands today: the stored count only changes when a lesson is
+     * completed, so a selected day missed since then must already show the streak broken.
+     */
     val streakCount: Flow<Int> = context.dataStore.data.map { preferences ->
-        preferences[STREAK_COUNT_KEY] ?: 0
+        val stored = preferences[STREAK_COUNT_KEY] ?: 0
+        if (hasMissedSelectedDay(preferences, java.time.LocalDate.now())) 0 else stored
     }
 
     suspend fun setStreakCount(count: Int) {
@@ -653,6 +682,27 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         }
     }
 
+    /**
+     * The abacus writing and history lessons live in the Another Way to Count hub, so their
+     * completion is recorded there; copy completions recorded by older versions.
+     */
+    suspend fun migrateMovedAbacusLessonsToAnotherWayToCount() {
+        val current = context.dataStore.data.first()
+        if (current[ABACUS_LESSONS_MIGRATED_KEY] == true) return
+        val movedSections = setOf(
+            "soroban_writing", "suanpan_writing", "schyoty_writing",
+            "large_numbers_writing", "abacus_history"
+        )
+        val toCopy = movedSections intersect (current[ABACUS_SECTIONS_KEY] ?: emptySet())
+        context.dataStore.edit { preferences ->
+            if (toCopy.isNotEmpty()) {
+                preferences[ANOTHER_WAY_TO_COUNT_SECTIONS_KEY] =
+                    (preferences[ANOTHER_WAY_TO_COUNT_SECTIONS_KEY] ?: emptySet()) + toCopy
+            }
+            preferences[ABACUS_LESSONS_MIGRATED_KEY] = true
+        }
+    }
+
     val awardedScreens: Flow<Set<String>> = context.dataStore.data.map { preferences ->
         preferences[AWARDED_SCREENS_KEY] ?: emptySet()
     }
@@ -690,29 +740,30 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         }
     }
 
+    /** True when a selected streak day between the last completion and [today] was skipped. */
+    private fun hasMissedSelectedDay(prefs: Preferences, today: java.time.LocalDate): Boolean {
+        val lastDate = prefs[LAST_COMPLETED_DATE_KEY]?.let {
+            runCatching { java.time.LocalDate.parse(it) }.getOrNull()
+        } ?: return false
+        val selectedDays = prefs[STREAK_DAYS_KEY] ?: setOf("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY")
+        val completedDates = prefs[COMPLETED_DATES_KEY] ?: emptySet()
+        var checkDate = lastDate.plusDays(1)
+        while (checkDate.isBefore(today)) {
+            if (checkDate.dayOfWeek.name in selectedDays && checkDate.toString() !in completedDates) {
+                return true
+            }
+            checkDate = checkDate.plusDays(1)
+        }
+        return false
+    }
+
     private fun applyLessonCompletionStreak(prefs: MutablePreferences) {
         val today = java.time.LocalDate.now()
         val todayStr = today.toString()
         val currentDates = prefs[COMPLETED_DATES_KEY] ?: emptySet()
         if (todayStr in currentDates) return
-        val selectedDays = prefs[STREAK_DAYS_KEY] ?: setOf("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY")
-        val lastDateStr = prefs[LAST_COMPLETED_DATE_KEY]
         val currentStreak = prefs[STREAK_COUNT_KEY] ?: 0
-        var missedSelectedDay = false
-        val lastDate = lastDateStr?.let {
-            runCatching { java.time.LocalDate.parse(it) }.getOrNull()
-        }
-        if (lastDate != null) {
-            var checkDate = lastDate.plusDays(1)
-            while (checkDate.isBefore(today)) {
-                val dayName = checkDate.dayOfWeek.name
-                if (dayName in selectedDays && checkDate.toString() !in currentDates) {
-                    missedSelectedDay = true
-                    break
-                }
-                checkDate = checkDate.plusDays(1)
-            }
-        }
+        val missedSelectedDay = hasMissedSelectedDay(prefs, today)
         prefs[STREAK_COUNT_KEY] = if (missedSelectedDay) 1 else currentStreak + 1
         prefs[LAST_COMPLETED_DATE_KEY] = todayStr
         prefs[COMPLETED_DATES_KEY] = currentDates + todayStr
@@ -942,7 +993,23 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
      *
      * @return true when the document was a valid backup and was applied.
      */
-    suspend fun mergeBackupJson(json: String): Boolean {
+    /** Reset version stored in a Drive backup, or null when absent or malformed. */
+    fun backupResetVersion(json: String): Int? = runCatching {
+        JsonParser.parseString(json).asJsonObject
+            .getAsJsonObject("values")
+            ?.get(DRIVE_SYNC_RESET_VERSION_KEY.name)
+            ?.takeIf { it.isJsonObject }
+            ?.asJsonObject
+            ?.takeIf { it.get("type")?.takeIf { type -> type.isJsonPrimitive }?.asString == "int" }
+            ?.get("value")
+            ?.asInt
+    }.getOrNull()
+
+    /**
+     * @param keepLocalProgress never clear local progress because of a higher backup reset
+     * version; used when the user keeps the backup over a reset made before connecting.
+     */
+    suspend fun mergeBackupJson(json: String, keepLocalProgress: Boolean = false): Boolean {
         val root = runCatching { JsonParser.parseString(json).asJsonObject }.getOrNull()
             ?: return false
         val schemaElement = root.get("schema") ?: return false
@@ -971,7 +1038,8 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
             ?.get("value")
             ?.takeIf { it.isJsonPrimitive }
             ?.let { runCatching { it.asInt }.getOrNull() }
-        val resetFromRemote = importedResetEpoch != null && importedResetEpoch > localResetEpoch
+        val resetFromRemote = !keepLocalProgress &&
+            importedResetEpoch != null && importedResetEpoch > localResetEpoch
         val exportedAt = root.get("exportedAt")
             ?.takeIf { it.isJsonPrimitive }
             ?.let { runCatching { it.asLong }.getOrNull() }

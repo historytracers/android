@@ -33,8 +33,9 @@ enum class CalendarType(val id: String, val displayName: String) {
             ISLAMIC -> jdToIslamic(jd)[0]
             PERSIAN -> jdToPersian(jd)[0]
             PERSIAN_ASTRONOMICAL -> jdToPersiana(jd)[0]
-            MAYAN -> jdToMayanCount(jd)[3]
-            MAYAN_EXTENDED -> jdToExtendedMayanCount(jd)[3]
+            // Mesoamerican calendars page through Haab' months; the "year" is the
+            // Haab' cycle counted from 0.0.0.0.0 (see haabPosition).
+            MAYAN, MAYAN_EXTENDED -> haabPosition(jd)[0]
             HISPANIC -> gregorian.year + 38
             INDIAN_CIVIL -> jdToIndianCivil(jd)[0]
             FRENCH_REPUBLICAN -> jdToFrenchRepublican(jd)[0]
@@ -56,8 +57,7 @@ enum class CalendarType(val id: String, val displayName: String) {
             ISLAMIC -> jdToIslamic(jd)[1]
             PERSIAN -> jdToPersian(jd)[1]
             PERSIAN_ASTRONOMICAL -> jdToPersiana(jd)[1]
-            MAYAN -> jdToMayanCount(jd)[4]
-            MAYAN_EXTENDED -> jdToExtendedMayanCount(jd)[4]
+            MAYAN, MAYAN_EXTENDED -> haabPosition(jd)[1]
             HISPANIC -> gregorian.monthValue
             INDIAN_CIVIL -> jdToIndianCivil(jd)[1]
             FRENCH_REPUBLICAN -> jdToFrenchRepublican(jd)[1]
@@ -79,8 +79,8 @@ enum class CalendarType(val id: String, val displayName: String) {
             ISLAMIC -> jdToIslamic(jd)[2]
             PERSIAN -> jdToPersian(jd)[2]
             PERSIAN_ASTRONOMICAL -> jdToPersiana(jd)[2]
-            MAYAN -> jdToMayanCount(jd)[7]
-            MAYAN_EXTENDED -> jdToExtendedMayanCount(jd)[7]
+            // Haab' days run 0..19; shift to 1-based like the other calendars.
+            MAYAN, MAYAN_EXTENDED -> haabPosition(jd)[2] + 1
             HISPANIC -> gregorian.dayOfMonth
             INDIAN_CIVIL -> jdToIndianCivil(jd)[2]
             FRENCH_REPUBLICAN -> {
@@ -96,10 +96,18 @@ enum class CalendarType(val id: String, val displayName: String) {
         }
     }
 
+    /** Month name that depends on the year (Hebrew month 12 is "Adar I" in leap years). */
+    fun monthNameOf(year: Int, month: Int): String? = when {
+        this == HEBREW && month == 12 && hebrewLeap(year) -> "Adar I"
+        this == MAYAN || this == MAYAN_EXTENDED -> MAYAN_HAAB_MONTHS.getOrNull(month - 1)
+        else -> monthNames().getOrNull(month)?.takeIf { it.isNotEmpty() }
+    }
+
     fun monthName(gregorian: LocalDate): String {
         val names = monthNames()
         val m = month(gregorian)
         return when (this) {
+            HEBREW -> monthNameOf(year(gregorian), m) ?: "Month $m"
             MAYAN, MAYAN_EXTENDED -> {
                 val count = jdToMayanCount(gregorianToJd(gregorian))
                 "Tzolkin ${count[6]} ${MAYAN_TZOLKIN_MONTHS[count[6] - 1]}"
@@ -118,8 +126,10 @@ enum class CalendarType(val id: String, val displayName: String) {
             "July", "August", "September", "October", "November", "December")
         JULIAN -> listOf("", "January", "February", "March", "April", "May", "June",
             "July", "August", "September", "October", "November", "December")
-        HEBREW -> listOf("", "Tishrei", "Cheshvan", "Kislev", "Tevet", "Shevat", "Adar I",
-            "Adar", "Nisan", "Iyyar", "Sivan", "Tammuz", "Av", "Elul")
+        // Nisan-first numbering, matching jdToHebrew/hebrewToJd (the civil year starts at
+        // month 7, Tishrei). Month 13 only exists in leap years; see monthNameOf.
+        HEBREW -> listOf("", "Nisan", "Iyyar", "Sivan", "Tammuz", "Av", "Elul",
+            "Tishrei", "Cheshvan", "Kislev", "Tevet", "Shevat", "Adar", "Adar II")
         ISLAMIC -> listOf("", "Muharram", "Safar", "Rabi' al-Awwal", "Rabi' al-Thani",
             "Jumada al-Ula", "Jumada al-Thani", "Rajab", "Sha'ban", "Ramadan",
             "Shawwal", "Dhu al-Qi'dah", "Dhu al-Hijjah")
@@ -172,8 +182,12 @@ enum class CalendarType(val id: String, val displayName: String) {
             12 -> if (!leapIslamic(year)) 29 else 30
             else -> 30
         }
-        PERSIAN, PERSIAN_ASTRONOMICAL -> if (month <= 7) 31 else 30
-        MAYAN, MAYAN_EXTENDED -> 20
+        // Esfand has 29 days except in leap years: measure it up to the next Nowruz.
+        PERSIAN -> if (month <= 6) 31 else if (month < 12) 30 else
+            (persianToJd(year + 1, 1, 1) - persianToJd(year, 12, 1)).toInt()
+        PERSIAN_ASTRONOMICAL -> if (month <= 6) 31 else if (month < 12) 30 else
+            (persianaToJd(year + 1, 1, 1) - persianaToJd(year, 12, 1)).toInt()
+        MAYAN, MAYAN_EXTENDED -> if (month == 19) 5 else 20 // Wayeb' has 5 days
         HISPANIC -> when (month) {
             1, 3, 5, 7, 8, 10, 12 -> 31
             4, 6, 9, 11 -> 30
@@ -207,8 +221,7 @@ enum class CalendarType(val id: String, val displayName: String) {
             ISLAMIC -> islamicToJd(year, month, day)
             PERSIAN -> persianToJd(year, month, day)
             PERSIAN_ASTRONOMICAL -> persianaToJd(year, month, day)
-            MAYAN -> mayanCountToJd(0, 0, year, month - 1, day - 1)
-            MAYAN_EXTENDED -> extendedMayanCountToJd(0, 0, 0, year, month - 1, day - 1, 0, 0)
+            MAYAN, MAYAN_EXTENDED -> haabToJd(year, month, day)
             HISPANIC -> gregorianToJd(LocalDate.of(year - 38, month, day))
             INDIAN_CIVIL -> indianCivilToJd(year, month, day)
             FRENCH_REPUBLICAN -> frenchRepublicanToJd(year, month, 1, day)
@@ -223,11 +236,26 @@ enum class CalendarType(val id: String, val displayName: String) {
     }
 
     fun previousMonth(year: Int, month: Int): Pair<Int, Int> {
+        if (this == HEBREW) {
+            // Months run 7..12(13), 1..6 and the year number changes at Tishrei (7).
+            return when (month) {
+                7 -> Pair(year - 1, 6)
+                1 -> Pair(year, hebrewYearMonths(year))
+                else -> Pair(year, month - 1)
+            }
+        }
         val maxM = maxMonth()
         return if (month == 1) Pair(year - 1, maxM) else Pair(year, month - 1)
     }
 
     fun nextMonth(year: Int, month: Int): Pair<Int, Int> {
+        if (this == HEBREW) {
+            return when (month) {
+                6 -> Pair(year + 1, 7)
+                hebrewYearMonths(year) -> Pair(year, 1)
+                else -> Pair(year, month + 1)
+            }
+        }
         val maxM = maxMonth()
         return if (month == maxM) Pair(year + 1, 1) else Pair(year, month + 1)
     }
@@ -236,7 +264,7 @@ enum class CalendarType(val id: String, val displayName: String) {
         GREGORIAN, JULIAN, ISLAMIC, PERSIAN, PERSIAN_ASTRONOMICAL, INDIAN_CIVIL,
         AYMARA, INCA, JAVANESE, JAPANESE, HISPANIC -> 12
         HEBREW, FRENCH_REPUBLICAN, MAPUCHE -> 13
-        MAYAN, MAYAN_EXTENDED -> 18
+        MAYAN, MAYAN_EXTENDED -> 19
         CHINESE -> 12
     }
 
@@ -255,6 +283,22 @@ enum class CalendarType(val id: String, val displayName: String) {
         fun fromId(id: String): CalendarType = entries.firstOrNull { it.id == id } ?: GREGORIAN
 
         fun mayanHaabMonths(): List<String> = MAYAN_HAAB_MONTHS
+
+        private const val MAYAN_EPOCH_JD = 584282.5
+        // 0.0.0.0.0 (4 Ajaw) fell on 8 Kumk'u, the 349th day of the Haab' year.
+        private const val HAAB_EPOCH_DAY_OF_YEAR = 17 * 20 + 8
+
+        /** Haab' cycle (365-day years since 0.0.0.0.0), month 1..19 and day 0..19. */
+        fun haabPosition(jd: Double): IntArray {
+            val days = Math.floor(jd - MAYAN_EPOCH_JD).toLong() + HAAB_EPOCH_DAY_OF_YEAR
+            val cycle = Math.floorDiv(days, 365L).toInt()
+            val dayOfYear = Math.floorMod(days, 365L).toInt()
+            return intArrayOf(cycle, dayOfYear / 20 + 1, dayOfYear % 20)
+        }
+
+        /** Inverse of [haabPosition] with a 1-based [day]. */
+        private fun haabToJd(cycle: Int, month: Int, day: Int): Double =
+            MAYAN_EPOCH_JD + cycle * 365L + (month - 1) * 20 + (day - 1) - HAAB_EPOCH_DAY_OF_YEAR
 
         fun gregorianToJd(date: LocalDate): Double {
             val y = date.year

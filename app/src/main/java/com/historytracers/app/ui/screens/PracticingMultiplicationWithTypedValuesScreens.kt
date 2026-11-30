@@ -583,12 +583,12 @@ fun PracticingMultiplicationWithTypedValuesGameScreen(
                             digitText = digitText,
                             carryText = carryText,
                             onDigitChange = { raw ->
-                                val clean = raw.filter { it.isDigit() }.take(1)
+                                val clean = raw.filter { it.isDigit() }.takeLast(1)
                                 digitText = clean
                                 evaluate(clean, carryText)
                             },
                             onCarryChange = { raw ->
-                                val clean = raw.filter { it.isDigit() }.take(1)
+                                val clean = raw.filter { it.isDigit() }.takeLast(1)
                                 carryText = clean
                                 evaluate(digitText, clean)
                             }

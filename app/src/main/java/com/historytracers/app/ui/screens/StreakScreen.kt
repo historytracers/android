@@ -62,14 +62,16 @@ fun StreakScreen(
 
     val headerText = remember(cal, currentYear, currentMonth, xs) {
         when (cal) {
-            CalendarType.MAYAN -> {
-                val count = CalendarType.jdToMayanCount(
-                    CalendarType.gregorianToJd(
-                        cal.firstDayOfMonth(currentYear, currentMonth)
-                    )
-                )
-                val haabMonth = com.historytracers.app.calendar.CalendarType.mayanHaabMonths()[count[5] - 1]
-                "$haabMonth ${count[4]}"
+            CalendarType.MAYAN, CalendarType.MAYAN_EXTENDED -> {
+                // Haab' month name plus the Long Count of its first day.
+                val jd = CalendarType.gregorianToJd(cal.firstDayOfMonth(currentYear, currentMonth))
+                val count = if (cal == CalendarType.MAYAN_EXTENDED) {
+                    CalendarType.jdToExtendedMayanCount(jd)
+                } else {
+                    CalendarType.jdToMayanCount(jd)
+                }
+                val haabMonth = cal.monthNameOf(currentYear, currentMonth) ?: monthFormat(xs, currentMonth)
+                "$haabMonth \u00b7 ${count.joinToString(".")}"
             }
             CalendarType.CHINESE -> {
                 val parts = CalendarType.jdToChinese(
@@ -81,7 +83,7 @@ fun StreakScreen(
                 "${monthFormat(xs, parts[1])}$leap ${parts[0]}"
             }
             else -> {
-                val monthName = calendarMonthLabel(cal, currentMonth, xs)
+                val monthName = calendarMonthLabel(cal, currentYear, currentMonth, xs)
                 "$monthName $currentYear"
             }
         }
@@ -201,11 +203,11 @@ fun StreakScreen(
     }
 }
 
-private fun calendarMonthLabel(cal: CalendarType, month: Int, xs: StreakScreenStrings): String =
+private fun calendarMonthLabel(cal: CalendarType, year: Int, month: Int, xs: StreakScreenStrings): String =
     when (cal) {
         CalendarType.GREGORIAN, CalendarType.JULIAN, CalendarType.HISPANIC ->
             xs.months.getOrNull(month - 1) ?: monthFormat(xs, month)
-        else -> cal.monthNames().getOrElse(month) { monthFormat(xs, month) }
+        else -> cal.monthNameOf(year, month) ?: monthFormat(xs, month)
     }
 
 private fun monthFormat(xs: StreakScreenStrings, month: Int): String =
@@ -364,6 +366,9 @@ private fun CalendarGrid(
     val daysOfWeek = DayOfWeek.entries.map { it.getDisplayName(TextStyle.SHORT, locale) }
     val daysInMonth = cal.daysInMonth(year, month)
     val firstDayGregorian = cal.firstDayOfMonth(year, month)
+    // Haab' days are numbered 0..19 (0 is the "seating" of the month).
+    val dayLabelOffset =
+        if (cal == CalendarType.MAYAN || cal == CalendarType.MAYAN_EXTENDED) -1 else 0
     val firstDayOfWeek = (firstDayGregorian.dayOfWeek.value + 6) % 7
 
     val today = remember { LocalDate.now() }
@@ -421,7 +426,7 @@ private fun CalendarGrid(
 
                         DayCell(
                             modifier = Modifier.weight(1f),
-                            day = dayNum,
+                            day = dayNum + dayLabelOffset,
                             isCompleted = isCompleted,
                             isToday = isToday
                         )

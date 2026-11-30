@@ -837,7 +837,7 @@ fun PracticingSubtractionTypedScreen(
 
     fun onRewriteChange(order: Int, raw: String) {
         val expected = state.pendingRewrites[order] ?: return
-        val text = raw.filter { it.isDigit() }.take(1)
+        val text = raw.filter { it.isDigit() }.takeLast(1)
         rewriteTexts = rewriteTexts + (order to text)
         if (text.toIntOrNull() == expected) {
             val filled = state.copy(

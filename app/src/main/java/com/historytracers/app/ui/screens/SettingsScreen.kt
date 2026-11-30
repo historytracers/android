@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.historytracers.app.data.DriveSyncError
+import com.historytracers.app.data.PendingResetChoice
 import com.historytracers.app.data.DriveSyncManager
 import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
@@ -509,15 +510,16 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
     var statusIsError by remember { mutableStateOf(false) }
     var pendingRecoverIntent by remember { mutableStateOf<Intent?>(null) }
     var retrySync by remember { mutableIntStateOf(0) }
+    var showResetConfirmation by remember { mutableStateOf(false) }
 
     val playServicesAvailable = remember { DriveSyncManager.isPlayServicesAvailable(context) }
 
-    val startSync: () -> Unit = {
+    val startSync: (PendingResetChoice?) -> Unit = { pendingResetChoice ->
         if (!busy) {
             scope.launch {
                 busy = true
                 statusText = null
-                val result = syncManager.syncNow(preferences)
+                val result = syncManager.syncNow(preferences, pendingResetChoice)
                 busy = false
                 if (result.success) {
                     onScoreSynced(preferences.score.first())
@@ -528,8 +530,12 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
                 ) {
                     pendingRecoverIntent = result.recoverIntent
                 }
+                if (result.error == DriveSyncError.RESET_CONFIRMATION_REQUIRED) {
+                    showResetConfirmation = true
+                }
                 statusText = when {
                     result.success -> xs.driveSyncSuccess
+                    result.error == DriveSyncError.RESET_CONFIRMATION_REQUIRED -> null
                     result.error == DriveSyncError.NOT_SIGNED_IN -> xs.driveSyncNotSignedIn
                     result.error == DriveSyncError.PERMISSION_REQUIRED -> xs.driveSyncPermissionRequired
                     result.error == DriveSyncError.PLAY_SERVICES_UNAVAILABLE -> xs.driveSyncUnavailable
@@ -559,7 +565,7 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
     }
 
     LaunchedEffect(retrySync) {
-        if (retrySync > 0) startSync()
+        if (retrySync > 0) startSync(null)
     }
 
     val signInLauncher = rememberLauncherForActivityResult(
@@ -574,7 +580,7 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
                 preferences.setDriveSyncAccount(signedIn.email ?: "")
                 preferences.setDriveSyncEnabled(true)
             }
-            startSync()
+            startSync(null)
         }
     }
 
@@ -601,7 +607,7 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
                         signInLauncher.launch(syncManager.signInIntent())
                     } else {
                         scope.launch { preferences.setDriveSyncEnabled(true) }
-                        startSync()
+                        startSync(null)
                     }
                 } else {
                     scope.launch { preferences.setDriveSyncEnabled(false) }
@@ -649,7 +655,7 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Button(
-                onClick = startSync,
+                onClick = { startSync(null) },
                 enabled = !busy,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF4CAF50),
@@ -677,6 +683,26 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
             text = text,
             style = MaterialTheme.typography.bodySmall,
             color = if (statusIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+        )
+    }
+
+    if (showResetConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showResetConfirmation = false },
+            title = { Text(xs.driveSyncResetTitle) },
+            text = { Text(xs.driveSyncResetMessage) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showResetConfirmation = false
+                    startSync(PendingResetChoice.APPLY)
+                }) { Text(xs.driveSyncResetApply) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showResetConfirmation = false
+                    startSync(PendingResetChoice.KEEP_BACKUP)
+                }) { Text(xs.driveSyncResetKeep) }
+            }
         )
     }
 }

@@ -173,8 +173,10 @@ fun SuanpanWritingScreen(
                     .padding(horizontal = 8.dp)
                     .aspectRatio(860f / 400f)
                     .offset(y = (-20).dp)
-                    .pointerInput(Unit) {
+                    .pointerInput(showCongrats.value) {
                         detectTapGestures { offset ->
+                            // Freeze the abacus while "Correct!" is shown.
+                            if (showCongrats.value) return@detectTapGestures
                             val cw = size.width.toFloat()
                             val ch = size.height.toFloat()
                             val margin = 28f / 860f * cw
@@ -492,7 +494,7 @@ if (currentValue == targetValue.value.toLong() && !showCongrats.value) {
         showCongrats.value = true
         onScoreChanged(currentScore + 2)
         scope.launch { preferences.recordLessonCompletion() }
-    scope.launch { preferences.markAbacusSectionCompleted("suanpan_writing") }
+    scope.launch { preferences.markAnotherWayToCountSectionCompleted("suanpan_writing") }
     }
 }
 

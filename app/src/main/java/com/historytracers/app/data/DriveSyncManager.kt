@@ -34,8 +34,13 @@ enum class DriveSyncError {
     NO_CONNECTION,
     SERVER,
     INVALID_BACKUP,
+    /** A reset made before Drive was connected is pending and a backup exists: ask the user. */
+    RESET_CONFIRMATION_REQUIRED,
     UNKNOWN
 }
+
+/** The user's answer for a reset made before Drive was connected (see RESET_CONFIRMATION_REQUIRED). */
+enum class PendingResetChoice { APPLY, KEEP_BACKUP }
 
 data class DriveSyncResult(
     val success: Boolean,
@@ -102,9 +107,12 @@ class DriveSyncManager(private val context: Context) {
      * uploads the merged result back to Drive. When a reset is pending for the connected
      * account, the cleared local state is uploaded instead of merging.
      */
-    suspend fun syncNow(preferences: UserPreferences): DriveSyncResult =
+    suspend fun syncNow(
+        preferences: UserPreferences,
+        pendingResetChoice: PendingResetChoice? = null
+    ): DriveSyncResult =
         SYNC_MUTEX.withLock {
-            withContext(Dispatchers.IO) { runSyncLocked(preferences) }
+            withContext(Dispatchers.IO) { runSyncLocked(preferences, pendingResetChoice) }
         }
 
     suspend fun disconnect(preferences: UserPreferences) = SYNC_MUTEX.withLock {
@@ -122,7 +130,10 @@ class DriveSyncManager(private val context: Context) {
         }
     }
 
-    private suspend fun runSyncLocked(preferences: UserPreferences): DriveSyncResult {
+    private suspend fun runSyncLocked(
+        preferences: UserPreferences,
+        pendingResetChoice: PendingResetChoice?
+    ): DriveSyncResult {
         if (!isPlayServicesAvailable(context)) {
             return DriveSyncResult(false, DriveSyncError.PLAY_SERVICES_UNAVAILABLE)
         }
@@ -142,25 +153,53 @@ class DriveSyncManager(private val context: Context) {
             // account it was created for (or to the first account when it happened
             // before Drive was connected).
             val currentEmail = account.email ?: ""
-            val resetPending = preferences.driveSyncResetPending.first()
+            var resetPending = preferences.driveSyncResetPending.first()
             val resetAccount = preferences.driveSyncResetAccount.first()
+            // A reset made before any account was connected must not silently wipe an
+            // existing backup (and, through the reset version, every other device).
+            val unboundReset = resetPending && resetAccount.isBlank() && backups.isNotEmpty()
+            if (unboundReset && pendingResetChoice == null) {
+                return DriveSyncResult(false, DriveSyncError.RESET_CONFIRMATION_REQUIRED)
+            }
+            val keepBackup = unboundReset && pendingResetChoice == PendingResetChoice.KEEP_BACKUP
+            if (keepBackup) resetPending = false
             val resetApplies = resetPending &&
                 (resetAccount.isBlank() || resetAccount.equals(currentEmail, ignoreCase = true))
 
-            if (!resetApplies) {
+            // Download everything first: a failed download must abort the sync before any
+            // local change, otherwise the upload below would overwrite (and the cleanup
+            // would delete) progress that was never merged.
+            val remoteBackups = backups.map { backup -> downloadBackup(token, backup.id) }
+            val remoteResetVersion = remoteBackups
+                .mapNotNull { json -> json?.let { preferences.backupResetVersion(it) } }
+                .maxOrNull()
+
+            if (resetApplies) {
+                // Other devices only clear their progress when the uploaded reset version
+                // is higher than the one they already merged from the backup.
+                val localResetVersion = preferences.driveSyncResetVersion.first()
+                if (remoteResetVersion != null && remoteResetVersion >= localResetVersion) {
+                    preferences.setDriveSyncResetVersion(remoteResetVersion + 1)
+                }
+            } else {
                 var foundNonBlankBackup = false
                 var mergedAnyBackup = false
-                backups.forEach { backup ->
-                    val remoteBackup = runCatching { downloadBackup(token, backup.id) }.getOrNull()
+                remoteBackups.forEach { remoteBackup ->
                     if (!remoteBackup.isNullOrBlank()) {
                         foundNonBlankBackup = true
-                        if (preferences.mergeBackupJson(remoteBackup)) {
+                        if (preferences.mergeBackupJson(remoteBackup, keepLocalProgress = keepBackup)) {
                             mergedAnyBackup = true
                         }
                     }
                 }
                 if (foundNonBlankBackup && !mergedAnyBackup) {
                     return DriveSyncResult(false, DriveSyncError.INVALID_BACKUP)
+                }
+                if (keepBackup) {
+                    // Drop the local reset and take the backup's reset version, so the
+                    // upload does not make other devices clear their progress.
+                    preferences.setDriveSyncResetPending(false)
+                    preferences.setDriveSyncResetVersion(remoteResetVersion ?: 0)
                 }
             }
 

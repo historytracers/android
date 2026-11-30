@@ -1097,7 +1097,7 @@ private fun AbacusHistoryGameContent(
         if (node != null && !arrivalHandled) {
             arrivalHandled = true
             if (onNavigateToAbacus != null) {
-                preferences.markAbacusSectionCompleted(SECTION_ID)
+                preferences.markAnotherWayToCountSectionCompleted(SECTION_ID)
                 preferences.recordLessonCompletion()
             }
             award(node.score)

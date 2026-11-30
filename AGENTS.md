@@ -105,7 +105,7 @@
 - Create one `LevelGroupController` per level group (the items before each "Next Level" button).
 - Add the corresponding section completion key (`workout_sections`, `first_steps_sections`, `abacus_sections`) to `UserPreferences.kt` with a `stringSetPreferencesKey`.
 - Add a `Flow<Set<String>>` getter and a `suspend fun mark[Screen]SectionCompleted(section: String)` setter in `UserPreferences.kt`.
-- In the hub screen: collect the flow, create controllers via `remember { LevelGroupController(sectionIds, completedSections) }`, sync via `LaunchedEffect(completedSections)`, and add `enabled = controller.allCompleted` to the flag button.
+- In the hub screen: collect the flow, create controllers via `remember { LevelGroupController(sectionIds, completedSections) }`, sync via `LaunchedEffect(completedSections)`, and add `enabled = controller.observeAllCompleted()` to the flag button (`app/src/main/java/com/historytracers/app/ui/components/LevelGroupControllerState.kt`). Never read the plain `controller.allCompleted` property in composition: Compose does not observe it, so the flag can stay disabled after the persisted sections load.
 - Each section's `onClick` must call `controller.markCompleted(id)` and `scope.launch { preferences.mark[Screen]SectionCompleted(id) }`.
 
 ## Subject Home (Initial Screen)
@@ -146,17 +146,23 @@
 - When a new section/button is added to a hub, the section must record completion in its exercise screen (via `mark[Hub]SectionCompleted`) **and** be added to the corresponding `<hub>SectionIds` list on the main screen — otherwise the main button never reflects full completion.
 - **Whenever a new button/class is added inside a hub, reset the hub's main-screen color.** Add the new section id to the hub's `<hub>SectionIds` list so the main button returns to `ButtonYellow` (incomplete) until the new class is completed — even if the user had already finished every previous section. Forgetting this leaves the button stuck in `ButtonYellowDark` after a new task is added.
 - The rule only applies to buttons that lead to real hubs; buttons without internal screens (e.g. unimplemented placeholders) keep a static color.
-- Current section lists to keep in sync:
-  - **First Steps** (20): `i_dont_know`, `learning_in_shells`, `how_do_i_learn`, `my_hands`, `first_hands`, `counting_with_bones`, `first_voice`, `my_body`, `drawing`, `numbers`, `the_zero`, `sequence_game`, `family_part1`, `sequence_game_families`, `building`, `natural_families_part2`, `sequence_game_orders`, `going_to_infinity`, `limits_min_max`, `where_are_they`
+- Current section lists to keep in sync (they must match the `<hub>SectionIds` lists in `IndexScreen.kt`):
+  - **Who Am I** (4): `i_dont_know`, `learning_in_shells`, `how_do_i_learn`, `sun_tzu_and_learning`
+  - **First Steps** (17): `my_hands`, `first_hands`, `counting_with_bones`, `first_voice`, `my_body`, `drawing`, `numbers`, `the_zero`, `sequence_game`, `family_part1`, `sequence_game_families`, `building`, `natural_families_part2`, `sequence_game_orders`, `going_to_infinity`, `limits_min_max`, `where_are_they`
   - **I Am (Not) Like You** (5): `to_be_or_not_to_be`, `totally_equal`, `equality_in_history_metate`, `equality_in_history`, `equal_same_group_or_different`
   - **Workout** (5): `exercising_hands`, `exercising_feet_and_hands`, `exercising_addition`, `exercising_multiplication`, `exercising_multiplication_l2`
-  - **Abacus** (15): `soroban_writing`, `suanpan_writing`, `schyoty_writing`, `large_numbers_writing`, `adding_with_abacus`, `complement_to_ten`, `adding_large_numbers`, `practicing_addition`, `multiplication_table`, `carrying`, `multiplying_with_abacus`, `multiplying_with_abacus_l2`, `multiplying_without_limits`, `subtracting_with_abacus`, `abacus_history`
-  - **Yupana** (5): `hands_on_yupana`, `large_numbers`, `quipu_on_the_yupana`, `moving_in_yupana`, `practicing_addition`
-  - **Road to Somewhere** (6): `walk_among_numbers`, `carrying_in_addition`, `order_of_addition`, `playing_with_axioms`, `running_among_numbers`, `practicing_addition`
+  - **Abacus** (10): `adding_with_abacus`, `complement_to_ten`, `adding_large_numbers`, `practicing_addition`, `multiplication_table`, `carrying`, `multiplying_with_abacus`, `multiplying_with_abacus_l2`, `multiplying_without_limits`, `subtracting_with_abacus`
+  - **Yupana** (6): `moving_in_yupana`, `practicing_addition`, `multiplying_with_yupana`, `practicing_multiplication_yupana`, `reverse_movements`, `practicing_subtraction_yupana`
+  - **Road to Somewhere** (11): `walk_among_numbers`, `carrying_in_addition`, `order_of_addition`, `playing_with_axioms`, `running_among_numbers`, `advancing_and_complementing`, `carry_or_not_carry`, `sun_tzu_addition`, `practicing_addition`, `practicing_addition_typed`, `practicing_addition_chosen`
   - **Where Are We From** (10): `shared_origin`, `matter_energy`, `everything_together`, `sharing_with_whom`, `the_same_result`, `half_piece`, `odd_or_even`, `odd_or_even_game`, `expanding`, `grouping_threes`
-  - **Another Way to Count** (13): `quipus`, `practicing_with_quipus`, `mesoamerican_symbols`, `overcoming_limits`, `building_like_a_mesoamerican`, `mesoamerican_orders`, `text_or_number`, `missing_numbers`, `i_prefer_this`, `etruscan_roman_tens`, `building_like_etruscan_romans`, `hundreds_and_thousands`, `i_represent_you`
-  - **Running and Growing** (5): `adding_the_same_number`, `the_result_is`, `inversion`, `connecting_the_multiplication`, `drawing_multiplication`
+  - **Another Way to Count** (22): `quipus`, `practicing_with_quipus`, `hands_on_yupana`, `large_numbers`, `quipu_on_the_yupana`, `mesoamerican_symbols`, `overcoming_limits`, `building_like_a_mesoamerican`, `mesoamerican_orders`, `text_or_number`, `missing_numbers`, `i_prefer_this`, `etruscan_roman_tens`, `building_like_etruscan_romans`, `hundreds_and_thousands`, `i_represent_you`, `calculi`, `soroban_writing`, `suanpan_writing`, `schyoty_writing`, `large_numbers_writing`, `abacus_history` (the abacus writing and history lessons have their buttons in this hub, so they record completion here via `markAnotherWayToCountSectionCompleted`; `migrateMovedAbacusLessonsToAnotherWayToCount()` copies completions recorded by older versions)
+  - **Running and Growing** (3): `adding_the_same_number`, `the_result_is`, `inversion` (the Drawing the Table of Zero/One lessons, `connecting_the_multiplication` and `drawing_multiplication`, have routes but no hub button yet; add them here when they are wired into the hub)
   - **Around the World** (1): `around_the_world` (a single sequential sm_game group launched from the main screen; the `around_the_world` section is marked on its conclusion screen)
+  - **Around the World (Addition)** (1): `around_the_world_addition`
+  - **Returning** (6): `walking_backwards`, `complement_and_subtraction`, `sun_tzu_subtraction`, `practicing_subtraction`, `practicing_subtraction_typed`, `practicing_subtraction_chosen`
+  - **Measuring** (4): `bigger_or_smaller`, `greater_or_smaller_game`, `measuring_one_direction`, `measuring_two_directions`
+  - **Long Division** (7): `multiplication_and_division_relationship`, `division_recipe`, `extended_division_recipe`, `division_and_remainder`, `writing_the_quotient`, `writing_quotient_and_remainder`, `choosing_dividend_and_divisor`
+  - **Multiplication Table** (22): `what_is_it`, `the_same_result`, `equal_sides`, `double_values`, `triple_values`, `multiplying_with_groups`, `first_square_number`, `matching_tables_2_4`, `my_body_multiplication_table`, `multiplying_with_flowers`, `matching_tables`, `weeks_of_life`, `matching_tables_6_7`, `multiplying_with_groups_level2`, `my_first_cube`, `matching_tables_2_4_8`, `the_last`, `matching_tables_3_9`, `complete_the_multiplication_table`, `practicing_multiplication_by_one_digit_numbers`, `practicing_multiplication_with_typed_values`, `practicing_multiplication_with_chosen_numbers`
 
 ## Reset Classes Menu
 
@@ -192,7 +198,7 @@
   1. Add the new hub's id to the `newHubIds` set at the top of `IndexScreen.kt`.
   2. Compute `val <hub>New = isNewHub("<hubId>", seenNewHubs)`.
   3. Wrap the button in a `Box(modifier = Modifier.padding(horizontal = 32.dp))`, put the button inside, and render `NewHubSunBadge()` (a `BoxScope` composable aligning `TopEnd`) only when `<hub>New` is true.
-  4. Set `containerColor = if (<hub>New) ButtonYellow else if (<hub>Controller.allCompleted) ButtonYellowDark else ButtonYellow`.
+  4. Set `containerColor = if (<hub>New) ButtonYellow else if (<hub>Done) ButtonYellowDark else ButtonYellow`, where `<hub>Done` is derived from the `collectAsState`-observed set (see **Main Screen Hub Completion Colors**).
   5. In the button's `onClick`, call `scope.launch { preferences.markNewHubSeen("<hubId>") }` when `<hub>New` before navigating.
 - When a hub is no longer considered "new", remove its id from `newHubIds`; no data migration is needed — the persisted `seenNewHubs` set simply stops being consulted for that hub.
 - The rule applies only to main-screen buttons; it does not apply to internal hub buttons or the "Latest addition" entries.

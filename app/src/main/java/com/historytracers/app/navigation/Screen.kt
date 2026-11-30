@@ -9,9 +9,6 @@ sealed class Screen(val route: String) {
     data object WhoAmI : Screen("who_am_i")
     data object Welcome : Screen("welcome")
     data object OnboardingConfig : Screen("onboarding_config")
-    data object Content : Screen("content/{fileName}") {
-        fun createRoute(fileName: String) = "content/$fileName"
-    }
     data object Sources : Screen("sources")
     data object IAmNotLikeYou : Screen("i_am_not_like_you")
     data object EqualityIntro : Screen("equality_intro")
