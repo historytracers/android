@@ -1259,6 +1259,9 @@ fun AppNavigation() {
                             onCalendarChanged = { cal ->
                                 scope.launch { preferences.setCalendar(cal) }
                             },
+                            onScoreSynced = { synced ->
+                                if (synced > counter) counter = synced
+                            },
                             onNavigateBack = { navController.popBackStack() },
                             onStartLearning = {
                                 scope.launch {

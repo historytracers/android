@@ -132,11 +132,20 @@ fun SettingsScreen(
 
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .fillMaxWidth()
+                    .weight(1f)
                     .verticalScroll(scrollState)
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                // First item, on the setup screen too, so users find the optional Drive
+                // backup without scrolling past every other setting.
+                DriveSyncSection(xs = xs, onScoreSynced = onScoreSynced)
+
+                Spacer(Modifier.height(8.dp))
+                Divider()
+                Spacer(Modifier.height(8.dp))
+
                 Text(
                     text = s.common.language,
                     style = MaterialTheme.typography.titleMedium
@@ -306,28 +315,22 @@ fun SettingsScreen(
                 Spacer(Modifier.height(8.dp))
 
                 MultiplicationImageSection(xs)
+            }
 
-                if (onStartLearning == null) {
-                    Spacer(Modifier.height(8.dp))
-                    Divider()
-                    Spacer(Modifier.height(8.dp))
-                    DriveSyncSection(xs = xs, onScoreSynced = onScoreSynced)
-                }
-
-                onStartLearning?.let { onStart ->
-                    Spacer(Modifier.height(8.dp))
-                    Divider()
-                    Spacer(Modifier.height(8.dp))
-                    Button(
-                        onClick = onStart,
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF4CAF50),
-                            contentColor = Color.White
-                        )
-                    ) {
-                        Text(xs.startLearning)
-                    }
+            // Kept outside the scrolling list so it stays visible however long the
+            // settings get.
+            onStartLearning?.let { onStart ->
+                Button(
+                    onClick = onStart,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF4CAF50),
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text(xs.startLearning)
                 }
             }
         }
