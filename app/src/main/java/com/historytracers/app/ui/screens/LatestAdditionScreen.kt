@@ -28,7 +28,6 @@ import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.features.carryingInAdditionScreenStringsForLanguage
-import com.historytracers.app.ui.features.completeTheMultiplicationTableStringsForLanguage
 import com.historytracers.app.ui.features.countingWithBonesScreenStringsForLanguage
 import com.historytracers.app.ui.features.expandingScreenStringsForLanguage
 import com.historytracers.app.ui.features.latestAdditionScreenStringsForLanguage
@@ -38,6 +37,7 @@ import com.historytracers.app.ui.features.practicingMultiplicationWithChosenNumb
 import com.historytracers.app.ui.features.practicingMultiplicationWithTypedValuesStringsForLanguage
 import com.historytracers.app.ui.features.matterAndEnergyScreenStringsForLanguage
 import com.historytracers.app.ui.features.myFirstCubeScreenStringsForLanguage
+import com.historytracers.app.ui.features.returningWithAbacusScreenStringsForLanguage
 import com.historytracers.app.ui.features.runningAmongNumbersScreenStringsForLanguage
 import com.historytracers.app.ui.features.sharedOriginScreenStringsForLanguage
 import com.historytracers.app.ui.features.sharingWithWhomScreenStringsForLanguage
@@ -134,7 +134,8 @@ fun LatestAdditionScreen(
     onNavigateToPracticingMultiplicationByOneDigitNumbers: () -> Unit = {},
     onNavigateToTypedValues: () -> Unit = {},
     onNavigateToChosenNumbers: () -> Unit = {},
-    onNavigateToMyFirstCube: () -> Unit = {}
+    onNavigateToMyFirstCube: () -> Unit = {},
+    onNavigateToReturningWithAbacus: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = latestAdditionScreenStringsForLanguage(LocalAppLanguage.current)
@@ -146,19 +147,34 @@ fun LatestAdditionScreen(
     val swws = sharingWithWhomScreenStringsForLanguage(LocalAppLanguage.current)
     val ues = universeExpansionScreenStringsForLanguage(LocalAppLanguage.current)
     val exs = expandingScreenStringsForLanguage(LocalAppLanguage.current)
-    val cts = completeTheMultiplicationTableStringsForLanguage(LocalAppLanguage.current)
     val pms = practicingMultiplicationByOneDigitNumbersStringsForLanguage(LocalAppLanguage.current)
     val tvs = practicingMultiplicationWithTypedValuesStringsForLanguage(LocalAppLanguage.current)
     val cns = practicingMultiplicationWithChosenNumbersStringsForLanguage(LocalAppLanguage.current)
+    val rwas = returningWithAbacusScreenStringsForLanguage(LocalAppLanguage.current)
     val ooes = oddOrEvenClassScreenStringsForLanguage(LocalAppLanguage.current)
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
+    val completedAbacus by preferences.completedAbacusSections.collectAsState(initial = emptySet())
     val completedReturning by preferences.completedReturningSections.collectAsState(initial = emptySet())
     val completedLongDivision by preferences.completedLongDivisionSections.collectAsState(initial = emptySet())
     val completedMultiplicationTable by preferences.completedMultiplicationTableSections.collectAsState(initial = emptySet())
     val completedWhereAreWeFrom by preferences.completedWhereAreWeFromSections.collectAsState(initial = emptySet())
 
     val entries = listOf(
+        LatestAdditionEntry(
+            sectionId = "returning_with_abacus",
+            label = rwas.title,
+            icon = {
+                Text(
+                    text = "\u21A9",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+            },
+            isCompleted = { "returning_with_abacus" in completedAbacus },
+            onNavigate = onNavigateToReturningWithAbacus
+        ),
         LatestAdditionEntry(
             sectionId = "odd_or_even",
             label = ooes.title,
@@ -220,20 +236,6 @@ fun LatestAdditionScreen(
                 "practicing_multiplication_by_one_digit_numbers" in completedMultiplicationTable
             },
             onNavigate = onNavigateToPracticingMultiplicationByOneDigitNumbers
-        ),
-        LatestAdditionEntry(
-            sectionId = "complete_the_multiplication_table",
-            label = cts.rulesTitle,
-            icon = {
-                Text(
-                    text = "\u00D7",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-            },
-            isCompleted = { "complete_the_multiplication_table" in completedMultiplicationTable },
-            onNavigate = onNavigateToCompleteTheMultiplicationTable
         )
     )
 

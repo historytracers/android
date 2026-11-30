@@ -60,7 +60,7 @@ private val workoutSectionIds = listOf(
 private val abacusSectionIds = listOf(
     "adding_with_abacus", "complement_to_ten", "adding_large_numbers", "practicing_addition",
     "multiplication_table", "carrying", "multiplying_with_abacus", "multiplying_with_abacus_l2",
-    "multiplying_without_limits", "subtracting_with_abacus"
+    "multiplying_without_limits", "subtracting_with_abacus", "returning_with_abacus"
 )
 
 private val yupanaSectionIds = listOf(

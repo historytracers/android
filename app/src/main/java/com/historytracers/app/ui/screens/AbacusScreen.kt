@@ -60,6 +60,7 @@ fun AbacusScreen(
     onNavigateToMultiplyingWithoutLimits: () -> Unit = {},
     onNavigateToCarrying: () -> Unit = {},
     onNavigateToSubtractingWithAbacus: () -> Unit = {},
+    onNavigateToReturningWithAbacus: () -> Unit = {},
     onNavigateToAddingWithAbacus: () -> Unit = {},
     onNavigateToComplementToTen: () -> Unit = {},
     onNavigateToAddingLargeNumbers: () -> Unit = {},
@@ -91,7 +92,7 @@ fun AbacusScreen(
     }
     val group4Controller = remember {
         LevelGroupController(
-            listOf("subtracting_with_abacus"),
+            listOf("returning_with_abacus", "subtracting_with_abacus"),
             completedSections
         )
     }
@@ -512,11 +513,11 @@ fun AbacusScreen(
             Spacer(Modifier.height(24.dp))
 
             FilledIconButton(
-                onClick = { /* TODO */ },
+                onClick = onNavigateToReturningWithAbacus,
                 modifier = Modifier.size(96.dp),
                 shape = CircleShape,
                 colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = ButtonYellow,
+                    containerColor = if (completedSections.contains("returning_with_abacus")) ButtonYellowDark else ButtonYellow,
                     contentColor = OnButtonYellow
                 )
             ) {
