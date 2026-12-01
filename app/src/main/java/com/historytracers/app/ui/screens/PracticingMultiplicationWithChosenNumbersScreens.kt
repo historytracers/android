@@ -61,6 +61,7 @@ import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.components.MarkdownText
+import com.historytracers.app.ui.components.newestDigit
 import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.features.miscStringsForLanguage
 import com.historytracers.app.ui.features.practicingMultiplicationWithChosenNumbersStringsForLanguage
@@ -344,7 +345,7 @@ fun PracticingMultiplicationWithChosenNumbersGameScreen(
     }
 
     fun chooseMultiplier(raw: String) {
-        val clean = raw.filter { it.isDigit() }.takeLast(1)
+        val clean = newestDigit(multiplierText, raw)
         multiplierText = clean
         val value = clean.toIntOrNull() ?: return
         multiplier = value
@@ -551,12 +552,12 @@ fun PracticingMultiplicationWithChosenNumbersGameScreen(
                             digitText = digitText,
                             carryText = carryText,
                             onDigitChange = { raw ->
-                                val clean = raw.filter { it.isDigit() }.takeLast(1)
+                                val clean = newestDigit(digitText, raw)
                                 digitText = clean
                                 evaluate(clean, carryText)
                             },
                             onCarryChange = { raw ->
-                                val clean = raw.filter { it.isDigit() }.takeLast(1)
+                                val clean = newestDigit(carryText, raw)
                                 carryText = clean
                                 evaluate(digitText, clean)
                             }

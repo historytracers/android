@@ -30,6 +30,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -240,13 +244,20 @@ private fun ReturningWithAbacusContent(
     val contentList = game?.content ?: emptyList()
     val content = contentList.firstOrNull { it.id == contentId }
 
-    val initialScore = remember { currentScore }
-    var totalAwarded by remember { mutableIntStateOf(0) }
+    // Awards are applied as deltas to the score the parent holds now, so any score it
+    // receives while this lesson stays on screen (for example from Drive sync) is kept.
+    val latestScore by rememberUpdatedState(currentScore)
+    var pendingAward by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(currentScore) {
+        // The parent applied the value we reported (or changed it): a new delta starts.
+        pendingAward = 0
+    }
 
     fun award(points: Int) {
         if (points <= 0) return
-        totalAwarded += points
-        onScoreChanged(initialScore + totalAwarded)
+        pendingAward += points
+        onScoreChanged(latestScore + pendingAward)
     }
 
     var arrivalHandled by remember(contentId) { mutableStateOf(false) }
@@ -548,9 +559,11 @@ private fun rwaLowerInactiveY(layout: RwaLayout, index: Int): Float =
 @Composable
 private fun ReturningWithAbacusSetAbacus() {
     val s = LocalUiStrings.current
+    val xs = returningWithAbacusScreenStringsForLanguage(LocalAppLanguage.current)
     val configuration = LocalConfiguration.current
     val abacusState = remember { mutableStateOf(List(RWA_COLUMNS) { RwaColumnState() }) }
     val maxCanvasHeight = (configuration.screenHeightDp * 0.34f).dp
+    val rodNames = listOf(xs.rodTens, xs.rodUnits)
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -575,6 +588,25 @@ private fun ReturningWithAbacusSetAbacus() {
                                 size.width.toFloat(),
                                 size.height.toFloat(),
                                 abacusState
+                            )
+                        }
+                    }
+                    // Screen reader and keyboard users operate each rod through these
+                    // actions; they update the same state as the tap handler.
+                    .semantics {
+                        contentDescription =
+                            "${xs.abacusLabel}: ${rwaValue(abacusState.value)}"
+                        customActions = rodNames.flatMapIndexed { rod, rodName ->
+                            listOf(
+                                CustomAccessibilityAction(xs.rodAddAction.format(rodName)) {
+                                    changeRwaRod(abacusState, rod, 1)
+                                },
+                                CustomAccessibilityAction(xs.rodRemoveAction.format(rodName)) {
+                                    changeRwaRod(abacusState, rod, -1)
+                                },
+                                CustomAccessibilityAction(xs.rodClearAction.format(rodName)) {
+                                    changeRwaRod(abacusState, rod, null)
+                                }
                             )
                         }
                     }
@@ -710,6 +742,20 @@ private fun ReturningWithAbacusPlayback() {
             }
         }
     }
+}
+
+/** Applies an accessibility action to one rod: add/remove a bead, or clear it (null). */
+private fun changeRwaRod(
+    state: MutableState<List<RwaColumnState>>,
+    rod: Int,
+    delta: Int?
+): Boolean {
+    val current = state.value.getOrNull(rod) ?: return false
+    val digit = if (delta == null) 0 else (current.value + delta).coerceIn(0, 9)
+    state.value = state.value.toMutableList().also {
+        it[rod] = RwaColumnState(upper = digit / 5, lower = digit % 5)
+    }
+    return true
 }
 
 private fun handleRwaAbacusTap(

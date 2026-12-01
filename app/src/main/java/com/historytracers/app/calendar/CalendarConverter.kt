@@ -552,28 +552,35 @@ enum class CalendarType(val id: String, val displayName: String) {
         }
 
         fun extendedMayanCountToJd(kinchiltun: Int, calabtun: Int, pictun: Int, baktun: Int, katun: Int, tun: Int, uinal: Int, kin: Int): Double {
+            // The extended count shares the Long Count epoch (13.0.0.0.0 = JD 584282.5);
+            // the higher orders simply extend it, so they add days after the epoch.
             val common = mayanCountToJd(baktun, katun, tun, uinal, kin)
-            if (kinchiltun == 0 && calabtun == 0 && pictun == 0) return common
-            val excess = (kinchiltun * 1152000000) + (calabtun * 57600000) + (pictun * 2880000)
-            return common - excess
+            val excess = (kinchiltun.coerceAtLeast(0) * 1152000000.0) +
+                (calabtun.coerceAtLeast(0) * 57600000.0) +
+                (pictun.coerceAtLeast(0) * 2880000.0)
+            return common + excess
         }
 
         fun jdToExtendedMayanCount(jd: Double): IntArray {
-            var d = Math.floor(jd).toInt()
-            val kinchiltun = d / 1152000000
-            d = mod(d, 1152000000)
-            val calabtun = d / 57600000
-            d = mod(d, 57600000)
-            val pictun = d / 2880000
-            d = mod(d, 2880000)
-            val baktun = d / 144000
-            d = mod(d, 144000)
-            val katun = d / 7200
-            d = mod(d, 7200)
-            val tun = d / 360
-            d = mod(d, 360)
-            val uinal = d / 20
-            val kin = mod(d, 20)
+            // Decompose the days elapsed since the Long Count epoch, so the last five
+            // components match [jdToMayanCount] whenever the higher ones are zero.
+            var v = Math.floor(jd).toInt()
+            if (v < 584282) v = 584282
+            v -= 584282
+            val kinchiltun = v / 1152000000
+            v = mod(v, 1152000000)
+            val calabtun = v / 57600000
+            v = mod(v, 57600000)
+            val pictun = v / 2880000
+            v = mod(v, 2880000)
+            val baktun = v / 144000
+            v = mod(v, 144000)
+            val katun = v / 7200
+            v = mod(v, 7200)
+            val tun = v / 360
+            v = mod(v, 360)
+            val uinal = v / 20
+            val kin = mod(v, 20)
             return intArrayOf(kinchiltun, calabtun, pictun, baktun, katun, tun, uinal, kin)
         }
 

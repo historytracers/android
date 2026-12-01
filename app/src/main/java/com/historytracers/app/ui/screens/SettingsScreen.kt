@@ -518,40 +518,45 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
     var pendingAuthorization by remember { mutableStateOf<PendingIntent?>(null) }
     var showResetConfirmation by remember { mutableStateOf(false) }
     var showAccountChangeConfirmation by remember { mutableStateOf(false) }
+    // Answers already given stay latched until a sync consumes them, so accepting one
+    // prompt is not forgotten while the other prompt is shown.
+    var pendingResetChoice by remember { mutableStateOf<PendingResetChoice?>(null) }
+    var accountChangeApproved by remember { mutableStateOf(false) }
 
     val playServicesAvailable = remember { DriveSyncManager.isPlayServicesAvailable(context) }
 
-    fun startSync(pendingResetChoice: PendingResetChoice?, allowAccountChange: Boolean = false) {
-        if (!busy) {
-            scope.launch {
-                busy = true
-                statusText = null
-                val result = syncManager.syncNow(preferences, pendingResetChoice, allowAccountChange)
-                busy = false
-                if (result.success) {
-                    onScoreSynced(preferences.score.first())
-                }
-                statusIsError = !result.success
-                if (result.error == DriveSyncError.PERMISSION_REQUIRED &&
-                    result.resolution != null
-                ) {
-                    pendingAuthorization = result.resolution
-                }
-                if (result.error == DriveSyncError.RESET_CONFIRMATION_REQUIRED) {
-                    showResetConfirmation = true
-                }
-                if (result.error == DriveSyncError.ACCOUNT_CONFIRMATION_REQUIRED) {
-                    showAccountChangeConfirmation = true
-                }
-                statusText = when {
-                    result.success -> xs.driveSyncSuccess
-                    result.error == DriveSyncError.RESET_CONFIRMATION_REQUIRED -> null
-                    result.error == DriveSyncError.ACCOUNT_CONFIRMATION_REQUIRED -> null
-                    result.error == DriveSyncError.NOT_SIGNED_IN -> xs.driveSyncNotSignedIn
-                    result.error == DriveSyncError.PERMISSION_REQUIRED -> xs.driveSyncPermissionRequired
-                    result.error == DriveSyncError.PLAY_SERVICES_UNAVAILABLE -> xs.driveSyncUnavailable
-                    else -> xs.driveSyncError
-                }
+    fun startSync() {
+        if (busy) return
+        scope.launch {
+            busy = true
+            statusText = null
+            val result = syncManager.syncNow(preferences, pendingResetChoice, accountChangeApproved)
+            busy = false
+            if (result.success) {
+                onScoreSynced(preferences.score.first())
+                pendingResetChoice = null
+                accountChangeApproved = false
+            }
+            statusIsError = !result.success
+            if (result.error == DriveSyncError.PERMISSION_REQUIRED &&
+                result.resolution != null
+            ) {
+                pendingAuthorization = result.resolution
+            }
+            if (result.error == DriveSyncError.RESET_CONFIRMATION_REQUIRED) {
+                showResetConfirmation = true
+            }
+            if (result.error == DriveSyncError.ACCOUNT_CONFIRMATION_REQUIRED) {
+                showAccountChangeConfirmation = true
+            }
+            statusText = when {
+                result.success -> xs.driveSyncSuccess
+                result.error == DriveSyncError.RESET_CONFIRMATION_REQUIRED -> null
+                result.error == DriveSyncError.ACCOUNT_CONFIRMATION_REQUIRED -> null
+                result.error == DriveSyncError.NOT_SIGNED_IN -> xs.driveSyncNotSignedIn
+                result.error == DriveSyncError.PERMISSION_REQUIRED -> xs.driveSyncPermissionRequired
+                result.error == DriveSyncError.PLAY_SERVICES_UNAVAILABLE -> xs.driveSyncUnavailable
+                else -> xs.driveSyncError
             }
         }
     }
@@ -561,7 +566,7 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
             is DriveAuthorization.Granted -> scope.launch {
                 preferences.setDriveSyncAccount(authorization.email)
                 preferences.setDriveSyncEnabled(true)
-                startSync(null)
+                startSync()
             }
             is DriveAuthorization.NeedsUser -> pendingAuthorization = authorization.pendingIntent
             DriveAuthorization.Failed -> {
@@ -618,7 +623,7 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
                         connectDrive()
                     } else {
                         scope.launch { preferences.setDriveSyncEnabled(true) }
-                        startSync(null)
+                        startSync()
                     }
                 } else {
                     scope.launch { preferences.setDriveSyncEnabled(false) }
@@ -666,7 +671,7 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Button(
-                onClick = { startSync(null) },
+                onClick = { startSync() },
                 enabled = !busy,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF4CAF50),
@@ -705,13 +710,15 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
             confirmButton = {
                 TextButton(onClick = {
                     showResetConfirmation = false
-                    startSync(PendingResetChoice.APPLY)
+                    pendingResetChoice = PendingResetChoice.APPLY
+                    startSync()
                 }) { Text(xs.driveSyncResetApply) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     showResetConfirmation = false
-                    startSync(PendingResetChoice.KEEP_BACKUP)
+                    pendingResetChoice = PendingResetChoice.KEEP_BACKUP
+                    startSync()
                 }) { Text(xs.driveSyncResetKeep) }
             }
         )
@@ -720,6 +727,8 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
     if (showAccountChangeConfirmation) {
         val cancelAccountChange: () -> Unit = {
             showAccountChangeConfirmation = false
+            accountChangeApproved = false
+            pendingResetChoice = null
             scope.launch {
                 // Leave the device disconnected instead of syncing into an account the
                 // user did not confirm.
@@ -742,7 +751,8 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
             confirmButton = {
                 TextButton(onClick = {
                     showAccountChangeConfirmation = false
-                    startSync(null, allowAccountChange = true)
+                    accountChangeApproved = true
+                    startSync()
                 }) { Text(xs.driveSyncAccountChangeConfirm) }
             },
             dismissButton = {

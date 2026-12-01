@@ -45,6 +45,7 @@ import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.components.MarkdownText
+import com.historytracers.app.ui.components.newestDigit
 import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.features.practicingSubtractionChosenScreenStringsForLanguage
@@ -309,7 +310,10 @@ private fun ChosenSubInput(
 ) {
     BasicTextField(
         value = value,
-        onValueChange = { raw -> onValueChange(raw.filter { it.isDigit() }.take(maxLength)) },
+        onValueChange = { raw ->
+            val digits = raw.filter { it.isDigit() }
+            onValueChange(if (maxLength == 1) newestDigit(value, raw) else digits.take(maxLength))
+        },
         enabled = enabled,
         singleLine = true,
         textStyle = (if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall).copy(

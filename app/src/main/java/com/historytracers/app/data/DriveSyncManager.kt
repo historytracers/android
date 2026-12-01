@@ -290,7 +290,17 @@ class DriveSyncManager(private val context: Context) {
             }
 
             val resetVersionBefore = preferences.driveSyncResetVersion.first()
-            val backupJson = preferences.exportBackupJson()
+            // A reset bound to another account must not travel with this account's
+            // backup: upload the epoch already stored there (if any) instead.
+            val resetForOtherAccount = resetPending && !resetApplies
+            val backupJson = preferences.exportBackupJson(
+                resetVersionOverride =
+                    if (resetForOtherAccount) (remoteResetVersion ?: 0) else null
+            )
+            // The account change was already accepted and its history imported: remember
+            // it now, so a failed upload does not revive the confirmation on the next
+            // sync. The timestamp still only advances after a successful upload.
+            preferences.setDriveSyncLastAccount(currentEmail)
             uploadBackup(accessToken, existingFileId, backupJson)
 
             // Keep one canonical backup; remove older duplicates from previous races.
@@ -300,7 +310,6 @@ class DriveSyncManager(private val context: Context) {
 
             val now = System.currentTimeMillis()
             preferences.setDriveSyncAccount(currentEmail)
-            preferences.setDriveSyncLastAccount(currentEmail)
             preferences.setDriveSyncLastSync(now)
             if (resetApplies &&
                 resetVersionBefore == preferences.driveSyncResetVersion.first()

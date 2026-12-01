@@ -13,6 +13,12 @@ data class ReturningWithAbacusScreenStrings(
     val stepDone: String,
     val wrongAnswerMessage: String,
     val scoreDoubledMessage: String,
+    val abacusLabel: String,
+    val rodTens: String,
+    val rodUnits: String,
+    val rodAddAction: String,
+    val rodRemoveAction: String,
+    val rodClearAction: String,
 )
 
 val EnReturningWithAbacusScreenStrings = ReturningWithAbacusScreenStrings(
@@ -25,6 +31,12 @@ val EnReturningWithAbacusScreenStrings = ReturningWithAbacusScreenStrings(
     stepDone = "\uD83C\uDF89 We reached 18. So 25 \u2212 7 = 18.",
     wrongAnswerMessage = "Not this time. Returning the beads to their original position is the same as subtracting, so the answer is yes.",
     scoreDoubledMessage = "Your score for this screen was doubled because you answered correctly!",
+    abacusLabel = "Abacus",
+    rodTens = "Tens rod",
+    rodUnits = "Units rod",
+    rodAddAction = "%s: add one bead",
+    rodRemoveAction = "%s: remove one bead",
+    rodClearAction = "%s: clear",
 )
 
 val PtReturningWithAbacusScreenStrings = ReturningWithAbacusScreenStrings(
@@ -37,6 +49,12 @@ val PtReturningWithAbacusScreenStrings = ReturningWithAbacusScreenStrings(
     stepDone = "\uD83C\uDF89 Chegamos a 18. Ent\u00e3o 25 \u2212 7 = 18.",
     wrongAnswerMessage = "N\u00e3o foi desta vez. Devolver as contas \u00e0 posi\u00e7\u00e3o original \u00e9 o mesmo que subtrair, ent\u00e3o a resposta \u00e9 sim.",
     scoreDoubledMessage = "Sua pontua\u00e7\u00e3o nesta tela foi dobrada porque voc\u00ea respondeu corretamente!",
+    abacusLabel = "\u00c1baco",
+    rodTens = "Coluna das dezenas",
+    rodUnits = "Coluna das unidades",
+    rodAddAction = "%s: adicionar uma conta",
+    rodRemoveAction = "%s: remover uma conta",
+    rodClearAction = "%s: limpar",
 )
 
 val EsReturningWithAbacusScreenStrings = ReturningWithAbacusScreenStrings(
@@ -49,6 +67,12 @@ val EsReturningWithAbacusScreenStrings = ReturningWithAbacusScreenStrings(
     stepDone = "\uD83C\uDF89 Llegamos a 18. Entonces 25 \u2212 7 = 18.",
     wrongAnswerMessage = "No fue esta vez. Devolver las cuentas a su posici\u00f3n original es lo mismo que restar, as\u00ed que la respuesta es s\u00ed.",
     scoreDoubledMessage = "\u00a1Tu puntuaci\u00f3n en esta pantalla se duplic\u00f3 porque respondiste correctamente!",
+    abacusLabel = "\u00c1baco",
+    rodTens = "Columna de las decenas",
+    rodUnits = "Columna de las unidades",
+    rodAddAction = "%s: a\u00f1adir una cuenta",
+    rodRemoveAction = "%s: quitar una cuenta",
+    rodClearAction = "%s: limpiar",
 )
 
 val LocalReturningWithAbacusScreenStrings = staticCompositionLocalOf { EnReturningWithAbacusScreenStrings }

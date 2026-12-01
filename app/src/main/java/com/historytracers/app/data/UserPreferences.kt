@@ -21,8 +21,12 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import java.util.Locale
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 
 // A corrupted file would otherwise throw on every read and crash each launch; start
@@ -38,6 +42,18 @@ private val Context.driveLinkDataStore: DataStore<Preferences> by preferencesDat
     name = "drive_link",
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
 )
+
+/**
+ * Emits immediately and then once a minute, so date-dependent values (such as the
+ * streak) are recomputed when the local day changes, including right after the app
+ * resumes from the background: a pending delay completes as soon as the process runs.
+ */
+private fun localDateTicks(): Flow<Unit> = flow {
+    while (true) {
+        emit(Unit)
+        delay(60_000L)
+    }
+}
 
 fun detectDefaultLanguage(locale: Locale = Locale.getDefault()): String {
     val lang = locale.language.lowercase()
@@ -129,6 +145,12 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
 
         private const val BACKUP_SCHEMA_VERSION = 1
         private val BACKUP_GSON = Gson()
+
+        // Abacus writing/history lessons that moved to the Another Way to Count hub.
+        private val ABACUS_SECTIONS_MOVED_TO_ANOTHER_WAY_TO_COUNT = setOf(
+            "soroban_writing", "suanpan_writing", "schyoty_writing",
+            "large_numbers_writing", "abacus_history"
+        )
 
         // Device-local settings: never uploaded to Drive and never restored.
         private val DRIVE_SYNC_LOCAL_ONLY_KEYS = setOf(
@@ -319,11 +341,17 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
     /**
      * The streak as it stands today: the stored count only changes when a lesson is
      * completed, so a selected day missed since then must already show the streak broken.
+     *
+     * The date is re-checked by [localDateTicks] as well, so the value also updates when
+     * the local day changes (or the app resumes after midnight) without any preference
+     * write.
      */
-    val streakCount: Flow<Int> = context.dataStore.data.map { preferences ->
-        val stored = preferences[STREAK_COUNT_KEY] ?: 0
-        if (hasMissedSelectedDay(preferences, java.time.LocalDate.now())) 0 else stored
-    }
+    val streakCount: Flow<Int> = context.dataStore.data
+        .combine(localDateTicks()) { preferences, _ ->
+            val stored = preferences[STREAK_COUNT_KEY] ?: 0
+            if (hasMissedSelectedDay(preferences, java.time.LocalDate.now())) 0 else stored
+        }
+        .distinctUntilChanged()
 
     suspend fun setStreakCount(count: Int) {
         context.dataStore.edit { preferences ->
@@ -699,11 +727,8 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
     suspend fun migrateMovedAbacusLessonsToAnotherWayToCount() {
         val current = context.dataStore.data.first()
         if (current[ABACUS_LESSONS_MIGRATED_KEY] == true) return
-        val movedSections = setOf(
-            "soroban_writing", "suanpan_writing", "schyoty_writing",
-            "large_numbers_writing", "abacus_history"
-        )
-        val toCopy = movedSections intersect (current[ABACUS_SECTIONS_KEY] ?: emptySet())
+        val toCopy = ABACUS_SECTIONS_MOVED_TO_ANOTHER_WAY_TO_COUNT intersect
+            (current[ABACUS_SECTIONS_KEY] ?: emptySet())
         context.dataStore.edit { preferences ->
             if (toCopy.isNotEmpty()) {
                 preferences[ANOTHER_WAY_TO_COUNT_SECTIONS_KEY] =
@@ -1035,11 +1060,15 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
      * Serializes every synced preference (score, streak, completed sections, settings, ...)
      * into a JSON document suitable for storing in the user's own Google Drive.
      */
-    suspend fun exportBackupJson(): String {
+    suspend fun exportBackupJson(resetVersionOverride: Int? = null): String {
         val snapshot = context.dataStore.data.first()
         val values = JsonObject()
         snapshot.asMap().forEach { (key, value) ->
             if (key.name in DRIVE_SYNC_LOCAL_ONLY_KEYS) return@forEach
+            if (resetVersionOverride != null && key.name == DRIVE_SYNC_RESET_VERSION_KEY.name) {
+                values.add(key.name, encodePreferenceValue(resetVersionOverride))
+                return@forEach
+            }
             values.add(key.name, encodePreferenceValue(value))
         }
         val backup = JsonObject().apply {
@@ -1134,6 +1163,16 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
                         importSettings = importSettings
                     )
                 }
+            }
+            // Backups made by older versions keep the abacus writing/history lessons in
+            // abacus_sections; this hub records them nowadays. Mirror them on every merge
+            // instead of relying only on the one-time migration flag.
+            val movedAbacusSections = (preferences[ABACUS_SECTIONS_KEY] ?: emptySet())
+                .intersect(ABACUS_SECTIONS_MOVED_TO_ANOTHER_WAY_TO_COUNT)
+            if (movedAbacusSections.isNotEmpty()) {
+                preferences[ANOTHER_WAY_TO_COUNT_SECTIONS_KEY] =
+                    (preferences[ANOTHER_WAY_TO_COUNT_SECTIONS_KEY] ?: emptySet()) +
+                        movedAbacusSections
             }
         }
         return true
