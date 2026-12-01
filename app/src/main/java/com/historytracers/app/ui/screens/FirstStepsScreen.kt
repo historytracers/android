@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.observeAllCompleted
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.*
@@ -767,7 +768,7 @@ fun FirstStepsScreen(
                     claimFirstStepsLevel()
                     onNavigateToCongratulation()
                 },
-                enabled = controller.allCompleted,
+                enabled = controller.observeAllCompleted(),
                 modifier = Modifier.size(96.dp),
                 shape = CircleShape,
                 colors = IconButtonDefaults.filledIconButtonColors(

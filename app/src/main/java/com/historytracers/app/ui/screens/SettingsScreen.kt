@@ -2,9 +2,10 @@
 package com.historytracers.app.ui.screens
 
 import android.app.Activity
-import android.content.Intent
+import android.app.PendingIntent
 import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
@@ -42,7 +43,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.historytracers.app.data.DriveAuthorization
 import com.historytracers.app.data.DriveSyncError
+import com.historytracers.app.data.PendingResetChoice
 import com.historytracers.app.data.DriveSyncManager
 import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
@@ -129,11 +132,20 @@ fun SettingsScreen(
 
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .fillMaxWidth()
+                    .weight(1f)
                     .verticalScroll(scrollState)
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                // First item, on the setup screen too, so users find the optional Drive
+                // backup without scrolling past every other setting.
+                DriveSyncSection(xs = xs, onScoreSynced = onScoreSynced)
+
+                Spacer(Modifier.height(8.dp))
+                Divider()
+                Spacer(Modifier.height(8.dp))
+
                 Text(
                     text = s.common.language,
                     style = MaterialTheme.typography.titleMedium
@@ -303,28 +315,22 @@ fun SettingsScreen(
                 Spacer(Modifier.height(8.dp))
 
                 MultiplicationImageSection(xs)
+            }
 
-                if (onStartLearning == null) {
-                    Spacer(Modifier.height(8.dp))
-                    Divider()
-                    Spacer(Modifier.height(8.dp))
-                    DriveSyncSection(xs = xs, onScoreSynced = onScoreSynced)
-                }
-
-                onStartLearning?.let { onStart ->
-                    Spacer(Modifier.height(8.dp))
-                    Divider()
-                    Spacer(Modifier.height(8.dp))
-                    Button(
-                        onClick = onStart,
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF4CAF50),
-                            contentColor = Color.White
-                        )
-                    ) {
-                        Text(xs.startLearning)
-                    }
+            // Kept outside the scrolling list so it stays visible however long the
+            // settings get.
+            onStartLearning?.let { onStart ->
+                Button(
+                    onClick = onStart,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF4CAF50),
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text(xs.startLearning)
                 }
             }
         }
@@ -495,6 +501,7 @@ private fun MultiplicationImageSection(xs: SettingsScreenStrings) {
 
 @Composable
 private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> Unit) {
+    val s = LocalUiStrings.current
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
     val syncManager = remember { DriveSyncManager(context) }
@@ -502,80 +509,95 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
 
     val syncEnabled by preferences.driveSyncEnabled.collectAsState(initial = false)
     val account by preferences.driveSyncAccount.collectAsState(initial = "")
+    val lastAccount by preferences.driveSyncLastAccount.collectAsState(initial = "")
     val lastSync by preferences.driveSyncLastSync.collectAsState(initial = 0L)
 
     var busy by remember { mutableStateOf(false) }
     var statusText by remember { mutableStateOf<String?>(null) }
     var statusIsError by remember { mutableStateOf(false) }
-    var pendingRecoverIntent by remember { mutableStateOf<Intent?>(null) }
-    var retrySync by remember { mutableIntStateOf(0) }
+    var pendingAuthorization by remember { mutableStateOf<PendingIntent?>(null) }
+    var showResetConfirmation by remember { mutableStateOf(false) }
+    var showAccountChangeConfirmation by remember { mutableStateOf(false) }
+    // Answers already given stay latched until a sync consumes them, so accepting one
+    // prompt is not forgotten while the other prompt is shown.
+    var pendingResetChoice by remember { mutableStateOf<PendingResetChoice?>(null) }
+    var accountChangeApproved by remember { mutableStateOf(false) }
 
     val playServicesAvailable = remember { DriveSyncManager.isPlayServicesAvailable(context) }
 
-    val startSync: () -> Unit = {
-        if (!busy) {
-            scope.launch {
-                busy = true
-                statusText = null
-                val result = syncManager.syncNow(preferences)
-                busy = false
-                if (result.success) {
-                    onScoreSynced(preferences.score.first())
-                }
-                statusIsError = !result.success
-                if (result.error == DriveSyncError.PERMISSION_REQUIRED &&
-                    result.recoverIntent != null
-                ) {
-                    pendingRecoverIntent = result.recoverIntent
-                }
-                statusText = when {
-                    result.success -> xs.driveSyncSuccess
-                    result.error == DriveSyncError.NOT_SIGNED_IN -> xs.driveSyncNotSignedIn
-                    result.error == DriveSyncError.PERMISSION_REQUIRED -> xs.driveSyncPermissionRequired
-                    result.error == DriveSyncError.PLAY_SERVICES_UNAVAILABLE -> xs.driveSyncUnavailable
-                    else -> xs.driveSyncError
-                }
+    fun startSync() {
+        if (busy) return
+        scope.launch {
+            busy = true
+            statusText = null
+            val result = syncManager.syncNow(preferences, pendingResetChoice, accountChangeApproved)
+            busy = false
+            if (result.success) {
+                onScoreSynced(preferences.score.first())
+                pendingResetChoice = null
+                accountChangeApproved = false
+            }
+            statusIsError = !result.success
+            if (result.error == DriveSyncError.PERMISSION_REQUIRED &&
+                result.resolution != null
+            ) {
+                pendingAuthorization = result.resolution
+            }
+            if (result.error == DriveSyncError.RESET_CONFIRMATION_REQUIRED) {
+                showResetConfirmation = true
+            }
+            if (result.error == DriveSyncError.ACCOUNT_CONFIRMATION_REQUIRED) {
+                showAccountChangeConfirmation = true
+            }
+            statusText = when {
+                result.success -> xs.driveSyncSuccess
+                result.error == DriveSyncError.RESET_CONFIRMATION_REQUIRED -> null
+                result.error == DriveSyncError.ACCOUNT_CONFIRMATION_REQUIRED -> null
+                result.error == DriveSyncError.NOT_SIGNED_IN -> xs.driveSyncNotSignedIn
+                result.error == DriveSyncError.PERMISSION_REQUIRED -> xs.driveSyncPermissionRequired
+                result.error == DriveSyncError.PLAY_SERVICES_UNAVAILABLE -> xs.driveSyncUnavailable
+                else -> xs.driveSyncError
             }
         }
     }
 
-    val recoveryLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
+    fun onAuthorization(authorization: DriveAuthorization) {
+        when (authorization) {
+            is DriveAuthorization.Granted -> scope.launch {
+                preferences.setDriveSyncAccount(authorization.email)
+                preferences.setDriveSyncEnabled(true)
+                startSync()
+            }
+            is DriveAuthorization.NeedsUser -> pendingAuthorization = authorization.pendingIntent
+            DriveAuthorization.Failed -> {
+                statusIsError = true
+                statusText = if (account.isBlank()) xs.driveSyncNotSignedIn else xs.driveSyncPermissionRequired
+            }
+        }
+    }
+
+    // Google's account picker / consent screen, used both to connect and when a sync
+    // reports that access must be granted again.
+    val authorizationLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
-            retrySync++
+            scope.launch { onAuthorization(syncManager.completeAuthorization(result.data)) }
         } else {
-            statusIsError = true
-            statusText = xs.driveSyncPermissionRequired
+            onAuthorization(DriveAuthorization.Failed)
         }
     }
 
-    LaunchedEffect(pendingRecoverIntent) {
-        val intent = pendingRecoverIntent
-        if (intent != null) {
-            pendingRecoverIntent = null
-            recoveryLauncher.launch(intent)
+    LaunchedEffect(pendingAuthorization) {
+        val pendingIntent = pendingAuthorization
+        if (pendingIntent != null) {
+            pendingAuthorization = null
+            authorizationLauncher.launch(IntentSenderRequest.Builder(pendingIntent).build())
         }
     }
 
-    LaunchedEffect(retrySync) {
-        if (retrySync > 0) startSync()
-    }
-
-    val signInLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        val signedIn = syncManager.completeSignIn(result.data)
-        if (signedIn == null) {
-            statusIsError = true
-            statusText = xs.driveSyncNotSignedIn
-        } else {
-            scope.launch {
-                preferences.setDriveSyncAccount(signedIn.email ?: "")
-                preferences.setDriveSyncEnabled(true)
-            }
-            startSync()
-        }
+    val connectDrive: () -> Unit = {
+        scope.launch { onAuthorization(syncManager.beginAuthorization()) }
     }
 
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -598,7 +620,7 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
                 statusText = null
                 if (checked) {
                     if (account.isBlank()) {
-                        signInLauncher.launch(syncManager.signInIntent())
+                        connectDrive()
                     } else {
                         scope.launch { preferences.setDriveSyncEnabled(true) }
                         startSync()
@@ -620,7 +642,7 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
     }
 
     if (syncEnabled && account.isBlank()) {
-        TextButton(onClick = { signInLauncher.launch(syncManager.signInIntent()) }) {
+        TextButton(onClick = connectDrive) {
             Text(xs.driveSyncSignIn)
         }
     }
@@ -649,7 +671,7 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Button(
-                onClick = startSync,
+                onClick = { startSync() },
                 enabled = !busy,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF4CAF50),
@@ -677,6 +699,65 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
             text = text,
             style = MaterialTheme.typography.bodySmall,
             color = if (statusIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+        )
+    }
+
+    if (showResetConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showResetConfirmation = false },
+            title = { Text(xs.driveSyncResetTitle) },
+            text = { Text(xs.driveSyncResetMessage) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showResetConfirmation = false
+                    pendingResetChoice = PendingResetChoice.APPLY
+                    startSync()
+                }) { Text(xs.driveSyncResetApply) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showResetConfirmation = false
+                    pendingResetChoice = PendingResetChoice.KEEP_BACKUP
+                    startSync()
+                }) { Text(xs.driveSyncResetKeep) }
+            }
+        )
+    }
+
+    if (showAccountChangeConfirmation) {
+        val cancelAccountChange: () -> Unit = {
+            showAccountChangeConfirmation = false
+            accountChangeApproved = false
+            pendingResetChoice = null
+            scope.launch {
+                // Leave the device disconnected instead of syncing into an account the
+                // user did not confirm.
+                syncManager.disconnect(preferences)
+                statusText = null
+            }
+        }
+        AlertDialog(
+            onDismissRequest = cancelAccountChange,
+            title = { Text(xs.driveSyncAccountChangeTitle) },
+            text = {
+                Text(
+                    String.format(
+                        xs.driveSyncAccountChangeMessage,
+                        lastAccount.ifBlank { account },
+                        account
+                    )
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showAccountChangeConfirmation = false
+                    accountChangeApproved = true
+                    startSync()
+                }) { Text(xs.driveSyncAccountChangeConfirm) }
+            },
+            dismissButton = {
+                TextButton(onClick = cancelAccountChange) { Text(s.common.cancel) }
+            }
         )
     }
 }

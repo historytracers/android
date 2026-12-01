@@ -173,8 +173,10 @@ fun SuanpanWritingScreen(
                     .padding(horizontal = 8.dp)
                     .aspectRatio(860f / 400f)
                     .offset(y = (-20).dp)
-                    .pointerInput(Unit) {
+                    .pointerInput(showCongrats.value) {
                         detectTapGestures { offset ->
+                            // Freeze the abacus while "Correct!" is shown.
+                            if (showCongrats.value) return@detectTapGestures
                             val cw = size.width.toFloat()
                             val ch = size.height.toFloat()
                             val margin = 28f / 860f * cw
@@ -488,11 +490,14 @@ fun SuanpanWritingScreen(
     }
 }
 
-if (currentValue == targetValue.value.toLong() && !showCongrats.value) {
+// A rod above 9 (both upper beads raised) is not a digit: never accept it as correct,
+// even though the displayed value caps it at 9.
+val allRodsAreDigits = state.value.all { it.value <= 9 }
+if (allRodsAreDigits && currentValue == targetValue.value.toLong() && !showCongrats.value) {
         showCongrats.value = true
         onScoreChanged(currentScore + 2)
         scope.launch { preferences.recordLessonCompletion() }
-    scope.launch { preferences.markAbacusSectionCompleted("suanpan_writing") }
+    scope.launch { preferences.markAnotherWayToCountSectionCompleted("suanpan_writing") }
     }
 }
 

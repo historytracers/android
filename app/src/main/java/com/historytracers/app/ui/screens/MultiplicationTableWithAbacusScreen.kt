@@ -517,10 +517,12 @@ fun MultiplicationTableWithAbacusScreen(
 
                     if (isComplete) {
                         Text(
-                            text = s.common.complete,
-                            style = MaterialTheme.typography.titleMedium,
+                            text = xs.feedbackCongratulations.format(currentStep, selectedNumber, currentResult),
+                            style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF2E7D32)
+                            color = Color(0xFF2E7D32),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
                         )
                     }
                 }

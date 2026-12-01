@@ -71,6 +71,7 @@ import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.components.MarkdownText
+import com.historytracers.app.ui.components.newestDigit
 import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.features.PracticingMultiplicationWithTypedValuesStrings
@@ -583,12 +584,12 @@ fun PracticingMultiplicationWithTypedValuesGameScreen(
                             digitText = digitText,
                             carryText = carryText,
                             onDigitChange = { raw ->
-                                val clean = raw.filter { it.isDigit() }.take(1)
+                                val clean = newestDigit(digitText, raw)
                                 digitText = clean
                                 evaluate(clean, carryText)
                             },
                             onCarryChange = { raw ->
-                                val clean = raw.filter { it.isDigit() }.take(1)
+                                val clean = newestDigit(carryText, raw)
                                 carryText = clean
                                 evaluate(digitText, clean)
                             }

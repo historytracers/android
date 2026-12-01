@@ -45,6 +45,7 @@ import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.components.MarkdownText
+import com.historytracers.app.ui.components.newestDigit
 import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.features.practicingSubtractionTypedScreenStringsForLanguage
@@ -328,7 +329,10 @@ private fun TypedSubInput(
 ) {
     BasicTextField(
         value = value,
-        onValueChange = { raw -> onValueChange(raw.filter { it.isDigit() }.take(maxLength)) },
+        onValueChange = { raw ->
+            val digits = raw.filter { it.isDigit() }
+            onValueChange(if (maxLength == 1) newestDigit(value, raw) else digits.take(maxLength))
+        },
         enabled = enabled,
         singleLine = true,
         textStyle = MaterialTheme.typography.headlineSmall.copy(
@@ -837,7 +841,7 @@ fun PracticingSubtractionTypedScreen(
 
     fun onRewriteChange(order: Int, raw: String) {
         val expected = state.pendingRewrites[order] ?: return
-        val text = raw.filter { it.isDigit() }.take(1)
+        val text = raw.filter { it.isDigit() }.takeLast(1)
         rewriteTexts = rewriteTexts + (order to text)
         if (text.toIntOrNull() == expected) {
             val filled = state.copy(

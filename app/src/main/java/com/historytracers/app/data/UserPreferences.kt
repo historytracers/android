@@ -13,17 +13,47 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import java.util.Locale
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
+// A corrupted file would otherwise throw on every read and crash each launch; start
+// over with empty preferences instead (Drive sync can restore the progress).
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "user_preferences",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
+)
+
+// Account-linked Drive metadata lives in its own file, away from the study progress,
+// so Android's cloud backup and device transfer can exclude it (see res/xml).
+private val Context.driveLinkDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "drive_link",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
+)
+
+/**
+ * Emits immediately and then once a minute, so date-dependent values (such as the
+ * streak) are recomputed when the local day changes, including right after the app
+ * resumes from the background: a pending delay completes as soon as the process runs.
+ */
+private fun localDateTicks(): Flow<Unit> = flow {
+    while (true) {
+        emit(Unit)
+        delay(60_000L)
+    }
+}
 
 fun detectDefaultLanguage(locale: Locale = Locale.getDefault()): String {
     val lang = locale.language.lowercase()
@@ -96,14 +126,18 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         private val MULTIPLICATION_TABLE_SECTIONS_KEY = stringSetPreferencesKey("multiplication_table_sections")
         private val CLAIMED_LEVELS_KEY = stringSetPreferencesKey("claimed_levels")
         private val ONBOARDING_COMPLETED_KEY = booleanPreferencesKey("onboarding_completed")
+        private val NOTIFICATION_PERMISSION_REQUESTED_KEY =
+            booleanPreferencesKey("notification_permission_requested")
         private val SEEN_NEW_HUBS_KEY = stringSetPreferencesKey("seen_new_hubs")
         private val AWARDED_SCREENS_KEY = stringSetPreferencesKey("awarded_screens")
         private val ARRIVAL_AWARDED_SCREENS_KEY = stringSetPreferencesKey("arrival_awarded_screens")
         private val CALENDAR_KEY = stringPreferencesKey("calendar")
         private val YUPANA_LESSONS_MIGRATED_KEY = booleanPreferencesKey("yupana_lessons_migrated_to_another_way_to_count")
+        private val ABACUS_LESSONS_MIGRATED_KEY = booleanPreferencesKey("abacus_lessons_migrated_to_another_way_to_count")
 
         private val DRIVE_SYNC_ENABLED_KEY = booleanPreferencesKey("drive_sync_enabled")
         private val DRIVE_SYNC_ACCOUNT_KEY = stringPreferencesKey("drive_sync_account")
+        private val DRIVE_SYNC_LAST_ACCOUNT_KEY = stringPreferencesKey("drive_sync_last_account")
         private val DRIVE_SYNC_LAST_SYNC_KEY = longPreferencesKey("drive_sync_last_sync")
         private val DRIVE_SYNC_RESET_PENDING_KEY = booleanPreferencesKey("drive_sync_reset_pending")
         private val DRIVE_SYNC_RESET_ACCOUNT_KEY = stringPreferencesKey("drive_sync_reset_account")
@@ -112,13 +146,21 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         private const val BACKUP_SCHEMA_VERSION = 1
         private val BACKUP_GSON = Gson()
 
+        // Abacus writing/history lessons that moved to the Another Way to Count hub.
+        private val ABACUS_SECTIONS_MOVED_TO_ANOTHER_WAY_TO_COUNT = setOf(
+            "soroban_writing", "suanpan_writing", "schyoty_writing",
+            "large_numbers_writing", "abacus_history"
+        )
+
         // Device-local settings: never uploaded to Drive and never restored.
         private val DRIVE_SYNC_LOCAL_ONLY_KEYS = setOf(
             DRIVE_SYNC_ENABLED_KEY.name,
             DRIVE_SYNC_ACCOUNT_KEY.name,
+            DRIVE_SYNC_LAST_ACCOUNT_KEY.name,
             DRIVE_SYNC_LAST_SYNC_KEY.name,
             DRIVE_SYNC_RESET_PENDING_KEY.name,
             DRIVE_SYNC_RESET_ACCOUNT_KEY.name,
+            NOTIFICATION_PERMISSION_REQUESTED_KEY.name,
             LAST_ROUTE_KEY.name,
             BREAK_START_TIME_KEY.name,
             FIRST_STEPS_SCROLL_KEY.name,
@@ -151,12 +193,15 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         private val BOOLEAN_PREFERENCE_NAMES = setOf(
             REMINDER_ENABLED_KEY.name, ONBOARDING_COMPLETED_KEY.name,
             WHO_AM_I_LESSONS_MIGRATED_KEY.name, YUPANA_LESSONS_MIGRATED_KEY.name,
-            DRIVE_SYNC_ENABLED_KEY.name, DRIVE_SYNC_RESET_PENDING_KEY.name
+            ABACUS_LESSONS_MIGRATED_KEY.name,
+            DRIVE_SYNC_ENABLED_KEY.name, DRIVE_SYNC_RESET_PENDING_KEY.name,
+            NOTIFICATION_PERMISSION_REQUESTED_KEY.name
         )
         private val STRING_PREFERENCE_NAMES = setOf(
             LANGUAGE_KEY.name, LAST_ROUTE_KEY.name, LAST_COMPLETED_DATE_KEY.name,
             SKIN_COLOR_KEY.name, QUIPU_PRACTICE_STATE_KEY.name, CALENDAR_KEY.name,
-            DRIVE_SYNC_ACCOUNT_KEY.name, DRIVE_SYNC_RESET_ACCOUNT_KEY.name,
+            DRIVE_SYNC_ACCOUNT_KEY.name, DRIVE_SYNC_LAST_ACCOUNT_KEY.name,
+            DRIVE_SYNC_RESET_ACCOUNT_KEY.name,
             MULTIPLICATION_CUSTOM_IMAGE_KEY.name
         )
         private val STRING_SET_PREFERENCE_NAMES = setOf(
@@ -203,6 +248,17 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
     suspend fun setOnboardingCompleted() {
         context.dataStore.edit { preferences ->
             preferences[ONBOARDING_COMPLETED_KEY] = true
+        }
+    }
+
+    /** Whether the app already asked for the notification permission on its own. */
+    val notificationPermissionRequested: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[NOTIFICATION_PERMISSION_REQUESTED_KEY] ?: false
+    }
+
+    suspend fun setNotificationPermissionRequested() {
+        context.dataStore.edit { preferences ->
+            preferences[NOTIFICATION_PERMISSION_REQUESTED_KEY] = true
         }
     }
 
@@ -282,9 +338,20 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         }
     }
 
-    val streakCount: Flow<Int> = context.dataStore.data.map { preferences ->
-        preferences[STREAK_COUNT_KEY] ?: 0
-    }
+    /**
+     * The streak as it stands today: the stored count only changes when a lesson is
+     * completed, so a selected day missed since then must already show the streak broken.
+     *
+     * The date is re-checked by [localDateTicks] as well, so the value also updates when
+     * the local day changes (or the app resumes after midnight) without any preference
+     * write.
+     */
+    val streakCount: Flow<Int> = context.dataStore.data
+        .combine(localDateTicks()) { preferences, _ ->
+            val stored = preferences[STREAK_COUNT_KEY] ?: 0
+            if (hasMissedSelectedDay(preferences, java.time.LocalDate.now())) 0 else stored
+        }
+        .distinctUntilChanged()
 
     suspend fun setStreakCount(count: Int) {
         context.dataStore.edit { preferences ->
@@ -653,6 +720,24 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         }
     }
 
+    /**
+     * The abacus writing and history lessons live in the Another Way to Count hub, so their
+     * completion is recorded there; copy completions recorded by older versions.
+     */
+    suspend fun migrateMovedAbacusLessonsToAnotherWayToCount() {
+        val current = context.dataStore.data.first()
+        if (current[ABACUS_LESSONS_MIGRATED_KEY] == true) return
+        val toCopy = ABACUS_SECTIONS_MOVED_TO_ANOTHER_WAY_TO_COUNT intersect
+            (current[ABACUS_SECTIONS_KEY] ?: emptySet())
+        context.dataStore.edit { preferences ->
+            if (toCopy.isNotEmpty()) {
+                preferences[ANOTHER_WAY_TO_COUNT_SECTIONS_KEY] =
+                    (preferences[ANOTHER_WAY_TO_COUNT_SECTIONS_KEY] ?: emptySet()) + toCopy
+            }
+            preferences[ABACUS_LESSONS_MIGRATED_KEY] = true
+        }
+    }
+
     val awardedScreens: Flow<Set<String>> = context.dataStore.data.map { preferences ->
         preferences[AWARDED_SCREENS_KEY] ?: emptySet()
     }
@@ -690,29 +775,30 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         }
     }
 
+    /** True when a selected streak day between the last completion and [today] was skipped. */
+    private fun hasMissedSelectedDay(prefs: Preferences, today: java.time.LocalDate): Boolean {
+        val lastDate = prefs[LAST_COMPLETED_DATE_KEY]?.let {
+            runCatching { java.time.LocalDate.parse(it) }.getOrNull()
+        } ?: return false
+        val selectedDays = prefs[STREAK_DAYS_KEY] ?: setOf("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY")
+        val completedDates = prefs[COMPLETED_DATES_KEY] ?: emptySet()
+        var checkDate = lastDate.plusDays(1)
+        while (checkDate.isBefore(today)) {
+            if (checkDate.dayOfWeek.name in selectedDays && checkDate.toString() !in completedDates) {
+                return true
+            }
+            checkDate = checkDate.plusDays(1)
+        }
+        return false
+    }
+
     private fun applyLessonCompletionStreak(prefs: MutablePreferences) {
         val today = java.time.LocalDate.now()
         val todayStr = today.toString()
         val currentDates = prefs[COMPLETED_DATES_KEY] ?: emptySet()
         if (todayStr in currentDates) return
-        val selectedDays = prefs[STREAK_DAYS_KEY] ?: setOf("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY")
-        val lastDateStr = prefs[LAST_COMPLETED_DATE_KEY]
         val currentStreak = prefs[STREAK_COUNT_KEY] ?: 0
-        var missedSelectedDay = false
-        val lastDate = lastDateStr?.let {
-            runCatching { java.time.LocalDate.parse(it) }.getOrNull()
-        }
-        if (lastDate != null) {
-            var checkDate = lastDate.plusDays(1)
-            while (checkDate.isBefore(today)) {
-                val dayName = checkDate.dayOfWeek.name
-                if (dayName in selectedDays && checkDate.toString() !in currentDates) {
-                    missedSelectedDay = true
-                    break
-                }
-                checkDate = checkDate.plusDays(1)
-            }
-        }
+        val missedSelectedDay = hasMissedSelectedDay(prefs, today)
         prefs[STREAK_COUNT_KEY] = if (missedSelectedDay) 1 else currentStreak + 1
         prefs[LAST_COMPLETED_DATE_KEY] = todayStr
         prefs[COMPLETED_DATES_KEY] = currentDates + todayStr
@@ -831,32 +917,87 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         }
     }
 
-    val driveSyncEnabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
+    /**
+     * Moves the account-linked Drive metadata from the shared progress file into the
+     * dedicated file that Android backup skips. Safe to call on every launch: it does
+     * nothing once the dedicated file holds the link.
+     */
+    suspend fun migrateDriveLinkPreferences() {
+        val legacy = context.dataStore.data.first()
+        val legacyKeys = listOf(
+            DRIVE_SYNC_ENABLED_KEY,
+            DRIVE_SYNC_ACCOUNT_KEY,
+            DRIVE_SYNC_LAST_SYNC_KEY,
+            DRIVE_SYNC_RESET_PENDING_KEY,
+            DRIVE_SYNC_RESET_ACCOUNT_KEY
+        )
+        if (legacyKeys.none { legacy.contains(it) }) return
+
+        val current = context.driveLinkDataStore.data.first()
+        val alreadyMigrated =
+            current.contains(DRIVE_SYNC_ENABLED_KEY) || current.contains(DRIVE_SYNC_ACCOUNT_KEY)
+        if (!alreadyMigrated) {
+            val legacyAccount = legacy[DRIVE_SYNC_ACCOUNT_KEY] ?: ""
+            context.driveLinkDataStore.edit { target ->
+                legacy[DRIVE_SYNC_ENABLED_KEY]?.let { target[DRIVE_SYNC_ENABLED_KEY] = it }
+                if (legacyAccount.isNotBlank()) {
+                    target[DRIVE_SYNC_ACCOUNT_KEY] = legacyAccount
+                    if (target[DRIVE_SYNC_LAST_ACCOUNT_KEY].isNullOrBlank()) {
+                        target[DRIVE_SYNC_LAST_ACCOUNT_KEY] = legacyAccount
+                    }
+                }
+                legacy[DRIVE_SYNC_LAST_SYNC_KEY]?.let { target[DRIVE_SYNC_LAST_SYNC_KEY] = it }
+                legacy[DRIVE_SYNC_RESET_PENDING_KEY]?.let { target[DRIVE_SYNC_RESET_PENDING_KEY] = it }
+                legacy[DRIVE_SYNC_RESET_ACCOUNT_KEY]?.let { target[DRIVE_SYNC_RESET_ACCOUNT_KEY] = it }
+            }
+        }
+        // Never leave the account email in the file that Android backs up.
+        context.dataStore.edit { preferences ->
+            legacyKeys.forEach { preferences.remove(it) }
+        }
+    }
+
+    val driveSyncEnabled: Flow<Boolean> = context.driveLinkDataStore.data.map { preferences ->
         preferences[DRIVE_SYNC_ENABLED_KEY] ?: false
     }
 
     suspend fun setDriveSyncEnabled(enabled: Boolean) {
-        context.dataStore.edit { preferences ->
+        context.driveLinkDataStore.edit { preferences ->
             preferences[DRIVE_SYNC_ENABLED_KEY] = enabled
         }
     }
 
-    val driveSyncAccount: Flow<String> = context.dataStore.data.map { preferences ->
+    val driveSyncAccount: Flow<String> = context.driveLinkDataStore.data.map { preferences ->
         preferences[DRIVE_SYNC_ACCOUNT_KEY] ?: ""
     }
 
     suspend fun setDriveSyncAccount(email: String) {
-        context.dataStore.edit { preferences ->
+        context.driveLinkDataStore.edit { preferences ->
             preferences[DRIVE_SYNC_ACCOUNT_KEY] = email
         }
     }
 
-    val driveSyncLastSync: Flow<Long> = context.dataStore.data.map { preferences ->
+    /**
+     * Account that last synchronized with this device. Unlike [driveSyncAccount] it is
+     * kept after disconnecting, so connecting a different account can ask the user
+     * before this device's progress is merged into it.
+     */
+    val driveSyncLastAccount: Flow<String> = context.driveLinkDataStore.data.map { preferences ->
+        preferences[DRIVE_SYNC_LAST_ACCOUNT_KEY] ?: ""
+    }
+
+    suspend fun setDriveSyncLastAccount(email: String) {
+        context.driveLinkDataStore.edit { preferences ->
+            preferences[DRIVE_SYNC_LAST_ACCOUNT_KEY] = email
+        }
+    }
+
+    val driveSyncLastSync: Flow<Long> = context.driveLinkDataStore.data.map { preferences ->
         preferences[DRIVE_SYNC_LAST_SYNC_KEY] ?: 0L
     }
 
     suspend fun setDriveSyncLastSync(timestamp: Long) {
-        context.dataStore.edit { preferences ->
+        context.driveLinkDataStore.edit { preferences ->
             preferences[DRIVE_SYNC_LAST_SYNC_KEY] = timestamp
         }
     }
@@ -865,23 +1006,23 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
      * True after "Reset Classes" until the cleared state has been uploaded, so the next
      * sync overwrites the remote backup instead of merging old progress back in.
      */
-    val driveSyncResetPending: Flow<Boolean> = context.dataStore.data.map { preferences ->
+    val driveSyncResetPending: Flow<Boolean> = context.driveLinkDataStore.data.map { preferences ->
         preferences[DRIVE_SYNC_RESET_PENDING_KEY] ?: false
     }
 
     suspend fun setDriveSyncResetPending(pending: Boolean) {
-        context.dataStore.edit { preferences ->
+        context.driveLinkDataStore.edit { preferences ->
             preferences[DRIVE_SYNC_RESET_PENDING_KEY] = pending
         }
     }
 
     /** Account the pending reset belongs to (blank when the reset happened before connecting). */
-    val driveSyncResetAccount: Flow<String> = context.dataStore.data.map { preferences ->
+    val driveSyncResetAccount: Flow<String> = context.driveLinkDataStore.data.map { preferences ->
         preferences[DRIVE_SYNC_RESET_ACCOUNT_KEY] ?: ""
     }
 
     suspend fun setDriveSyncResetAccount(email: String) {
-        context.dataStore.edit { preferences ->
+        context.driveLinkDataStore.edit { preferences ->
             preferences[DRIVE_SYNC_RESET_ACCOUNT_KEY] = email
         }
     }
@@ -919,11 +1060,15 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
      * Serializes every synced preference (score, streak, completed sections, settings, ...)
      * into a JSON document suitable for storing in the user's own Google Drive.
      */
-    suspend fun exportBackupJson(): String {
+    suspend fun exportBackupJson(resetVersionOverride: Int? = null): String {
         val snapshot = context.dataStore.data.first()
         val values = JsonObject()
         snapshot.asMap().forEach { (key, value) ->
             if (key.name in DRIVE_SYNC_LOCAL_ONLY_KEYS) return@forEach
+            if (resetVersionOverride != null && key.name == DRIVE_SYNC_RESET_VERSION_KEY.name) {
+                values.add(key.name, encodePreferenceValue(resetVersionOverride))
+                return@forEach
+            }
             values.add(key.name, encodePreferenceValue(value))
         }
         val backup = JsonObject().apply {
@@ -942,7 +1087,23 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
      *
      * @return true when the document was a valid backup and was applied.
      */
-    suspend fun mergeBackupJson(json: String): Boolean {
+    /** Reset version stored in a Drive backup, or null when absent or malformed. */
+    fun backupResetVersion(json: String): Int? = runCatching {
+        JsonParser.parseString(json).asJsonObject
+            .getAsJsonObject("values")
+            ?.get(DRIVE_SYNC_RESET_VERSION_KEY.name)
+            ?.takeIf { it.isJsonObject }
+            ?.asJsonObject
+            ?.takeIf { it.get("type")?.takeIf { type -> type.isJsonPrimitive }?.asString == "int" }
+            ?.get("value")
+            ?.asInt
+    }.getOrNull()
+
+    /**
+     * @param keepLocalProgress never clear local progress because of a higher backup reset
+     * version; used when the user keeps the backup over a reset made before connecting.
+     */
+    suspend fun mergeBackupJson(json: String, keepLocalProgress: Boolean = false): Boolean {
         val root = runCatching { JsonParser.parseString(json).asJsonObject }.getOrNull()
             ?: return false
         val schemaElement = root.get("schema") ?: return false
@@ -971,12 +1132,13 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
             ?.get("value")
             ?.takeIf { it.isJsonPrimitive }
             ?.let { runCatching { it.asInt }.getOrNull() }
-        val resetFromRemote = importedResetEpoch != null && importedResetEpoch > localResetEpoch
+        val resetFromRemote = !keepLocalProgress &&
+            importedResetEpoch != null && importedResetEpoch > localResetEpoch
         val exportedAt = root.get("exportedAt")
             ?.takeIf { it.isJsonPrimitive }
             ?.let { runCatching { it.asLong }.getOrNull() }
             ?: 0L
-        val lastSync = localSnapshot[DRIVE_SYNC_LAST_SYNC_KEY] ?: 0L
+        val lastSync = context.driveLinkDataStore.data.first()[DRIVE_SYNC_LAST_SYNC_KEY] ?: 0L
         val importSettings = lastSync == 0L || exportedAt > lastSync
 
         context.dataStore.edit { preferences ->
@@ -1001,6 +1163,16 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
                         importSettings = importSettings
                     )
                 }
+            }
+            // Backups made by older versions keep the abacus writing/history lessons in
+            // abacus_sections; this hub records them nowadays. Mirror them on every merge
+            // instead of relying only on the one-time migration flag.
+            val movedAbacusSections = (preferences[ABACUS_SECTIONS_KEY] ?: emptySet())
+                .intersect(ABACUS_SECTIONS_MOVED_TO_ANOTHER_WAY_TO_COUNT)
+            if (movedAbacusSections.isNotEmpty()) {
+                preferences[ANOTHER_WAY_TO_COUNT_SECTIONS_KEY] =
+                    (preferences[ANOTHER_WAY_TO_COUNT_SECTIONS_KEY] ?: emptySet()) +
+                        movedAbacusSections
             }
         }
         return true
@@ -1158,17 +1330,20 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
     }
 
     suspend fun resetAllClasses() {
+        val account = driveSyncAccount.first()
         context.dataStore.edit { preferences ->
             clearProgress(preferences)
-            // The next sync must overwrite the Drive backup instead of merging the
-            // progress that was just cleared back into the local preferences. Remember
-            // which account the reset belongs to so it cannot overwrite another account.
             // The epoch travels with the backup so other devices also clear their stale
             // progress instead of merging it back.
-            preferences[DRIVE_SYNC_RESET_PENDING_KEY] = true
-            preferences[DRIVE_SYNC_RESET_ACCOUNT_KEY] = preferences[DRIVE_SYNC_ACCOUNT_KEY] ?: ""
             preferences[DRIVE_SYNC_RESET_VERSION_KEY] =
                 (preferences[DRIVE_SYNC_RESET_VERSION_KEY] ?: 0) + 1
+        }
+        // The next sync must overwrite the Drive backup instead of merging the progress
+        // that was just cleared back into the local preferences. Remember which account
+        // the reset belongs to so it cannot overwrite another account.
+        context.driveLinkDataStore.edit { preferences ->
+            preferences[DRIVE_SYNC_RESET_PENDING_KEY] = true
+            preferences[DRIVE_SYNC_RESET_ACCOUNT_KEY] = account
         }
     }
 }

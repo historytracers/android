@@ -754,7 +754,7 @@ fun LargeNumbersWritingScreen(
             completedLevel = currentLevel
             onScoreChanged(currentScore + 2)
             scope.launch { preferences.recordLessonCompletion() }
-            scope.launch { preferences.markAbacusSectionCompleted("large_numbers_writing") }
+            scope.launch { preferences.markAnotherWayToCountSectionCompleted("large_numbers_writing") }
             stepCompleted = true
             isFeedbackPositive = true
         }

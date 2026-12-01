@@ -296,6 +296,8 @@ fun FeetAndHandsScreen(
                 onClick = {
                     if (!isPlaying) {
                         mode = Mode.CLAP
+                        // Claim the run before launching so a quick second tap cannot start another one.
+                        if (count >= 1) isPlaying = true
                         scope.launch {
                             if (count < 1) return@launch
                             isPlaying = true
@@ -336,6 +338,8 @@ fun FeetAndHandsScreen(
                 onClick = {
                     if (!isPlaying) {
                         mode = Mode.STEPS
+                        // Claim the run before launching so a quick second tap cannot start another one.
+                        if (count >= 1) isPlaying = true
                         scope.launch {
                             if (count < 1) return@launch
                             isPlaying = true
@@ -374,6 +378,8 @@ fun FeetAndHandsScreen(
                 onClick = {
                     if (!isPlaying) {
                         mode = Mode.JUMPS
+                        // Claim the run before launching so a quick second tap cannot start another one.
+                        if (count >= 1) isPlaying = true
                         scope.launch {
                             if (count < 1) return@launch
                             isPlaying = true

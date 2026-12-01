@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Android 12+: the Google account link is device-local, so it is neither backed up
+     nor transferred to a new device. The study progress keeps being backed up. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude
+            domain="file"
+            path="datastore/drive_link.preferences_pb" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude
+            domain="file"
+            path="datastore/drive_link.preferences_pb" />
+    </device-transfer>
+</data-extraction-rules>

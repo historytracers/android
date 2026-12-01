@@ -23,6 +23,7 @@ data class YupanaSharedStrings(
     val ypNothingResult: String,
     val ypSumTen: String,
     val ypCarry: String,
+    val ypWithoutMoves: String,
     val ypButtonInstruction: String,
 )
 
@@ -46,6 +47,7 @@ val EnYupanaSharedStrings = YupanaSharedStrings(
     ypNothingResult = "Nothing to place in the %s column.",
     ypSumTen = "%d + %d + %d = %d → 0 in the %s column, carry %d.",
     ypCarry = "(carry)",
+    ypWithoutMoves = "Without moves",
     ypButtonInstruction = "Tap the Yupana columns to place or remove markers. When the row is correct, click \"Next Step\". Use \"New Exercise\" to restart or \"Next Level\" to advance.",
 )
 
@@ -69,6 +71,7 @@ val PtYupanaSharedStrings = YupanaSharedStrings(
     ypNothingResult = "Nada a colocar na coluna %s.",
     ypSumTen = "%d + %d + %d = %d → 0 na coluna %s, transporte %d.",
     ypCarry = "(transporte)",
+    ypWithoutMoves = "Sem movimentos",
     ypButtonInstruction = "Toque nas colunas da Yupana para colocar ou remover marcadores. Quando a linha estiver correta, clique em \"Pr\u00f3ximo passo\". Use \"Novo exerc\u00edcio\" para reiniciar ou \"Pr\u00f3ximo n\u00edvel\" para avan\u00e7ar.",
 )
 
@@ -92,6 +95,7 @@ val EsYupanaSharedStrings = YupanaSharedStrings(
     ypNothingResult = "Nada que colocar en la columna %s.",
     ypSumTen = "%d + %d + %d = %d → 0 en la columna %s, llevada %d.",
     ypCarry = "(llevada)",
+    ypWithoutMoves = "Sin movimiento",
     ypButtonInstruction = "Toca las columnas de la Yupana para colocar o quitar marcadores. Cuando la fila sea correcta, haz clic en \"Siguiente paso\". Usa \"Nuevo ejercicio\" para reiniciar o \"Siguiente nivel\" para avanzar.",
 )
 

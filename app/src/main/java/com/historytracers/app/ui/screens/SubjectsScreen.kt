@@ -26,8 +26,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -74,13 +72,8 @@ fun SubjectsScreen(
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
     val scope = rememberCoroutineScope()
-    val snackbarHostState = remember { SnackbarHostState() }
     var showResetMenu by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
-
-    fun showComingSoon() {
-        scope.launch { snackbarHostState.showSnackbar(ss.comingSoon) }
-    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         SubjectGrid(
@@ -90,34 +83,9 @@ fun SubjectsScreen(
                     tagline = ss.fundamentalsTagline,
                     icons = listOf("\u2B50", "\uD83E\uDDEC", "\u2795"),
                     onClick = onNavigateToFundamentals
-                ),
-                SubjectItem(
-                    title = ss.physics,
-                    tagline = ss.physicsTagline,
-                    icons = listOf("\u269B\uFE0F", "\u2B50"),
-                    onClick = onNavigateToPhysics
-                ),
-                SubjectItem(
-                    title = ss.chemistry,
-                    tagline = ss.chemistryTagline,
-                    icons = listOf("\uD83E\uDDEA"),
-                    onClick = onNavigateToChemistry
-                ),
-                SubjectItem(
-                    title = ss.life,
-                    tagline = ss.lifeTagline,
-                    icons = listOf("\uD83E\uDDEC"),
-                    onClick = { showComingSoon() }
                 )
             ),
             modifier = Modifier.fillMaxSize()
-        )
-
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(16.dp)
         )
 
         Box(
@@ -208,9 +176,6 @@ private fun SubjectGrid(
                                 circleSize = circleSize,
                                 modifier = Modifier.weight(1f)
                             )
-                        }
-                        if (row.size == 1) {
-                            Spacer(Modifier.weight(1f))
                         }
                     }
                 }

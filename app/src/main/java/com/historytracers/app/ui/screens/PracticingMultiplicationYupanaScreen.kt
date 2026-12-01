@@ -231,7 +231,7 @@ fun PracticingMultiplicationYupanaScreen(
         val idx = ROWS - 1 - stepRowIdx
         val digit = when (phase) { 0 -> rows[idx].leftDigit; 1 -> rows[idx].rightDigit; else -> rows[idx].resultDigit }
         if (getMarkersForDigit(digit).isEmpty()) {
-            val wm = if (context.resources.configuration.locales[0].toLanguageTag() == "pt-BR") "Sem movimentos" else if (context.resources.configuration.locales[0].toLanguageTag() == "es-ES") "Sin movimiento" else "Without moves"
+            val wm = ys.ypWithoutMoves
             feedbackMessage = when (phase) { 0 -> ys.ypNothingLeft.format(placeLabels[idx]); 1 -> ys.ypNothingRight.format(placeLabels[idx]); else -> ys.ypNothingResult.format(placeLabels[idx]) }
             isNeutralFeedback = true; rowCompleted = true
         }
@@ -260,12 +260,11 @@ fun PracticingMultiplicationYupanaScreen(
                 greenColumns = if (col in greenColumns) greenColumns - col else greenColumns + col
                 if (greenColumns == getMarkersForDigit(rows[activeIdx].resultDigit)) {
                     rowCompleted = true
-                    val lang = context.resources.configuration.locales[0].toLanguageTag()
-                    val wm = if (lang == "pt-BR") "Sem movimentos" else if (lang == "es-ES") "Sin movimiento" else "Without moves"
+                    val wm = ys.ypWithoutMoves
                     val lv = rows[activeIdx].leftDigit; val rBase = rows[activeIdx].rightDigit; val carryIn = carryIntoRow[activeIdx]
                     val total = lv + rBase + carryIn
                     val moves = writeSumOnYupana(wm, lv, rBase, carryIn)
-                    val carryLabel = if (lang == "pt-BR") "transporte" else if (lang == "es-ES") "llevada" else "carry"
+                    val carryLabel = xs.ypMultiplyCarryLabel
                     currentMovesText = if (moves.size == 1 && moves[0] == wm && carryIn > 0) "$carryLabel 1" else moves.joinToString(", ")
                     if (stepRowIdx == lastMeaningfulStepRowIdx) {
                         feedbackMessage = ys.ypCorrectMessage
@@ -325,7 +324,7 @@ fun PracticingMultiplicationYupanaScreen(
                     if (stepRowIdx in 0 until ROWS && !rowCompleted) {
                         val activeIdx = ROWS - 1 - stepRowIdx; val digit = when (phase) { 0 -> rows[activeIdx].leftDigit; 1 -> rows[activeIdx].rightDigit; else -> rows[activeIdx].resultDigit }
                         if (getMarkersForDigit(digit).isEmpty()) {
-                            val wm = if (context.resources.configuration.locales[0].toLanguageTag() == "pt-BR") "Sem movimentos" else if (context.resources.configuration.locales[0].toLanguageTag() == "es-ES") "Sin movimiento" else "Without moves"
+                            val wm = ys.ypWithoutMoves
                             feedbackMessage = when (phase) { 0 -> ys.ypNothingLeft.format(placeLabels[activeIdx]); 1 -> ys.ypNothingRight.format(placeLabels[activeIdx]); else -> ys.ypNothingResult.format(placeLabels[activeIdx]) }
                             isNeutralFeedback = true; rowCompleted = true; return@pointerInput
                         }
@@ -367,8 +366,7 @@ fun PracticingMultiplicationYupanaScreen(
                                 1 -> ys.ypBluePhase.format(rows[placeIdx].rightDigit, placeLabels[placeIdx])
                                 else -> if (rowCompleted) {
                                     val lv = rows[placeIdx].leftDigit; val rBase = rows[placeIdx].rightDigit; val carryIn = carryIntoRow[placeIdx]; val total = lv + rBase + carryIn
-                                    val lang = context.resources.configuration.locales[0].toLanguageTag()
-                                    val wm = if (lang == "pt-BR") "Sem movimentos" else if (lang == "es-ES") "Sin movimiento" else "Without moves"
+                                    val wm = ys.ypWithoutMoves
                                     val moves = writeSumOnYupana(wm, lv, rBase, carryIn)
                                     "$lv + $rBase ${if (carryIn > 0) "+ $carryIn (${ys.ypCarry}) " else ""}= $total (${placeLabels[placeIdx]}): ${moves.joinToString(", ")}"
                                 } else {

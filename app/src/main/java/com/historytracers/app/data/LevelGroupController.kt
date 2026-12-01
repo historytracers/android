@@ -20,6 +20,8 @@ class LevelGroupController(
 
     val allCompleted: Boolean get() = sectionIds.all { it in _completed.value }
 
+    fun allCompletedIn(completed: Set<String>): Boolean = sectionIds.all { it in completed }
+
     val completedCount: Int get() = _completed.value.size
 
     val totalCount: Int get() = sectionIds.size

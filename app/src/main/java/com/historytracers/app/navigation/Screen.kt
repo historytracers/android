@@ -9,9 +9,6 @@ sealed class Screen(val route: String) {
     data object WhoAmI : Screen("who_am_i")
     data object Welcome : Screen("welcome")
     data object OnboardingConfig : Screen("onboarding_config")
-    data object Content : Screen("content/{fileName}") {
-        fun createRoute(fileName: String) = "content/$fileName"
-    }
     data object Sources : Screen("sources")
     data object IAmNotLikeYou : Screen("i_am_not_like_you")
     data object EqualityIntro : Screen("equality_intro")
@@ -701,6 +698,13 @@ sealed class Screen(val route: String) {
     data object MultiplyingWithoutLimits : Screen("multiplying_without_limits")
     data object Carrying : Screen("carrying")
     data object SubtractingWithAbacus : Screen("subtracting_with_abacus")
+    data object ReturningWithAbacusIntro : Screen("returning_with_abacus_intro")
+    data object ReturningWithAbacusVisualizing : Screen("returning_with_abacus_visualizing")
+    data object ReturningWithAbacusThinking : Screen("returning_with_abacus_thinking")
+    data object ReturningWithAbacusBorrowing : Screen("returning_with_abacus_borrowing")
+    data object ReturningWithAbacusOnAbacus : Screen("returning_with_abacus_on_abacus")
+    data object ReturningWithAbacusPlay : Screen("returning_with_abacus_play")
+    data object ReturningWithAbacusConclusion : Screen("returning_with_abacus_conclusion")
     data object AddingWithAbacus : Screen("adding_with_abacus")
     data object ComplementToTen : Screen("complement_to_ten")
     data object AddingLargeNumbers : Screen("adding_large_numbers")

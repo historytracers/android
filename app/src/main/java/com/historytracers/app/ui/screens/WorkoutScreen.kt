@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.observeAllCompleted
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -219,7 +220,7 @@ fun WorkoutScreen(
                     claimLevel("workout_group1")
                     onNavigateToCongratulation()
                 },
-                enabled = group1Controller.allCompleted,
+                enabled = group1Controller.observeAllCompleted(),
                 modifier = Modifier.size(96.dp),
                 shape = CircleShape,
                 colors = IconButtonDefaults.filledIconButtonColors(
@@ -282,7 +283,7 @@ fun WorkoutScreen(
                     claimLevel("workout_group2")
                     onNavigateToCongratulation()
                 },
-                enabled = group2Controller.allCompleted,
+                enabled = group2Controller.observeAllCompleted(),
                 modifier = Modifier.size(96.dp),
                 shape = CircleShape,
                 colors = IconButtonDefaults.filledIconButtonColors(
@@ -386,7 +387,7 @@ fun WorkoutScreen(
                     claimLevel("workout_group3")
                     onNavigateToCongratulation()
                 },
-                enabled = group3Controller.allCompleted,
+                enabled = group3Controller.observeAllCompleted(),
                 modifier = Modifier.size(96.dp),
                 shape = CircleShape,
                 colors = IconButtonDefaults.filledIconButtonColors(

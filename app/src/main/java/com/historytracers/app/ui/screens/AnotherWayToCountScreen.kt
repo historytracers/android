@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.observeAllCompleted
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -95,7 +96,6 @@ fun AnotherWayToCountScreen(
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
     val completedSections by preferences.completedAnotherWayToCountSections.collectAsState(initial = emptySet())
-    val completedAbacusSections by preferences.completedAbacusSections.collectAsState(initial = emptySet())
     val scope = rememberCoroutineScope()
 
     val firstGroupCompleted = anotherWayToCountFirstGroupIds.all { it in completedSections }
@@ -106,11 +106,11 @@ fun AnotherWayToCountScreen(
     val abacusGroup1Controller = remember {
         LevelGroupController(
             listOf("soroban_writing", "suanpan_writing", "schyoty_writing", "large_numbers_writing"),
-            completedAbacusSections
+            completedSections
         )
     }
-    LaunchedEffect(completedAbacusSections) {
-        abacusGroup1Controller.syncFromPersisted(completedAbacusSections)
+    LaunchedEffect(completedSections) {
+        abacusGroup1Controller.syncFromPersisted(completedSections)
     }
 
     val yupanaGroupController = remember {
@@ -392,7 +392,7 @@ fun AnotherWayToCountScreen(
                         claimLevel("yupana")
                         onNavigateToCongratulation()
                     },
-                    enabled = yupanaGroupController.allCompleted,
+                    enabled = yupanaGroupController.observeAllCompleted(),
                     modifier = Modifier.size(96.dp),
                     shape = CircleShape,
                     colors = IconButtonDefaults.filledIconButtonColors(
@@ -426,7 +426,7 @@ fun AnotherWayToCountScreen(
                     modifier = Modifier.size(96.dp),
                     shape = CircleShape,
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = if ("abacus_history" in completedAbacusSections) ButtonYellowDark else ButtonYellow
+                        containerColor = if ("abacus_history" in completedSections) ButtonYellowDark else ButtonYellow
                     )
                 ) {
                     Icon(
@@ -455,7 +455,7 @@ fun AnotherWayToCountScreen(
                     modifier = Modifier.size(96.dp),
                     shape = CircleShape,
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = if ("soroban_writing" in completedAbacusSections) ButtonYellowDark else ButtonYellow
+                        containerColor = if ("soroban_writing" in completedSections) ButtonYellowDark else ButtonYellow
                     )
                 ) {
                     Text(
@@ -484,7 +484,7 @@ fun AnotherWayToCountScreen(
                     modifier = Modifier.size(96.dp),
                     shape = CircleShape,
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = if ("suanpan_writing" in completedAbacusSections) ButtonYellowDark else ButtonYellow
+                        containerColor = if ("suanpan_writing" in completedSections) ButtonYellowDark else ButtonYellow
                     )
                 ) {
                     Text(
@@ -513,7 +513,7 @@ fun AnotherWayToCountScreen(
                     modifier = Modifier.size(96.dp),
                     shape = CircleShape,
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = if ("schyoty_writing" in completedAbacusSections) ButtonYellowDark else ButtonYellow,
+                        containerColor = if ("schyoty_writing" in completedSections) ButtonYellowDark else ButtonYellow,
                         contentColor = OnButtonYellow
                     )
                 ) {
@@ -543,7 +543,7 @@ fun AnotherWayToCountScreen(
                     modifier = Modifier.size(96.dp),
                     shape = CircleShape,
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = if ("large_numbers_writing" in completedAbacusSections) ButtonYellowDark else ButtonYellow
+                        containerColor = if ("large_numbers_writing" in completedSections) ButtonYellowDark else ButtonYellow
                     )
                 ) {
                     Text(
@@ -572,7 +572,7 @@ fun AnotherWayToCountScreen(
                         claimLevel("abacus_group1")
                         onNavigateToCongratulation()
                     },
-                    enabled = abacusGroup1Controller.allCompleted,
+                    enabled = abacusGroup1Controller.observeAllCompleted(),
                     modifier = Modifier.size(96.dp),
                     shape = CircleShape,
                     colors = IconButtonDefaults.filledIconButtonColors(

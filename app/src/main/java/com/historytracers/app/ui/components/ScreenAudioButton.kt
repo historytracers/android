@@ -23,6 +23,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 
@@ -47,6 +50,11 @@ private class ScreenAudioController(
     private val audioAttributes: AudioAttributes
 ) {
     private var player: MediaPlayer? = null
+    private var prepared = false
+
+    // Set while another app holds transient focus, so a stream that finishes buffering
+    // in the meantime does not start over a call or navigation prompt.
+    private var focusLost = false
 
     var isActive by mutableStateOf(false)
         private set
@@ -72,12 +80,15 @@ private class ScreenAudioController(
         try {
             val mediaPlayer = MediaPlayer()
             player = mediaPlayer
+            prepared = false
+            focusLost = false
             isActive = true
             mediaPlayer.setAudioAttributes(audioAttributes)
             mediaPlayer.setDataSource(url)
-            mediaPlayer.setOnPreparedListener { prepared ->
-                if (player === prepared) {
-                    runCatching { prepared.start() }
+            mediaPlayer.setOnPreparedListener { preparedPlayer ->
+                if (player === preparedPlayer) {
+                    prepared = true
+                    if (!focusLost) runCatching { preparedPlayer.start() }
                 }
             }
             mediaPlayer.setOnCompletionListener { release() }
@@ -96,6 +107,8 @@ private class ScreenAudioController(
     fun release() {
         val current = player
         player = null
+        prepared = false
+        focusLost = false
         isActive = false
         current?.let {
             runCatching { if (it.isPlaying) it.stop() }
@@ -110,13 +123,15 @@ private class ScreenAudioController(
             AudioManager.AUDIOFOCUS_LOSS -> release()
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                focusLost = true
                 player?.let { current ->
                     runCatching { if (current.isPlaying) current.pause() }
                 }
             }
             AudioManager.AUDIOFOCUS_GAIN -> {
+                focusLost = false
                 player?.let { current ->
-                    runCatching { if (!current.isPlaying) current.start() }
+                    if (prepared) runCatching { if (!current.isPlaying) current.start() }
                 }
             }
         }
@@ -183,6 +198,17 @@ fun ScreenAudioButton(
 
     DisposableEffect(controller) {
         onDispose { controller.release() }
+    }
+
+    // Leaving the app does not dispose the screen; stop the narration instead of
+    // letting it keep playing in the background.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, controller) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) controller.release()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     IconButton(

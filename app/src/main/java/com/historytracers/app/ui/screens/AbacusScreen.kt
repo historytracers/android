@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.observeAllCompleted
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -59,6 +60,7 @@ fun AbacusScreen(
     onNavigateToMultiplyingWithoutLimits: () -> Unit = {},
     onNavigateToCarrying: () -> Unit = {},
     onNavigateToSubtractingWithAbacus: () -> Unit = {},
+    onNavigateToReturningWithAbacus: () -> Unit = {},
     onNavigateToAddingWithAbacus: () -> Unit = {},
     onNavigateToComplementToTen: () -> Unit = {},
     onNavigateToAddingLargeNumbers: () -> Unit = {},
@@ -90,7 +92,7 @@ fun AbacusScreen(
     }
     val group4Controller = remember {
         LevelGroupController(
-            listOf("subtracting_with_abacus"),
+            listOf("returning_with_abacus", "subtracting_with_abacus"),
             completedSections
         )
     }
@@ -302,7 +304,7 @@ fun AbacusScreen(
                     claimLevel("abacus_group2")
                     onNavigateToCongratulation()
                 },
-                enabled = group2Controller.allCompleted,
+                enabled = group2Controller.observeAllCompleted(),
                 modifier = Modifier.size(96.dp),
                 shape = CircleShape,
                 colors = IconButtonDefaults.filledIconButtonColors(
@@ -481,7 +483,7 @@ fun AbacusScreen(
                     claimLevel("abacus_group3")
                     onNavigateToCongratulation()
                 },
-                enabled = group3Controller.allCompleted,
+                enabled = group3Controller.observeAllCompleted(),
                 modifier = Modifier.size(96.dp),
                 shape = CircleShape,
                 colors = IconButtonDefaults.filledIconButtonColors(
@@ -511,11 +513,11 @@ fun AbacusScreen(
             Spacer(Modifier.height(24.dp))
 
             FilledIconButton(
-                onClick = { /* TODO */ },
+                onClick = onNavigateToReturningWithAbacus,
                 modifier = Modifier.size(96.dp),
                 shape = CircleShape,
                 colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = ButtonYellow,
+                    containerColor = if (completedSections.contains("returning_with_abacus")) ButtonYellowDark else ButtonYellow,
                     contentColor = OnButtonYellow
                 )
             ) {
@@ -575,7 +577,7 @@ fun AbacusScreen(
                     claimLevel("abacus_group4")
                     onNavigateToCongratulation()
                 },
-                enabled = group4Controller.allCompleted,
+                enabled = group4Controller.observeAllCompleted(),
                 modifier = Modifier.size(96.dp),
                 shape = CircleShape,
                 colors = IconButtonDefaults.filledIconButtonColors(
