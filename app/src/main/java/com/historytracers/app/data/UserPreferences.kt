@@ -32,6 +32,13 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
 )
 
+// Account-linked Drive metadata lives in its own file, away from the study progress,
+// so Android's cloud backup and device transfer can exclude it (see res/xml).
+private val Context.driveLinkDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "drive_link",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
+)
+
 fun detectDefaultLanguage(locale: Locale = Locale.getDefault()): String {
     val lang = locale.language.lowercase()
     return when {
@@ -114,6 +121,7 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
 
         private val DRIVE_SYNC_ENABLED_KEY = booleanPreferencesKey("drive_sync_enabled")
         private val DRIVE_SYNC_ACCOUNT_KEY = stringPreferencesKey("drive_sync_account")
+        private val DRIVE_SYNC_LAST_ACCOUNT_KEY = stringPreferencesKey("drive_sync_last_account")
         private val DRIVE_SYNC_LAST_SYNC_KEY = longPreferencesKey("drive_sync_last_sync")
         private val DRIVE_SYNC_RESET_PENDING_KEY = booleanPreferencesKey("drive_sync_reset_pending")
         private val DRIVE_SYNC_RESET_ACCOUNT_KEY = stringPreferencesKey("drive_sync_reset_account")
@@ -126,6 +134,7 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         private val DRIVE_SYNC_LOCAL_ONLY_KEYS = setOf(
             DRIVE_SYNC_ENABLED_KEY.name,
             DRIVE_SYNC_ACCOUNT_KEY.name,
+            DRIVE_SYNC_LAST_ACCOUNT_KEY.name,
             DRIVE_SYNC_LAST_SYNC_KEY.name,
             DRIVE_SYNC_RESET_PENDING_KEY.name,
             DRIVE_SYNC_RESET_ACCOUNT_KEY.name,
@@ -169,7 +178,8 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         private val STRING_PREFERENCE_NAMES = setOf(
             LANGUAGE_KEY.name, LAST_ROUTE_KEY.name, LAST_COMPLETED_DATE_KEY.name,
             SKIN_COLOR_KEY.name, QUIPU_PRACTICE_STATE_KEY.name, CALENDAR_KEY.name,
-            DRIVE_SYNC_ACCOUNT_KEY.name, DRIVE_SYNC_RESET_ACCOUNT_KEY.name,
+            DRIVE_SYNC_ACCOUNT_KEY.name, DRIVE_SYNC_LAST_ACCOUNT_KEY.name,
+            DRIVE_SYNC_RESET_ACCOUNT_KEY.name,
             MULTIPLICATION_CUSTOM_IMAGE_KEY.name
         )
         private val STRING_SET_PREFERENCE_NAMES = setOf(
@@ -882,32 +892,87 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         }
     }
 
-    val driveSyncEnabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
+    /**
+     * Moves the account-linked Drive metadata from the shared progress file into the
+     * dedicated file that Android backup skips. Safe to call on every launch: it does
+     * nothing once the dedicated file holds the link.
+     */
+    suspend fun migrateDriveLinkPreferences() {
+        val legacy = context.dataStore.data.first()
+        val legacyKeys = listOf(
+            DRIVE_SYNC_ENABLED_KEY,
+            DRIVE_SYNC_ACCOUNT_KEY,
+            DRIVE_SYNC_LAST_SYNC_KEY,
+            DRIVE_SYNC_RESET_PENDING_KEY,
+            DRIVE_SYNC_RESET_ACCOUNT_KEY
+        )
+        if (legacyKeys.none { legacy.contains(it) }) return
+
+        val current = context.driveLinkDataStore.data.first()
+        val alreadyMigrated =
+            current.contains(DRIVE_SYNC_ENABLED_KEY) || current.contains(DRIVE_SYNC_ACCOUNT_KEY)
+        if (!alreadyMigrated) {
+            val legacyAccount = legacy[DRIVE_SYNC_ACCOUNT_KEY] ?: ""
+            context.driveLinkDataStore.edit { target ->
+                legacy[DRIVE_SYNC_ENABLED_KEY]?.let { target[DRIVE_SYNC_ENABLED_KEY] = it }
+                if (legacyAccount.isNotBlank()) {
+                    target[DRIVE_SYNC_ACCOUNT_KEY] = legacyAccount
+                    if (target[DRIVE_SYNC_LAST_ACCOUNT_KEY].isNullOrBlank()) {
+                        target[DRIVE_SYNC_LAST_ACCOUNT_KEY] = legacyAccount
+                    }
+                }
+                legacy[DRIVE_SYNC_LAST_SYNC_KEY]?.let { target[DRIVE_SYNC_LAST_SYNC_KEY] = it }
+                legacy[DRIVE_SYNC_RESET_PENDING_KEY]?.let { target[DRIVE_SYNC_RESET_PENDING_KEY] = it }
+                legacy[DRIVE_SYNC_RESET_ACCOUNT_KEY]?.let { target[DRIVE_SYNC_RESET_ACCOUNT_KEY] = it }
+            }
+        }
+        // Never leave the account email in the file that Android backs up.
+        context.dataStore.edit { preferences ->
+            legacyKeys.forEach { preferences.remove(it) }
+        }
+    }
+
+    val driveSyncEnabled: Flow<Boolean> = context.driveLinkDataStore.data.map { preferences ->
         preferences[DRIVE_SYNC_ENABLED_KEY] ?: false
     }
 
     suspend fun setDriveSyncEnabled(enabled: Boolean) {
-        context.dataStore.edit { preferences ->
+        context.driveLinkDataStore.edit { preferences ->
             preferences[DRIVE_SYNC_ENABLED_KEY] = enabled
         }
     }
 
-    val driveSyncAccount: Flow<String> = context.dataStore.data.map { preferences ->
+    val driveSyncAccount: Flow<String> = context.driveLinkDataStore.data.map { preferences ->
         preferences[DRIVE_SYNC_ACCOUNT_KEY] ?: ""
     }
 
     suspend fun setDriveSyncAccount(email: String) {
-        context.dataStore.edit { preferences ->
+        context.driveLinkDataStore.edit { preferences ->
             preferences[DRIVE_SYNC_ACCOUNT_KEY] = email
         }
     }
 
-    val driveSyncLastSync: Flow<Long> = context.dataStore.data.map { preferences ->
+    /**
+     * Account that last synchronized with this device. Unlike [driveSyncAccount] it is
+     * kept after disconnecting, so connecting a different account can ask the user
+     * before this device's progress is merged into it.
+     */
+    val driveSyncLastAccount: Flow<String> = context.driveLinkDataStore.data.map { preferences ->
+        preferences[DRIVE_SYNC_LAST_ACCOUNT_KEY] ?: ""
+    }
+
+    suspend fun setDriveSyncLastAccount(email: String) {
+        context.driveLinkDataStore.edit { preferences ->
+            preferences[DRIVE_SYNC_LAST_ACCOUNT_KEY] = email
+        }
+    }
+
+    val driveSyncLastSync: Flow<Long> = context.driveLinkDataStore.data.map { preferences ->
         preferences[DRIVE_SYNC_LAST_SYNC_KEY] ?: 0L
     }
 
     suspend fun setDriveSyncLastSync(timestamp: Long) {
-        context.dataStore.edit { preferences ->
+        context.driveLinkDataStore.edit { preferences ->
             preferences[DRIVE_SYNC_LAST_SYNC_KEY] = timestamp
         }
     }
@@ -916,23 +981,23 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
      * True after "Reset Classes" until the cleared state has been uploaded, so the next
      * sync overwrites the remote backup instead of merging old progress back in.
      */
-    val driveSyncResetPending: Flow<Boolean> = context.dataStore.data.map { preferences ->
+    val driveSyncResetPending: Flow<Boolean> = context.driveLinkDataStore.data.map { preferences ->
         preferences[DRIVE_SYNC_RESET_PENDING_KEY] ?: false
     }
 
     suspend fun setDriveSyncResetPending(pending: Boolean) {
-        context.dataStore.edit { preferences ->
+        context.driveLinkDataStore.edit { preferences ->
             preferences[DRIVE_SYNC_RESET_PENDING_KEY] = pending
         }
     }
 
     /** Account the pending reset belongs to (blank when the reset happened before connecting). */
-    val driveSyncResetAccount: Flow<String> = context.dataStore.data.map { preferences ->
+    val driveSyncResetAccount: Flow<String> = context.driveLinkDataStore.data.map { preferences ->
         preferences[DRIVE_SYNC_RESET_ACCOUNT_KEY] ?: ""
     }
 
     suspend fun setDriveSyncResetAccount(email: String) {
-        context.dataStore.edit { preferences ->
+        context.driveLinkDataStore.edit { preferences ->
             preferences[DRIVE_SYNC_RESET_ACCOUNT_KEY] = email
         }
     }
@@ -1044,7 +1109,7 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
             ?.takeIf { it.isJsonPrimitive }
             ?.let { runCatching { it.asLong }.getOrNull() }
             ?: 0L
-        val lastSync = localSnapshot[DRIVE_SYNC_LAST_SYNC_KEY] ?: 0L
+        val lastSync = context.driveLinkDataStore.data.first()[DRIVE_SYNC_LAST_SYNC_KEY] ?: 0L
         val importSettings = lastSync == 0L || exportedAt > lastSync
 
         context.dataStore.edit { preferences ->
@@ -1226,17 +1291,20 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
     }
 
     suspend fun resetAllClasses() {
+        val account = driveSyncAccount.first()
         context.dataStore.edit { preferences ->
             clearProgress(preferences)
-            // The next sync must overwrite the Drive backup instead of merging the
-            // progress that was just cleared back into the local preferences. Remember
-            // which account the reset belongs to so it cannot overwrite another account.
             // The epoch travels with the backup so other devices also clear their stale
             // progress instead of merging it back.
-            preferences[DRIVE_SYNC_RESET_PENDING_KEY] = true
-            preferences[DRIVE_SYNC_RESET_ACCOUNT_KEY] = preferences[DRIVE_SYNC_ACCOUNT_KEY] ?: ""
             preferences[DRIVE_SYNC_RESET_VERSION_KEY] =
                 (preferences[DRIVE_SYNC_RESET_VERSION_KEY] ?: 0) + 1
+        }
+        // The next sync must overwrite the Drive backup instead of merging the progress
+        // that was just cleared back into the local preferences. Remember which account
+        // the reset belongs to so it cannot overwrite another account.
+        context.driveLinkDataStore.edit { preferences ->
+            preferences[DRIVE_SYNC_RESET_PENDING_KEY] = true
+            preferences[DRIVE_SYNC_RESET_ACCOUNT_KEY] = account
         }
     }
 }

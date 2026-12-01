@@ -876,6 +876,7 @@ fun AppNavigation() {
         preferences.migrateMovedYupanaLessonsToAnotherWayToCount()
         preferences.migrateMovedAbacusLessonsToAnotherWayToCount()
         preferences.migrateMovedSelfAwarenessLessonsToWhoAmI()
+        preferences.migrateDriveLinkPreferences()
         val onboarded = preferences.onboardingCompleted.first()
         if (!onboarded) {
             preferences.initDefaultLanguage()

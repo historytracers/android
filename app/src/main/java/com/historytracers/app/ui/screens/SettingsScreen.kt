@@ -501,6 +501,7 @@ private fun MultiplicationImageSection(xs: SettingsScreenStrings) {
 
 @Composable
 private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> Unit) {
+    val s = LocalUiStrings.current
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
     val syncManager = remember { DriveSyncManager(context) }
@@ -508,6 +509,7 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
 
     val syncEnabled by preferences.driveSyncEnabled.collectAsState(initial = false)
     val account by preferences.driveSyncAccount.collectAsState(initial = "")
+    val lastAccount by preferences.driveSyncLastAccount.collectAsState(initial = "")
     val lastSync by preferences.driveSyncLastSync.collectAsState(initial = 0L)
 
     var busy by remember { mutableStateOf(false) }
@@ -515,15 +517,16 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
     var statusIsError by remember { mutableStateOf(false) }
     var pendingAuthorization by remember { mutableStateOf<PendingIntent?>(null) }
     var showResetConfirmation by remember { mutableStateOf(false) }
+    var showAccountChangeConfirmation by remember { mutableStateOf(false) }
 
     val playServicesAvailable = remember { DriveSyncManager.isPlayServicesAvailable(context) }
 
-    val startSync: (PendingResetChoice?) -> Unit = { pendingResetChoice ->
+    fun startSync(pendingResetChoice: PendingResetChoice?, allowAccountChange: Boolean = false) {
         if (!busy) {
             scope.launch {
                 busy = true
                 statusText = null
-                val result = syncManager.syncNow(preferences, pendingResetChoice)
+                val result = syncManager.syncNow(preferences, pendingResetChoice, allowAccountChange)
                 busy = false
                 if (result.success) {
                     onScoreSynced(preferences.score.first())
@@ -537,9 +540,13 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
                 if (result.error == DriveSyncError.RESET_CONFIRMATION_REQUIRED) {
                     showResetConfirmation = true
                 }
+                if (result.error == DriveSyncError.ACCOUNT_CONFIRMATION_REQUIRED) {
+                    showAccountChangeConfirmation = true
+                }
                 statusText = when {
                     result.success -> xs.driveSyncSuccess
                     result.error == DriveSyncError.RESET_CONFIRMATION_REQUIRED -> null
+                    result.error == DriveSyncError.ACCOUNT_CONFIRMATION_REQUIRED -> null
                     result.error == DriveSyncError.NOT_SIGNED_IN -> xs.driveSyncNotSignedIn
                     result.error == DriveSyncError.PERMISSION_REQUIRED -> xs.driveSyncPermissionRequired
                     result.error == DriveSyncError.PLAY_SERVICES_UNAVAILABLE -> xs.driveSyncUnavailable
@@ -706,6 +713,40 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
                     showResetConfirmation = false
                     startSync(PendingResetChoice.KEEP_BACKUP)
                 }) { Text(xs.driveSyncResetKeep) }
+            }
+        )
+    }
+
+    if (showAccountChangeConfirmation) {
+        val cancelAccountChange: () -> Unit = {
+            showAccountChangeConfirmation = false
+            scope.launch {
+                // Leave the device disconnected instead of syncing into an account the
+                // user did not confirm.
+                syncManager.disconnect(preferences)
+                statusText = null
+            }
+        }
+        AlertDialog(
+            onDismissRequest = cancelAccountChange,
+            title = { Text(xs.driveSyncAccountChangeTitle) },
+            text = {
+                Text(
+                    String.format(
+                        xs.driveSyncAccountChangeMessage,
+                        lastAccount.ifBlank { account },
+                        account
+                    )
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showAccountChangeConfirmation = false
+                    startSync(null, allowAccountChange = true)
+                }) { Text(xs.driveSyncAccountChangeConfirm) }
+            },
+            dismissButton = {
+                TextButton(onClick = cancelAccountChange) { Text(s.common.cancel) }
             }
         )
     }

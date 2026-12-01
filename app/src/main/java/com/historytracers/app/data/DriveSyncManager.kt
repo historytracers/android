@@ -39,6 +39,12 @@ enum class DriveSyncError {
     INVALID_BACKUP,
     /** A reset made before Drive was connected is pending and a backup exists: ask the user. */
     RESET_CONFIRMATION_REQUIRED,
+    /**
+     * The connected account is not the one this device last synchronized with. Importing
+     * the local progress into it needs the user's explicit confirmation, otherwise the
+     * study history of the previous account would be mixed into the new one.
+     */
+    ACCOUNT_CONFIRMATION_REQUIRED,
     UNKNOWN
 }
 
@@ -155,13 +161,21 @@ class DriveSyncManager(private val context: Context) {
      * Downloads every copy of the backup, merges them into the local preferences and
      * uploads the merged result back to Drive. When a reset is pending for the connected
      * account, the cleared local state is uploaded instead of merging.
+     *
+     * @param allowAccountChange when false, a synchronization that would merge this
+     * device's progress into an account it was not last synchronized with is refused
+     * with [DriveSyncError.ACCOUNT_CONFIRMATION_REQUIRED]; the caller asks the user and
+     * retries with true.
      */
     suspend fun syncNow(
         preferences: UserPreferences,
-        pendingResetChoice: PendingResetChoice? = null
+        pendingResetChoice: PendingResetChoice? = null,
+        allowAccountChange: Boolean = false
     ): DriveSyncResult =
         SYNC_MUTEX.withLock {
-            withContext(Dispatchers.IO) { runSyncLocked(preferences, pendingResetChoice) }
+            withContext(Dispatchers.IO) {
+                runSyncLocked(preferences, pendingResetChoice, allowAccountChange)
+            }
         }
 
     /**
@@ -178,13 +192,28 @@ class DriveSyncManager(private val context: Context) {
 
     private suspend fun runSyncLocked(
         preferences: UserPreferences,
-        pendingResetChoice: PendingResetChoice?
+        pendingResetChoice: PendingResetChoice?,
+        allowAccountChange: Boolean
     ): DriveSyncResult {
         if (!isPlayServicesAvailable(context)) {
             return DriveSyncResult(false, DriveSyncError.PLAY_SERVICES_UNAVAILABLE)
         }
         val currentEmail = preferences.driveSyncAccount.first()
         if (currentEmail.isBlank()) return DriveSyncResult(false, DriveSyncError.NOT_SIGNED_IN)
+
+        // The local progress may belong to a different account (disconnect keeps it).
+        // Never upload it to a new account without the user's explicit confirmation.
+        val lastAccount = preferences.driveSyncLastAccount.first()
+        if (!allowAccountChange &&
+            lastAccount.isNotBlank() &&
+            !lastAccount.equals(currentEmail, ignoreCase = true)
+        ) {
+            return DriveSyncResult(
+                false,
+                DriveSyncError.ACCOUNT_CONFIRMATION_REQUIRED,
+                detail = lastAccount
+            )
+        }
 
         var token: String? = null
         try {
@@ -271,6 +300,7 @@ class DriveSyncManager(private val context: Context) {
 
             val now = System.currentTimeMillis()
             preferences.setDriveSyncAccount(currentEmail)
+            preferences.setDriveSyncLastAccount(currentEmail)
             preferences.setDriveSyncLastSync(now)
             if (resetApplies &&
                 resetVersionBefore == preferences.driveSyncResetVersion.first()
