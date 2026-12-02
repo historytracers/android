@@ -60,6 +60,9 @@ android {
 
     buildTypes {
         release {
+            // Keep release APKs non-debuggable (scanners flag debuggable builds); debug
+            // builds stay debuggable by definition and are never distributed.
+            isDebuggable = false
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = if (hasReleaseSigning) signingConfigs.getByName("release") else null
