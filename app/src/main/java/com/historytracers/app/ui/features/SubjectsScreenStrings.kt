@@ -13,6 +13,7 @@ data class SubjectsScreenStrings(
     val life: String,
     val lifeTagline: String,
     val comingSoon: String,
+    val newContentCard: String,
 )
 
 val EnSubjectsScreenStrings = SubjectsScreenStrings(
@@ -25,6 +26,7 @@ val EnSubjectsScreenStrings = SubjectsScreenStrings(
     life = "Life",
     lifeTagline = "What Is Life?",
     comingSoon = "New classes are coming soon.",
+    newContentCard = "\uD83C\uDF81 More free classes are on the way, and you can help us choose them!\n\nTap the menu \u2630 and choose About Us to learn how to ask for a new class and to see the latest news.",
 )
 
 val PtSubjectsScreenStrings = SubjectsScreenStrings(
@@ -37,6 +39,7 @@ val PtSubjectsScreenStrings = SubjectsScreenStrings(
     life = "Vida",
     lifeTagline = "O que é a vida?",
     comingSoon = "Novas aulas estão chegando em breve.",
+    newContentCard = "\uD83C\uDF81 Mais aulas gratuitas estão chegando, e você pode nos ajudar a escolhê-las!\n\nToque no menu \u2630 e escolha Sobre nós para descobrir como pedir uma nova aula e ver as novidades.",
 )
 
 val EsSubjectsScreenStrings = SubjectsScreenStrings(
@@ -49,6 +52,7 @@ val EsSubjectsScreenStrings = SubjectsScreenStrings(
     life = "Vida",
     lifeTagline = "¿Qué es la vida?",
     comingSoon = "Pronto habrá nuevas clases.",
+    newContentCard = "\uD83C\uDF81 ¡Más clases gratuitas están por llegar, y puedes ayudarnos a elegirlas!\n\nToca el menú \u2630 y elige Sobre nosotros para saber cómo pedir una clase nueva y ver las novedades.",
 )
 
 val LocalSubjectsScreenStrings = staticCompositionLocalOf { EnSubjectsScreenStrings }

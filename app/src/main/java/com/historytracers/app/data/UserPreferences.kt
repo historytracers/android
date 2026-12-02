@@ -14,12 +14,14 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -36,12 +38,37 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
 )
 
-// Account-linked Drive metadata lives in its own file, away from the study progress,
-// so Android's cloud backup and device transfer can exclude it (see res/xml).
-private val Context.driveLinkDataStore: DataStore<Preferences> by preferencesDataStore(
-    name = "drive_link",
-    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
-)
+// Account-linked Drive metadata must never leave the device through any backup path.
+// On API 31+ the adb backup transport ignores the res/xml rules, so the file is kept in
+// no_backup/, a directory that neither cloud backup, device transfer nor adb backup reads.
+private val Context.driveLinkDataStore: DataStore<Preferences>
+    get() = DriveLinkStore.instance(applicationContext ?: this)
+
+private const val DRIVE_LINK_STORE_FILE_NAME = "drive_link.preferences_pb"
+
+private object DriveLinkStore {
+    @Volatile
+    private var store: DataStore<Preferences>? = null
+
+    @Synchronized
+    fun instance(context: Context): DataStore<Preferences> {
+        store?.let { return it }
+        val created = PreferenceDataStoreFactory.create(
+            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+            produceFile = { File(driveLinkStoreDirectory(context), DRIVE_LINK_STORE_FILE_NAME) }
+        )
+        store = created
+        return created
+    }
+}
+
+/** Directory of the Drive-link store, outside every backup domain. */
+private fun driveLinkStoreDirectory(context: Context): File =
+    File(context.noBackupFilesDir, "datastore")
+
+/** Location used before the move to no_backup/, still present on upgraded installs. */
+private fun legacyDriveLinkStoreFile(context: Context): File =
+    File(File(context.filesDir, "datastore"), DRIVE_LINK_STORE_FILE_NAME)
 
 /**
  * Emits immediately and then once a minute, so date-dependent values (such as the
@@ -923,6 +950,7 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
      * nothing once the dedicated file holds the link.
      */
     suspend fun migrateDriveLinkPreferences() {
+        migrateDriveLinkStoreToNoBackup()
         val legacy = context.dataStore.data.first()
         val legacyKeys = listOf(
             DRIVE_SYNC_ENABLED_KEY,
@@ -955,6 +983,28 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         context.dataStore.edit { preferences ->
             legacyKeys.forEach { preferences.remove(it) }
         }
+    }
+
+    /**
+     * Moves an existing drive_link store from the backed-up files/datastore directory into
+     * no_backup/datastore. The old file is read through a throwaway store so every key
+     * (and value type) is preserved, and it is deleted afterwards, leaving no account data
+     * in a location that adb backup, cloud backup or device transfer can read.
+     */
+    private suspend fun migrateDriveLinkStoreToNoBackup() {
+        val legacyFile = legacyDriveLinkStoreFile(context)
+        if (!legacyFile.exists()) return
+        runCatching {
+            val legacyStore = PreferenceDataStoreFactory.create(
+                corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+                produceFile = { legacyFile }
+            )
+            val legacyValues = legacyStore.data.first()
+            context.driveLinkDataStore.edit { current ->
+                current += legacyValues.toMutablePreferences()
+            }
+        }.onFailure { return }
+        legacyFile.delete()
     }
 
     val driveSyncEnabled: Flow<Boolean> = context.driveLinkDataStore.data.map { preferences ->

@@ -27,14 +27,20 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.historytracers.app.data.ContentRepository
+import com.historytracers.app.data.ContentResult
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
+import com.historytracers.app.ui.components.MarkdownText
 import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.TextRenderer
 import com.historytracers.app.ui.components.safeCopyUrl
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.features.aboutScreenStringsForLanguage
 import com.historytracers.app.ui.features.hubTitleStringsForLanguage
+import com.historytracers.common.HTText
+import com.historytracers.common.SMGameContent
 import com.historytracers.app.R
 
 private const val ABOUT_AUDIO_LESSON = "f4d6114d-2de5-40d9-89c9-ab21ddfb732a"
@@ -57,10 +63,37 @@ private val socialLinks = listOf(
     SocialLink("https://creators.spotify.com/pod/profile/thiago-marques03/", Color(0xFF1DB954), R.drawable.ic_spotify),
 )
 
+/**
+ * Removes the leading `#### Title` heading from a lesson body. The screen already shows
+ * that title in its top bar, and the heading stays in the JSON for the narration.
+ */
+internal fun bodyWithoutTitleHeading(text: String): String =
+    text.replaceFirst(Regex("^\\s*####\\s+[^\\n]*\\n+"), "")
+
 @Composable
 fun AboutScreen() {
     val s = LocalUiStrings.current
     val hts = hubTitleStringsForLanguage(LocalAppLanguage.current)
+    val language = LocalAppLanguage.current
+    val context = LocalContext.current
+    val repo = remember(context) { ContentRepository(context) }
+
+    var content by remember(language) { mutableStateOf<SMGameContent?>(null) }
+    var loading by remember(language) { mutableStateOf(true) }
+
+    LaunchedEffect(language) {
+        loading = true
+        when (val result = repo.loadAndParse("$language/$ABOUT_AUDIO_LESSON")) {
+            is ContentResult.SMGame -> {
+                content = result.data?.content?.firstOrNull { it.id == ABOUT_AUDIO_CONTENT }
+                    ?: result.data?.content?.firstOrNull()
+            }
+            else -> content = null
+        }
+        loading = false
+    }
+
+    val texts = content?.text?.filterNotNull().orEmpty()
 
     Column(
         modifier = Modifier.fillMaxSize()
@@ -84,7 +117,7 @@ fun AboutScreen() {
                 )
                 ScreenAudioButton(
                     lessonId = ABOUT_AUDIO_LESSON,
-                    contentId = ABOUT_AUDIO_CONTENT
+                    contentId = content?.id ?: ABOUT_AUDIO_CONTENT
                 )
             }
         }
@@ -95,7 +128,7 @@ fun AboutScreen() {
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(Modifier.height(48.dp))
+            Spacer(Modifier.height(32.dp))
 
             Icon(
                 Icons.Default.Info,
@@ -106,14 +139,24 @@ fun AboutScreen() {
 
             Spacer(Modifier.height(24.dp))
 
-            Text(
-                text = hts.aboutDescription,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Normal,
-                textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 32.dp)
-            )
+            if (loading) {
+                CircularProgressIndicator()
+            } else if (texts.isEmpty()) {
+                Text(
+                    text = hts.aboutDescription,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Normal,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 32.dp)
+                )
+            } else {
+                LessonTexts(
+                    texts = texts,
+                    repo = repo,
+                    modifier = Modifier.padding(horizontal = 24.dp)
+                )
+            }
 
             Spacer(Modifier.height(32.dp))
 
@@ -129,6 +172,26 @@ fun AboutScreen() {
             }
 
             Spacer(Modifier.height(48.dp))
+        }
+    }
+}
+
+/** Renders the lesson text entries the same way the other smartphone screens do. */
+@Composable
+internal fun LessonTexts(
+    texts: List<HTText>,
+    repo: ContentRepository,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        texts.forEachIndexed { index, text ->
+            if (index > 0) Spacer(Modifier.height(12.dp))
+            when (text.format) {
+                "markdown" -> MarkdownText(
+                    text = bodyWithoutTitleHeading(text.text ?: "")
+                )
+                else -> TextRenderer(text = text, repo = repo)
+            }
         }
     }
 }
