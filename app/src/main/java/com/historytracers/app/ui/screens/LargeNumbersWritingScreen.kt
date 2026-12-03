@@ -237,11 +237,11 @@ fun LargeNumbersWritingScreen(
     val aws = abacusWriteStringsForLanguage(LocalAppLanguage.current)
     val hts = hubTitleStringsForLanguage(LocalAppLanguage.current)
     val ms = mwStringsForLanguage(LocalAppLanguage.current)
-    var currentLevel by remember { mutableStateOf(1) }
+    var currentLevel by remember { mutableIntStateOf(1) }
     val state = remember { mutableStateOf(List(COLUMNS) { LnColumnState() }) }
-    val targetValue = remember { mutableStateOf(getLevelRange(1).random()) }
+    val targetValue = remember { mutableLongStateOf(getLevelRange(1).random()) }
     val showCongrats = remember { mutableStateOf(false) }
-    var completedLevel by remember { mutableStateOf(0) }
+    var completedLevel by remember { mutableIntStateOf(0) }
     var abacusMode by remember { mutableStateOf("soroban") }
     val schyotyBeads = remember { mutableStateOf(List(9) { 0 }) }
     val currentValue = if (abacusMode == "schyoty") {
@@ -749,15 +749,17 @@ fun LargeNumbersWritingScreen(
         }
     }
 
+    LaunchedEffect(currentValue, targetValue.value) {
         if (currentValue == targetValue.value && !showCongrats.value) {
             showCongrats.value = true
             completedLevel = currentLevel
             onScoreChanged(currentScore + 2)
-            scope.launch { preferences.recordLessonCompletion() }
-            scope.launch { preferences.markAnotherWayToCountSectionCompleted("large_numbers_writing") }
+            preferences.recordLessonCompletion()
+            preferences.markAnotherWayToCountSectionCompleted("large_numbers_writing")
             stepCompleted = true
             isFeedbackPositive = true
         }
+    }
 
         Box(
             modifier = Modifier

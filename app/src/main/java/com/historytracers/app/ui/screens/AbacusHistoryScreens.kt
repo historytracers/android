@@ -331,9 +331,9 @@ fun CalculiScreen(
     var totalAwarded by remember { mutableIntStateOf(0) }
 
     var level by remember { mutableIntStateOf(CALCULI_MIN_LEVEL) }
-    var target by remember { mutableStateOf(randomCalculiTarget(CALCULI_MIN_LEVEL)) }
+    var target by remember { mutableLongStateOf(randomCalculiTarget(CALCULI_MIN_LEVEL)) }
     var exerciseKey by remember { mutableIntStateOf(0) }
-    var value by remember { mutableStateOf(0L) }
+    var value by remember { mutableLongStateOf(0L) }
     var solved by remember { mutableStateOf(false) }
     var finalCongratsShown by remember { mutableStateOf(false) }
     var feedbackMessage by remember { mutableStateOf("") }

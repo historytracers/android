@@ -174,7 +174,7 @@ fun PracticingMultiplicationYupanaScreen(
     }
 
     val carryIntoRow = remember(rows) {
-        val c = IntArray(ROWS) { 0 }
+        val c = IntArray(ROWS)
         var carry = 0
         for (i in ROWS - 1 downTo 0) { c[i] = carry; val sum = rows[i].leftDigit + rows[i].rightDigit + carry; carry = sum / 10 }
         c

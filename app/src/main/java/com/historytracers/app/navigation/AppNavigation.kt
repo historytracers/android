@@ -895,7 +895,7 @@ fun AppNavigation() {
 
     if (startDest == null || savedScore == null) return
 
-    var counter by remember { mutableStateOf(savedScore!!) }
+    var counter by remember { mutableIntStateOf(savedScore!!) }
 
     LaunchedEffect(counter) {
         preferences.setScore(counter)
@@ -931,7 +931,7 @@ fun AppNavigation() {
         }
     }
 
-    var breakStartTime by remember { mutableStateOf(System.currentTimeMillis() / 1000L) }
+    var breakStartTime by remember { mutableLongStateOf(System.currentTimeMillis() / 1000L) }
     var showBreakDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(breakStartTime, breakTime) {

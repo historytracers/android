@@ -278,7 +278,7 @@ private fun OverlinedText(
     contentColor: Color = Color.Unspecified
 ) {
     val density = LocalDensity.current
-    var textWidth by remember { mutableStateOf(0f) }
+    var textWidth by remember { mutableFloatStateOf(0f) }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier

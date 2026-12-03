@@ -50,6 +50,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.core.graphics.createBitmap
 import com.historytracers.app.ui.LocalUiStrings
 import java.io.File
 import java.io.FileOutputStream
@@ -304,7 +305,7 @@ private fun cropToSquare(
         CUSTOM_IMAGE_SIZE / 2f - bitmap.height * targetScale / 2f +
             offset.y * (CUSTOM_IMAGE_SIZE / displaySizePx)
     )
-    val result = Bitmap.createBitmap(CUSTOM_IMAGE_SIZE, CUSTOM_IMAGE_SIZE, Bitmap.Config.ARGB_8888)
+    val result = createBitmap(CUSTOM_IMAGE_SIZE, CUSTOM_IMAGE_SIZE, Bitmap.Config.ARGB_8888)
     Canvas(result).drawBitmap(bitmap, matrix, Paint(Paint.FILTER_BITMAP_FLAG))
     return result
 }

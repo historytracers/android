@@ -782,16 +782,33 @@ private fun calendarLabel(calendar: CalendarType, xs: SettingsScreenStrings): St
     CalendarType.JAPANESE -> xs.calJapanese
 }
 
+private data class CalendarScrollMetrics(
+    val itemCount: Int,
+    val visibleCount: Int,
+    val firstVisible: Int
+)
+
 @Composable
 private fun CalendarScrollbar(
     listState: androidx.compose.foundation.lazy.LazyListState,
     modifier: Modifier = Modifier
 ) {
-    val itemCount = listState.layoutInfo.totalItemsCount
+    // Derived so composition is not recomposed on every scroll-frame layout change.
+    val metrics by remember(listState) {
+        derivedStateOf {
+            val info = listState.layoutInfo
+            CalendarScrollMetrics(
+                itemCount = info.totalItemsCount,
+                visibleCount = info.visibleItemsInfo.size,
+                firstVisible = listState.firstVisibleItemIndex
+            )
+        }
+    }
+    val itemCount = metrics.itemCount
     if (itemCount <= 0) return
 
-    val firstVisible = listState.firstVisibleItemIndex
-    val visibleCount = listState.layoutInfo.visibleItemsInfo.size
+    val firstVisible = metrics.firstVisible
+    val visibleCount = metrics.visibleCount
     if (itemCount <= visibleCount) return
 
     val scrollbarAlpha by animateFloatAsState(

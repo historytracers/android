@@ -55,8 +55,8 @@ fun StreakScreen(
     val xs = streakScreenStringsForLanguage(language)
     val cal = remember(calendarType) { CalendarType.fromId(calendarType) }
     val now = remember { LocalDate.now() }
-    var currentYear by remember(calendarType) { mutableStateOf(cal.year(now)) }
-    var currentMonth by remember(calendarType) { mutableStateOf(cal.month(now)) }
+    var currentYear by remember(calendarType) { mutableIntStateOf(cal.year(now)) }
+    var currentMonth by remember(calendarType) { mutableIntStateOf(cal.month(now)) }
     val locale = remember(language) { java.util.Locale.forLanguageTag(language) }
     var showTimePicker by remember { mutableStateOf(false) }
 

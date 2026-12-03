@@ -461,7 +461,7 @@ fun PracticingSubtractionScreen(
     var showMainTextSubmenu by remember { mutableStateOf(false) }
 
     val initialScore = remember { currentScore }
-    var totalAwarded by remember { mutableStateOf(0) }
+    var totalAwarded by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
         if (!arrivalAwarded) {

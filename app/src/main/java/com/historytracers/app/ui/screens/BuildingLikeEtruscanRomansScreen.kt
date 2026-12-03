@@ -244,7 +244,7 @@ fun BuildingLikeEtruscanRomansScreen(
     var totalAwarded by remember { mutableIntStateOf(0) }
     var level by remember { mutableIntStateOf(1) }
     var hiddenPositions by remember { mutableStateOf(hiddenPositionsFor(1)) }
-    var revealed by remember { mutableStateOf(mutableSetOf<Int>()) }
+    var revealed by remember { mutableStateOf(emptySet<Int>()) }
     var completed by remember { mutableStateOf(false) }
     var showFinalCongrats by remember { mutableStateOf(false) }
     var feedbackMessage by remember { mutableStateOf("") }
@@ -253,7 +253,7 @@ fun BuildingLikeEtruscanRomansScreen(
     fun startLevel(newLevel: Int) {
         level = newLevel
         hiddenPositions = hiddenPositionsFor(newLevel)
-        revealed = mutableSetOf()
+        revealed = emptySet()
         completed = false
         showFinalCongrats = false
         feedbackMessage = ""
@@ -267,7 +267,7 @@ fun BuildingLikeEtruscanRomansScreen(
     fun revealCell(position: Int) {
         if (completed) return
         if (position !in hiddenPositions || position in revealed) return
-        revealed = (revealed + position).toMutableSet()
+        revealed = revealed + position
         if (revealed.size == hiddenPositions.size) {
             completed = true
             totalAwarded += 2

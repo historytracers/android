@@ -79,7 +79,7 @@ fun SuanpanWritingScreen(
     val xs = suanpanWritingScreenStringsForLanguage(LocalAppLanguage.current)
     val language = LocalAppLanguage.current
     val state = remember { mutableStateOf<List<SuanpanColumnState>>(List(COLUMNS) { SuanpanColumnState() }) }
-    val targetValue = remember { mutableStateOf(Random.nextInt(1, 10)) }
+    val targetValue = remember { mutableIntStateOf(Random.nextInt(1, 10)) }
     val showCongrats = remember { mutableStateOf(false) }
     val currentValue = SuanpanValue(state.value)
     val scope = rememberCoroutineScope()
@@ -490,14 +490,16 @@ fun SuanpanWritingScreen(
     }
 }
 
-// A rod above 9 (both upper beads raised) is not a digit: never accept it as correct,
-// even though the displayed value caps it at 9.
-val allRodsAreDigits = state.value.all { it.value <= 9 }
-if (allRodsAreDigits && currentValue == targetValue.value.toLong() && !showCongrats.value) {
-        showCongrats.value = true
-        onScoreChanged(currentScore + 2)
-        scope.launch { preferences.recordLessonCompletion() }
-    scope.launch { preferences.markAnotherWayToCountSectionCompleted("suanpan_writing") }
+    // A rod above 9 (both upper beads raised) is not a digit: never accept it as correct,
+    // even though the displayed value caps it at 9.
+    LaunchedEffect(currentValue, targetValue.value) {
+        val allRodsAreDigits = state.value.all { it.value <= 9 }
+        if (allRodsAreDigits && currentValue == targetValue.value.toLong() && !showCongrats.value) {
+            showCongrats.value = true
+            onScoreChanged(currentScore + 2)
+            preferences.recordLessonCompletion()
+            preferences.markAnotherWayToCountSectionCompleted("suanpan_writing")
+        }
     }
 }
 

@@ -63,9 +63,9 @@ fun SchyotyWritingScreen(
     val aws = abacusWriteStringsForLanguage(LocalAppLanguage.current)
     val xs = schyotyWritingScreenStringsForLanguage(LocalAppLanguage.current)
     val language = LocalAppLanguage.current
-    var value by remember { mutableStateOf(0L) }
+    var value by remember { mutableLongStateOf(0L) }
     var exerciseKey by remember { mutableIntStateOf(0) }
-    val targetValue = remember { mutableStateOf(Random.nextInt(1, 10)) }
+    val targetValue = remember { mutableIntStateOf(Random.nextInt(1, 10)) }
     val showCongrats = remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -328,14 +328,14 @@ fun SchyotyWritingScreen(
     }
 }
 
-if (value == targetValue.value.toLong() && !showCongrats.value) {
-    showCongrats.value = true
-    onScoreChanged(currentScore + 2)
-    scope.launch {
-        preferences.recordLessonCompletion()
-        preferences.markAnotherWayToCountSectionCompleted("schyoty_writing")
+    LaunchedEffect(value, targetValue.value) {
+        if (value == targetValue.value.toLong() && !showCongrats.value) {
+            showCongrats.value = true
+            onScoreChanged(currentScore + 2)
+            preferences.recordLessonCompletion()
+            preferences.markAnotherWayToCountSectionCompleted("schyoty_writing")
+        }
     }
-}
 }
 
 private fun DrawScope.drawSchyotyBead(x: Float, y: Float, r: Float, active: Boolean, idx: Int) {

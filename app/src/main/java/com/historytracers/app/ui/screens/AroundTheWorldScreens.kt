@@ -767,10 +767,10 @@ private fun AtwExercise(tool: AtwTool, onSolved: () -> Unit) {
 
     fun randomTarget(): Int = Random.nextInt(1, 11)
 
-    var target by remember { mutableStateOf(randomTarget()) }
-    var seqStart by remember { mutableStateOf(Random.nextInt(1, 7)) }
-    var missingIndex by remember { mutableStateOf(Random.nextInt(1, 4)) }
-    var value by remember { mutableStateOf(0) }
+    var target by remember { mutableIntStateOf(randomTarget()) }
+    var seqStart by remember { mutableIntStateOf(Random.nextInt(1, 7)) }
+    var missingIndex by remember { mutableIntStateOf(Random.nextInt(1, 4)) }
+    var value by remember { mutableIntStateOf(0) }
     var solved by remember { mutableStateOf(false) }
     var exerciseKey by remember { mutableIntStateOf(0) }
 

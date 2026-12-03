@@ -440,85 +440,85 @@ fun FeetAndHandsScreen(
                 val footBaseX = cx - 20f * density
                 val handY = cy - 200f * s - 140f * density + 10f * density
 
-                    if (mode == Mode.CLAP) {
-                        val restOff = 120f * s
-                        val prog = clapProgress.value
-                        val leftOff = -restOff + restOff * prog
-                        val rightOff = restOff - restOff * prog
+                if (mode == Mode.CLAP) {
+                    val restOff = 120f * s
+                    val prog = clapProgress.value
+                    val leftOff = -restOff + restOff * prog
+                    val rightOff = restOff - restOff * prog
 
-                        val leftMatrix = Matrix()
-                        leftMatrix.setTranslate(cx + leftOff, handY)
-                        leftMatrix.preScale(s * 0.7f, s * 0.7f)
-                        val left = Path()
-                        left.addPath(handPath, leftMatrix)
-                        drawContext.canvas.nativeCanvas.drawPath(left, paint)
+                    val leftMatrix = Matrix()
+                    leftMatrix.setTranslate(cx + leftOff, handY)
+                    leftMatrix.preScale(s * 0.7f, s * 0.7f)
+                    val left = Path()
+                    left.addPath(handPath, leftMatrix)
+                    drawContext.canvas.nativeCanvas.drawPath(left, paint)
 
-                        val rightMatrix = Matrix()
-                        rightMatrix.setTranslate(cx + rightOff, handY)
-                        rightMatrix.preScale(s * 0.7f, s * 0.7f)
-                        val right = Path()
-                        right.addPath(handPath, rightMatrix)
-                        drawContext.canvas.nativeCanvas.drawPath(right, paint)
-                    } else {
-                        val restOff = 120f * s
-                        val leftOff = -restOff
-                        val rightOff = restOff
+                    val rightMatrix = Matrix()
+                    rightMatrix.setTranslate(cx + rightOff, handY)
+                    rightMatrix.preScale(s * 0.7f, s * 0.7f)
+                    val right = Path()
+                    right.addPath(handPath, rightMatrix)
+                    drawContext.canvas.nativeCanvas.drawPath(right, paint)
+                } else {
+                    val restOff = 120f * s
+                    val leftOff = -restOff
+                    val rightOff = restOff
 
-                        val leftMatrix = Matrix()
-                        leftMatrix.setTranslate(cx + leftOff, handY)
-                        leftMatrix.preScale(s * 0.7f, s * 0.7f)
-                        val left = Path()
-                        left.addPath(handPath, leftMatrix)
-                        drawContext.canvas.nativeCanvas.drawPath(left, paint)
+                    val leftMatrix = Matrix()
+                    leftMatrix.setTranslate(cx + leftOff, handY)
+                    leftMatrix.preScale(s * 0.7f, s * 0.7f)
+                    val left = Path()
+                    left.addPath(handPath, leftMatrix)
+                    drawContext.canvas.nativeCanvas.drawPath(left, paint)
 
-                        val rightMatrix = Matrix()
-                        rightMatrix.setTranslate(cx + rightOff, handY)
-                        rightMatrix.preScale(s * 0.7f, s * 0.7f)
-                        val right = Path()
-                        right.addPath(handPath, rightMatrix)
-                        drawContext.canvas.nativeCanvas.drawPath(right, paint)
-                    }
+                    val rightMatrix = Matrix()
+                    rightMatrix.setTranslate(cx + rightOff, handY)
+                    rightMatrix.preScale(s * 0.7f, s * 0.7f)
+                    val right = Path()
+                    right.addPath(handPath, rightMatrix)
+                    drawContext.canvas.nativeCanvas.drawPath(right, paint)
+                }
 
-                    fun drawFoot(xOffset: Float, mirrorX: Boolean, scaleMul: Float = 1f, yOffset: Float = 0f) {
-                        val m = Matrix()
-                        val ms = footScale * scaleMul
-                        val footCx = (footBounds.minX + footBounds.maxX) / 2f
-                        val footCy = (footBounds.minY + footBounds.maxY) / 2f
-                        m.setTranslate(footBaseX + xOffset - footCx * ms, footY + yOffset - footCy * ms)
-                        m.preScale(if (mirrorX) -ms else ms, ms)
-                        val fp = Path()
-                        fp.addPath(footPath, m)
-                        drawContext.canvas.nativeCanvas.drawPath(fp, paint)
-                    }
+                fun drawFoot(xOffset: Float, mirrorX: Boolean, scaleMul: Float = 1f, yOffset: Float = 0f) {
+                    val m = Matrix()
+                    val ms = footScale * scaleMul
+                    val footCx = (footBounds.minX + footBounds.maxX) / 2f
+                    val footCy = (footBounds.minY + footBounds.maxY) / 2f
+                    m.setTranslate(footBaseX + xOffset - footCx * ms, footY + yOffset - footCy * ms)
+                    m.preScale(if (mirrorX) -ms else ms, ms)
+                    val fp = Path()
+                    fp.addPath(footPath, m)
+                    drawContext.canvas.nativeCanvas.drawPath(fp, paint)
+                }
 
-                    val leftZoom: Float
-                    val rightZoom: Float
-                    val leftYOff: Float
-                    val rightYOff: Float
-                    if (mode == Mode.STEPS && isPlaying) {
-                        val p = footZoomProgress.value
-                        val stepPhase = if (p < 0.5f) p * 2f else (1f - (p - 0.5f) * 2f)
-                        val rise = -40f * s * stepPhase
-                        val zoom = 1f + stepPhase * 0.1f
-                        leftZoom = if (stepIsLeft) zoom else 1f
-                        rightZoom = if (!stepIsLeft) zoom else 1f
-                        leftYOff = if (stepIsLeft) rise else 0f
-                        rightYOff = if (!stepIsLeft) rise else 0f
-                    } else if (mode == Mode.JUMPS && isPlaying) {
-                        val p = footZoomProgress.value
-                        leftZoom = 1f + p * 0.08f
-                        rightZoom = leftZoom
-                        leftYOff = 0f
-                        rightYOff = 0f
-                    } else {
-                        leftZoom = 1f
-                        rightZoom = 1f
-                        leftYOff = 0f
-                        rightYOff = 0f
-                    }
+                val leftZoom: Float
+                val rightZoom: Float
+                val leftYOff: Float
+                val rightYOff: Float
+                if (mode == Mode.STEPS && isPlaying) {
+                    val p = footZoomProgress.value
+                    val stepPhase = if (p < 0.5f) p * 2f else (1f - (p - 0.5f) * 2f)
+                    val rise = -40f * s * stepPhase
+                    val zoom = 1f + stepPhase * 0.1f
+                    leftZoom = if (stepIsLeft) zoom else 1f
+                    rightZoom = if (!stepIsLeft) zoom else 1f
+                    leftYOff = if (stepIsLeft) rise else 0f
+                    rightYOff = if (!stepIsLeft) rise else 0f
+                } else if (mode == Mode.JUMPS && isPlaying) {
+                    val p = footZoomProgress.value
+                    leftZoom = 1f + p * 0.08f
+                    rightZoom = leftZoom
+                    leftYOff = 0f
+                    rightYOff = 0f
+                } else {
+                    leftZoom = 1f
+                    rightZoom = 1f
+                    leftYOff = 0f
+                    rightYOff = 0f
+                }
 
-                    drawFoot(-45f * s, mirrorX = true, leftZoom, leftYOff)
-                    drawFoot(45f * s, mirrorX = false, rightZoom, rightYOff)
+                drawFoot(-45f * s, mirrorX = true, leftZoom, leftYOff)
+                drawFoot(45f * s, mirrorX = false, rightZoom, rightYOff)
                 }
             }
 

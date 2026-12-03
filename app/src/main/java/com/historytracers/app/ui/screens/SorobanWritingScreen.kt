@@ -79,7 +79,7 @@ fun SorobanWritingScreen(
     val xs = sorobanWritingScreenStringsForLanguage(LocalAppLanguage.current)
     val language = LocalAppLanguage.current
     val state = remember { mutableStateOf(List(COLUMNS) { ColumnState() }) }
-    val targetValue = remember { mutableStateOf(Random.nextInt(1, 10)) }
+    val targetValue = remember { mutableIntStateOf(Random.nextInt(1, 10)) }
     val showCongrats = remember { mutableStateOf(false) }
     val currentValue = SorobanValue(state.value)
     val scope = rememberCoroutineScope()
@@ -490,11 +490,13 @@ fun SorobanWritingScreen(
     }
 }
 
-if (currentValue == targetValue.value.toLong() && !showCongrats.value) {
-        showCongrats.value = true
-        onScoreChanged(currentScore + 2)
-        scope.launch { preferences.recordLessonCompletion() }
-    scope.launch { preferences.markAnotherWayToCountSectionCompleted("soroban_writing") }
+    LaunchedEffect(currentValue, targetValue.value) {
+        if (currentValue == targetValue.value.toLong() && !showCongrats.value) {
+            showCongrats.value = true
+            onScoreChanged(currentScore + 2)
+            preferences.recordLessonCompletion()
+            preferences.markAnotherWayToCountSectionCompleted("soroban_writing")
+        }
     }
 }
 
