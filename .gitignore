@@ -15,6 +15,9 @@ build/
 # Android local configuration
 local.properties
 
+#Mimocode
+.mimocode/
+
 # OS files
 .DS_Store
 Thumbs.db
