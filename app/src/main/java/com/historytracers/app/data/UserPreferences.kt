@@ -170,6 +170,10 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         private val DRIVE_SYNC_RESET_ACCOUNT_KEY = stringPreferencesKey("drive_sync_reset_account")
         private val DRIVE_SYNC_RESET_VERSION_KEY = intPreferencesKey("drive_sync_reset_version")
 
+        // Set in the same edit that copies the legacy drive_link values, so a retried
+        // migration never overwrites the values already living in no_backup/.
+        private val DRIVE_LINK_MIGRATED_KEY = booleanPreferencesKey("drive_link_migration_complete")
+
         private const val BACKUP_SCHEMA_VERSION = 1
         private val BACKUP_GSON = Gson()
 
@@ -990,20 +994,30 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
      * no_backup/datastore. The old file is read through a throwaway store so every key
      * (and value type) is preserved, and it is deleted afterwards, leaving no account data
      * in a location that adb backup, cloud backup or device transfer can read.
+     *
+     * The values and [DRIVE_LINK_MIGRATED_KEY] are written by a single edit, so a run that
+     * repeats (previous delete failed, crash after copying) never copies stale legacy
+     * values over the ones the app has been using since the migration.
      */
     private suspend fun migrateDriveLinkStoreToNoBackup() {
         val legacyFile = legacyDriveLinkStoreFile(context)
         if (!legacyFile.exists()) return
-        runCatching {
-            val legacyStore = PreferenceDataStoreFactory.create(
-                corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
-                produceFile = { legacyFile }
-            )
-            val legacyValues = legacyStore.data.first()
-            context.driveLinkDataStore.edit { current ->
-                current += legacyValues.toMutablePreferences()
-            }
-        }.onFailure { return }
+        val alreadyCopied = context.driveLinkDataStore.data.first()[DRIVE_LINK_MIGRATED_KEY] == true
+        if (!alreadyCopied) {
+            runCatching {
+                val legacyStore = PreferenceDataStoreFactory.create(
+                    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+                    produceFile = { legacyFile }
+                )
+                val legacyValues = legacyStore.data.first()
+                context.driveLinkDataStore.edit { current ->
+                    current += legacyValues.toMutablePreferences()
+                    current[DRIVE_LINK_MIGRATED_KEY] = true
+                }
+            }.onFailure { return }
+        }
+        // Retried on every launch until the backed-up copy is gone, even when the copy
+        // above is skipped.
         legacyFile.delete()
     }
 

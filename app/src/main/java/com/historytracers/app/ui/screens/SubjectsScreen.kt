@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -83,6 +84,10 @@ fun SubjectsScreen(
             // button plus the card, so the whole page scrolls instead.
             val shortWindow = maxHeight < 480.dp
 
+            // The card grows with the font scale; capping it keeps the subject button on
+            // screen instead of letting the text push it out of the window.
+            val cardMaxHeight = (maxHeight * 0.35f).coerceIn(96.dp, 240.dp)
+
             val subjects = listOf(
                 SubjectItem(
                     title = ss.fundamentals,
@@ -109,6 +114,7 @@ fun SubjectsScreen(
 
                 NewContentCard(
                     text = ss.newContentCard,
+                    maxCardHeight = cardMaxHeight,
                     modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp)
                 )
             }
@@ -175,6 +181,7 @@ private fun SubjectGrid(
         val horizontalPadding = 24.dp
         val itemGap = 24.dp
         val circleSize = ((maxWidth - horizontalPadding * 2 - itemGap) / 2)
+            .coerceAtMost((maxHeight * 0.5f).coerceAtLeast(96.dp))
             .coerceIn(96.dp, 156.dp)
         val rows = subjects.chunked(2)
 
@@ -221,24 +228,34 @@ private fun SubjectGrid(
 @Composable
 private fun NewContentCard(
     text: String,
+    maxCardHeight: Dp,
     modifier: Modifier = Modifier
 ) {
     val shape = RoundedCornerShape(16.dp)
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .heightIn(max = maxCardHeight)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
             .border(2.dp, MaterialTheme.colorScheme.primary, shape)
-            .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.fillMaxWidth()
-        )
+        // The text scrolls inside the card, so a larger font scale never pushes the
+        // subject button out of the window.
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 14.dp)
+        ) {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
     }
 }
 
