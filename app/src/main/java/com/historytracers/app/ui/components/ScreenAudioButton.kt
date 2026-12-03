@@ -12,22 +12,39 @@ import android.widget.Toast
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
+import kotlinx.coroutines.launch
+
+private const val AUDIO_HINT_ID = "audio_button"
 
 private const val AUDIO_BASE_URL = "https://www.historytracers.org/audios/"
 
@@ -169,6 +186,10 @@ fun ScreenAudioButton(
     val context = LocalContext.current
     val language = LocalAppLanguage.current
     val s = LocalUiStrings.current
+    val scope = rememberCoroutineScope()
+    val preferences = remember(context) { UserPreferences(context) }
+    val seenHints by preferences.seenUiHints.collectAsState(initial = null)
+    var showHint by remember { mutableStateOf(false) }
     val audioUrl = remember(lessonId, contentId, language) {
         if (contentId == null) {
             "$AUDIO_BASE_URL${lessonId}_$language.ogg"
@@ -211,27 +232,66 @@ fun ScreenAudioButton(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    IconButton(
-        onClick = {
-            if (controller.isActive) {
-                controller.release()
-                return@IconButton
+    // The first speaker button the user meets explains itself once. The flag lives in
+    // DataStore, so it is never shown again on this phone.
+    LaunchedEffect(seenHints) {
+        val hints = seenHints
+        if (hints != null && AUDIO_HINT_ID !in hints) showHint = true
+    }
+    fun dismissHint() {
+        showHint = false
+        scope.launch { preferences.markUiHintSeen(AUDIO_HINT_ID) }
+    }
+
+    Box(modifier = modifier) {
+        IconButton(
+            onClick = {
+                if (controller.isActive) {
+                    controller.release()
+                    return@IconButton
+                }
+                if (!hasInternetConnection(context)) {
+                    Toast.makeText(context, s.common.audioOfflineMessage, Toast.LENGTH_SHORT).show()
+                    return@IconButton
+                }
+                controller.toggle(audioUrl)
             }
-            if (!hasInternetConnection(context)) {
-                Toast.makeText(context, s.common.audioOfflineMessage, Toast.LENGTH_SHORT).show()
-                return@IconButton
+        ) {
+            Icon(
+                imageVector = if (controller.isActive) {
+                    Icons.Filled.Stop
+                } else {
+                    Icons.AutoMirrored.Filled.VolumeUp
+                },
+                contentDescription = if (controller.isActive) s.common.stop else s.common.audio
+            )
+        }
+
+        if (showHint) {
+            DropdownMenu(
+                expanded = true,
+                onDismissRequest = { dismissHint() }
+            ) {
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = 280.dp)
+                        .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 4.dp)
+                ) {
+                    Text(
+                        text = s.common.audioHint,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    TextButton(
+                        onClick = { dismissHint() },
+                        modifier = Modifier.align(Alignment.End)
+                    ) {
+                        Text(
+                            text = s.common.gotIt,
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+                }
             }
-            controller.toggle(audioUrl)
-        },
-        modifier = modifier
-    ) {
-        Icon(
-            imageVector = if (controller.isActive) {
-                Icons.Filled.Stop
-            } else {
-                Icons.AutoMirrored.Filled.VolumeUp
-            },
-            contentDescription = if (controller.isActive) s.common.stop else s.common.audio
-        )
+        }
     }
 }

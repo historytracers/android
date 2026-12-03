@@ -156,6 +156,9 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         private val NOTIFICATION_PERMISSION_REQUESTED_KEY =
             booleanPreferencesKey("notification_permission_requested")
         private val SEEN_NEW_HUBS_KEY = stringSetPreferencesKey("seen_new_hubs")
+
+        // One-time on-screen explanations; each id is shown once per device.
+        private val SEEN_UI_HINTS_KEY = stringSetPreferencesKey("seen_ui_hints")
         private val AWARDED_SCREENS_KEY = stringSetPreferencesKey("awarded_screens")
         private val ARRIVAL_AWARDED_SCREENS_KEY = stringSetPreferencesKey("arrival_awarded_screens")
         private val CALENDAR_KEY = stringPreferencesKey("calendar")
@@ -203,7 +206,9 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
             WHERE_ARE_WE_FROM_SCROLL_KEY.name,
             MULTIPLICATION_TABLE_SCROLL_KEY.name,
             WHO_AM_I_SCROLL_KEY.name,
-            MULTIPLICATION_OBJECT_KEY.name
+            MULTIPLICATION_OBJECT_KEY.name,
+            // Taught once on this phone; never restored from Drive on another device.
+            SEEN_UI_HINTS_KEY.name
         )
 
         // Known preference names and their declared types. Used to reject imports that
@@ -244,7 +249,8 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
             WHERE_ARE_WE_FROM_SECTIONS_KEY.name, ANOTHER_WAY_TO_COUNT_SECTIONS_KEY.name,
             AROUND_THE_WORLD_SECTIONS_KEY.name, AROUND_THE_WORLD_ADDITION_SECTIONS_KEY.name,
             LONG_DIVISION_SECTIONS_KEY.name, MULTIPLICATION_TABLE_SECTIONS_KEY.name, CLAIMED_LEVELS_KEY.name,
-            SEEN_NEW_HUBS_KEY.name, AWARDED_SCREENS_KEY.name, ARRIVAL_AWARDED_SCREENS_KEY.name
+            SEEN_NEW_HUBS_KEY.name, AWARDED_SCREENS_KEY.name, ARRIVAL_AWARDED_SCREENS_KEY.name,
+            SEEN_UI_HINTS_KEY.name
         )
 
         // User-facing settings that must not be overwritten by an older remote backup.
@@ -1408,6 +1414,17 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         context.driveLinkDataStore.edit { preferences ->
             preferences[DRIVE_SYNC_RESET_PENDING_KEY] = true
             preferences[DRIVE_SYNC_RESET_ACCOUNT_KEY] = account
+        }
+    }
+
+    /** Ids of the one-time on-screen explanations already shown on this phone. */
+    val seenUiHints: Flow<Set<String>> = context.dataStore.data.map { preferences ->
+        preferences[SEEN_UI_HINTS_KEY] ?: emptySet()
+    }
+
+    suspend fun markUiHintSeen(hintId: String) {
+        context.dataStore.edit { preferences ->
+            preferences[SEEN_UI_HINTS_KEY] = (preferences[SEEN_UI_HINTS_KEY] ?: emptySet()) + hintId
         }
     }
 }

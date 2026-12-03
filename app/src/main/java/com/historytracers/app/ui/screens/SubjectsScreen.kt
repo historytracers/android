@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,9 +55,13 @@ import androidx.compose.ui.unit.dp
 import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
+import com.historytracers.app.ui.components.FirstRunTour
+import com.historytracers.app.ui.components.FirstRunTourStep
 import com.historytracers.app.ui.features.subjectsScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import kotlinx.coroutines.launch
+
+private const val KNOWLEDGE_TOUR_HINT = "knowledge_tour"
 
 private data class SubjectItem(
     val title: String,
@@ -77,6 +83,10 @@ fun SubjectsScreen(
     val scope = rememberCoroutineScope()
     var showResetMenu by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
+
+    // null while the saved hints are loading, so the tour never flashes for returning users.
+    val seenHints by preferences.seenUiHints.collectAsState(initial = null)
+    val showTour = seenHints != null && KNOWLEDGE_TOUR_HINT !in seenHints!!
 
     Box(modifier = Modifier.fillMaxSize()) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -144,6 +154,31 @@ fun SubjectsScreen(
                     }
                 )
             }
+        }
+
+        if (showTour) {
+            FirstRunTour(
+                steps = listOf(
+                    FirstRunTourStep(
+                        text = ss.tourMenu,
+                        alignment = Alignment.TopStart,
+                        padding = PaddingValues(start = 12.dp, top = 72.dp, end = 96.dp)
+                    ),
+                    FirstRunTourStep(
+                        text = ss.tourOptions,
+                        alignment = Alignment.TopEnd,
+                        padding = PaddingValues(end = 12.dp, top = 72.dp, start = 96.dp)
+                    ),
+                    FirstRunTourStep(
+                        text = ss.tourSubject,
+                        alignment = Alignment.Center,
+                        padding = PaddingValues(24.dp)
+                    )
+                ),
+                nextLabel = s.common.next,
+                finishLabel = s.common.gotIt,
+                onFinish = { scope.launch { preferences.markUiHintSeen(KNOWLEDGE_TOUR_HINT) } }
+            )
         }
     }
 
