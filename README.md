@@ -113,8 +113,8 @@ No `google-services.json` is needed: Google Play services resolves the Android O
 
 ## Project structure
 
-| Path | Description |
-|---|---|
-| `app/` | Main Android application module (Jetpack Compose, Material 3) |
-| `common/` | Shared data type definitions (Git submodule) |
-| `common/src/android/` | Android library with all JSON-mapped Java classes (Gson) |
+| Path                  | Description                                                   |
+|-----------------------|---------------------------------------------------------------|
+| `app/`                | Main Android application module (Jetpack Compose, Material 3) |
+| `common/`             | Shared data type definitions (Git submodule)                  |
+| `common/src/android/` | Android library with all JSON-mapped Java classes (Gson)      |

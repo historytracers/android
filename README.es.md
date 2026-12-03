@@ -107,8 +107,8 @@ No se necesita `google-services.json`: los servicios de Google Play resuelven el
 
 ## Estructura del proyecto
 
-| Ruta | Descripción |
-|---|---|
-| `app/` | Módulo principal de la aplicación Android (Jetpack Compose, Material 3) |
-| `common/` | Definiciones de tipos de datos compartidos (submódulo Git) |
-| `common/src/android/` | Biblioteca Android con todas las clases Java mapeadas a JSON (Gson) |
+| Ruta                  | Descripción                                                             |
+|-----------------------|-------------------------------------------------------------------------|
+| `app/`                | Módulo principal de la aplicación Android (Jetpack Compose, Material 3) |
+| `common/`             | Definiciones de tipos de datos compartidos (submódulo Git)              |
+| `common/src/android/` | Biblioteca Android con todas las clases Java mapeadas a JSON (Gson)     |
