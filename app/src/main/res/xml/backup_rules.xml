@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- Android 11 and older: keep the Drive account link out of cloud backups. -->
+<!-- Android 11 and older: the Drive account link lives in no_backup/, which no backup
+     domain reads. This exclusion only covers an install that has not run the migration
+     that moves the legacy files/datastore/drive_link.preferences_pb file out of backup. -->
 <full-backup-content>
     <exclude
         domain="file"

@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- Android 12+: the Google account link is device-local, so it is neither backed up
-     nor transferred to a new device. The study progress keeps being backed up. -->
+<!-- Android 12+: the Google account link lives in no_backup/, so it is neither backed up
+     nor transferred to a new device. The study progress keeps being backed up. The
+     exclusion below only matters for an install that has not yet run the migration that
+     moves the legacy files/datastore/drive_link.preferences_pb file. Note that adb backup
+     ignores these rules, which is why the file must stay out of every backup domain. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude

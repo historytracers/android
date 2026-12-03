@@ -14,12 +14,14 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -36,12 +38,37 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
 )
 
-// Account-linked Drive metadata lives in its own file, away from the study progress,
-// so Android's cloud backup and device transfer can exclude it (see res/xml).
-private val Context.driveLinkDataStore: DataStore<Preferences> by preferencesDataStore(
-    name = "drive_link",
-    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
-)
+// Account-linked Drive metadata must never leave the device through any backup path.
+// On API 31+ the adb backup transport ignores the res/xml rules, so the file is kept in
+// no_backup/, a directory that neither cloud backup, device transfer nor adb backup reads.
+private val Context.driveLinkDataStore: DataStore<Preferences>
+    get() = DriveLinkStore.instance(applicationContext ?: this)
+
+private const val DRIVE_LINK_STORE_FILE_NAME = "drive_link.preferences_pb"
+
+private object DriveLinkStore {
+    @Volatile
+    private var store: DataStore<Preferences>? = null
+
+    @Synchronized
+    fun instance(context: Context): DataStore<Preferences> {
+        store?.let { return it }
+        val created = PreferenceDataStoreFactory.create(
+            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+            produceFile = { File(driveLinkStoreDirectory(context), DRIVE_LINK_STORE_FILE_NAME) }
+        )
+        store = created
+        return created
+    }
+}
+
+/** Directory of the Drive-link store, outside every backup domain. */
+private fun driveLinkStoreDirectory(context: Context): File =
+    File(context.noBackupFilesDir, "datastore")
+
+/** Location used before the move to no_backup/, still present on upgraded installs. */
+private fun legacyDriveLinkStoreFile(context: Context): File =
+    File(File(context.filesDir, "datastore"), DRIVE_LINK_STORE_FILE_NAME)
 
 /**
  * Emits immediately and then once a minute, so date-dependent values (such as the
@@ -129,6 +156,9 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         private val NOTIFICATION_PERMISSION_REQUESTED_KEY =
             booleanPreferencesKey("notification_permission_requested")
         private val SEEN_NEW_HUBS_KEY = stringSetPreferencesKey("seen_new_hubs")
+
+        // One-time on-screen explanations; each id is shown once per device.
+        private val SEEN_UI_HINTS_KEY = stringSetPreferencesKey("seen_ui_hints")
         private val AWARDED_SCREENS_KEY = stringSetPreferencesKey("awarded_screens")
         private val ARRIVAL_AWARDED_SCREENS_KEY = stringSetPreferencesKey("arrival_awarded_screens")
         private val CALENDAR_KEY = stringPreferencesKey("calendar")
@@ -142,6 +172,10 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         private val DRIVE_SYNC_RESET_PENDING_KEY = booleanPreferencesKey("drive_sync_reset_pending")
         private val DRIVE_SYNC_RESET_ACCOUNT_KEY = stringPreferencesKey("drive_sync_reset_account")
         private val DRIVE_SYNC_RESET_VERSION_KEY = intPreferencesKey("drive_sync_reset_version")
+
+        // Set in the same edit that copies the legacy drive_link values, so a retried
+        // migration never overwrites the values already living in no_backup/.
+        private val DRIVE_LINK_MIGRATED_KEY = booleanPreferencesKey("drive_link_migration_complete")
 
         private const val BACKUP_SCHEMA_VERSION = 1
         private val BACKUP_GSON = Gson()
@@ -172,7 +206,9 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
             WHERE_ARE_WE_FROM_SCROLL_KEY.name,
             MULTIPLICATION_TABLE_SCROLL_KEY.name,
             WHO_AM_I_SCROLL_KEY.name,
-            MULTIPLICATION_OBJECT_KEY.name
+            MULTIPLICATION_OBJECT_KEY.name,
+            // Taught once on this phone; never restored from Drive on another device.
+            SEEN_UI_HINTS_KEY.name
         )
 
         // Known preference names and their declared types. Used to reject imports that
@@ -213,7 +249,8 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
             WHERE_ARE_WE_FROM_SECTIONS_KEY.name, ANOTHER_WAY_TO_COUNT_SECTIONS_KEY.name,
             AROUND_THE_WORLD_SECTIONS_KEY.name, AROUND_THE_WORLD_ADDITION_SECTIONS_KEY.name,
             LONG_DIVISION_SECTIONS_KEY.name, MULTIPLICATION_TABLE_SECTIONS_KEY.name, CLAIMED_LEVELS_KEY.name,
-            SEEN_NEW_HUBS_KEY.name, AWARDED_SCREENS_KEY.name, ARRIVAL_AWARDED_SCREENS_KEY.name
+            SEEN_NEW_HUBS_KEY.name, AWARDED_SCREENS_KEY.name, ARRIVAL_AWARDED_SCREENS_KEY.name,
+            SEEN_UI_HINTS_KEY.name
         )
 
         // User-facing settings that must not be overwritten by an older remote backup.
@@ -923,6 +960,7 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
      * nothing once the dedicated file holds the link.
      */
     suspend fun migrateDriveLinkPreferences() {
+        migrateDriveLinkStoreToNoBackup()
         val legacy = context.dataStore.data.first()
         val legacyKeys = listOf(
             DRIVE_SYNC_ENABLED_KEY,
@@ -955,6 +993,38 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         context.dataStore.edit { preferences ->
             legacyKeys.forEach { preferences.remove(it) }
         }
+    }
+
+    /**
+     * Moves an existing drive_link store from the backed-up files/datastore directory into
+     * no_backup/datastore. The old file is read through a throwaway store so every key
+     * (and value type) is preserved, and it is deleted afterwards, leaving no account data
+     * in a location that adb backup, cloud backup or device transfer can read.
+     *
+     * The values and [DRIVE_LINK_MIGRATED_KEY] are written by a single edit, so a run that
+     * repeats (previous delete failed, crash after copying) never copies stale legacy
+     * values over the ones the app has been using since the migration.
+     */
+    private suspend fun migrateDriveLinkStoreToNoBackup() {
+        val legacyFile = legacyDriveLinkStoreFile(context)
+        if (!legacyFile.exists()) return
+        val alreadyCopied = context.driveLinkDataStore.data.first()[DRIVE_LINK_MIGRATED_KEY] == true
+        if (!alreadyCopied) {
+            runCatching {
+                val legacyStore = PreferenceDataStoreFactory.create(
+                    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+                    produceFile = { legacyFile }
+                )
+                val legacyValues = legacyStore.data.first()
+                context.driveLinkDataStore.edit { current ->
+                    current += legacyValues.toMutablePreferences()
+                    current[DRIVE_LINK_MIGRATED_KEY] = true
+                }
+            }.onFailure { return }
+        }
+        // Retried on every launch until the backed-up copy is gone, even when the copy
+        // above is skipped.
+        legacyFile.delete()
     }
 
     val driveSyncEnabled: Flow<Boolean> = context.driveLinkDataStore.data.map { preferences ->
@@ -1344,6 +1414,17 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         context.driveLinkDataStore.edit { preferences ->
             preferences[DRIVE_SYNC_RESET_PENDING_KEY] = true
             preferences[DRIVE_SYNC_RESET_ACCOUNT_KEY] = account
+        }
+    }
+
+    /** Ids of the one-time on-screen explanations already shown on this phone. */
+    val seenUiHints: Flow<Set<String>> = context.dataStore.data.map { preferences ->
+        preferences[SEEN_UI_HINTS_KEY] ?: emptySet()
+    }
+
+    suspend fun markUiHintSeen(hintId: String) {
+        context.dataStore.edit { preferences ->
+            preferences[SEEN_UI_HINTS_KEY] = (preferences[SEEN_UI_HINTS_KEY] ?: emptySet()) + hintId
         }
     }
 }

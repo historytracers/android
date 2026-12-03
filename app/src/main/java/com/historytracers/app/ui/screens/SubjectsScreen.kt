@@ -2,21 +2,25 @@
 package com.historytracers.app.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
@@ -29,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,9 +55,13 @@ import androidx.compose.ui.unit.dp
 import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
+import com.historytracers.app.ui.components.FirstRunTour
+import com.historytracers.app.ui.components.FirstRunTourStep
 import com.historytracers.app.ui.features.subjectsScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import kotlinx.coroutines.launch
+
+private const val KNOWLEDGE_TOUR_HINT = "knowledge_tour"
 
 private data class SubjectItem(
     val title: String,
@@ -75,18 +84,51 @@ fun SubjectsScreen(
     var showResetMenu by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
 
+    // null while the saved hints are loading, so the tour never flashes for returning users.
+    val seenHints by preferences.seenUiHints.collectAsState(initial = null)
+    val showTour = seenHints != null && KNOWLEDGE_TOUR_HINT !in seenHints!!
+
     Box(modifier = Modifier.fillMaxSize()) {
-        SubjectGrid(
-            subjects = listOf(
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            // A very short window (landscape, split screen) cannot hold the subject
+            // button plus the card, so the whole page scrolls instead.
+            val shortWindow = maxHeight < 480.dp
+
+            // The card grows with the font scale; capping it keeps the subject button on
+            // screen instead of letting the text push it out of the window.
+            val cardMaxHeight = (maxHeight * 0.35f).coerceIn(96.dp, 240.dp)
+
+            val subjects = listOf(
                 SubjectItem(
                     title = ss.fundamentals,
                     tagline = ss.fundamentalsTagline,
                     icons = listOf("\u2B50", "\uD83E\uDDEC", "\u2795"),
                     onClick = onNavigateToFundamentals
                 )
-            ),
-            modifier = Modifier.fillMaxSize()
-        )
+            )
+
+            Column(
+                modifier = if (shortWindow) {
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                } else {
+                    Modifier.fillMaxSize()
+                }
+            ) {
+                SubjectGrid(
+                    subjects = subjects,
+                    modifier = if (shortWindow) Modifier.fillMaxWidth() else Modifier.weight(1f),
+                    scrollable = !shortWindow
+                )
+
+                NewContentCard(
+                    text = ss.newContentCard,
+                    maxCardHeight = cardMaxHeight,
+                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp)
+                )
+            }
+        }
 
         Box(
             modifier = Modifier
@@ -112,6 +154,31 @@ fun SubjectsScreen(
                     }
                 )
             }
+        }
+
+        if (showTour) {
+            FirstRunTour(
+                steps = listOf(
+                    FirstRunTourStep(
+                        text = ss.tourMenu,
+                        alignment = Alignment.TopStart,
+                        padding = PaddingValues(start = 12.dp, top = 72.dp, end = 96.dp)
+                    ),
+                    FirstRunTourStep(
+                        text = ss.tourOptions,
+                        alignment = Alignment.TopEnd,
+                        padding = PaddingValues(end = 12.dp, top = 72.dp, start = 96.dp)
+                    ),
+                    FirstRunTourStep(
+                        text = ss.tourSubject,
+                        alignment = Alignment.Center,
+                        padding = PaddingValues(24.dp)
+                    )
+                ),
+                nextLabel = s.common.next,
+                finishLabel = s.common.gotIt,
+                onFinish = { scope.launch { preferences.markUiHintSeen(KNOWLEDGE_TOUR_HINT) } }
+            )
         }
     }
 
@@ -142,12 +209,14 @@ fun SubjectsScreen(
 @Composable
 private fun SubjectGrid(
     subjects: List<SubjectItem>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    scrollable: Boolean = true
 ) {
     BoxWithConstraints(modifier = modifier) {
         val horizontalPadding = 24.dp
         val itemGap = 24.dp
         val circleSize = ((maxWidth - horizontalPadding * 2 - itemGap) / 2)
+            .coerceAtMost((maxHeight * 0.5f).coerceAtLeast(96.dp))
             .coerceIn(96.dp, 156.dp)
         val rows = subjects.chunked(2)
 
@@ -156,9 +225,13 @@ private fun SubjectGrid(
             contentAlignment = Alignment.Center
         ) {
             Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = horizontalPadding, vertical = 24.dp),
+                modifier = if (scrollable) {
+                    Modifier
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = horizontalPadding, vertical = 24.dp)
+                } else {
+                    Modifier.padding(horizontal = horizontalPadding, vertical = 24.dp)
+                },
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 rows.forEachIndexed { rowIndex, row ->
@@ -179,7 +252,44 @@ private fun SubjectGrid(
                         }
                     }
                 }
+
+                Spacer(Modifier.height(8.dp))
             }
+        }
+    }
+}
+
+/** Rounded card that invites the user to ask for new content from the About Us screen. */
+@Composable
+private fun NewContentCard(
+    text: String,
+    maxCardHeight: Dp,
+    modifier: Modifier = Modifier
+) {
+    val shape = RoundedCornerShape(16.dp)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(max = maxCardHeight)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+            .border(2.dp, MaterialTheme.colorScheme.primary, shape)
+    ) {
+        // The text scrolls inside the card, so a larger font scale never pushes the
+        // subject button out of the window.
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 14.dp)
+        ) {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }
