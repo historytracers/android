@@ -69,7 +69,7 @@ fun HandsOnYupanaScreen(
     LaunchedEffect(language) {
         when (val result = repo.loadAndParse("$language/$HANDS_ON_YUPANA_FILE")) {
             is ContentResult.SMGame -> {
-                val content = result.data?.content
+                val content = result.data.content
                     ?.firstOrNull { it.id == HANDS_ON_YUPANA_CONTENT_ID }
                 instructionText = content?.text?.firstOrNull()?.text
                 contentId = content?.id

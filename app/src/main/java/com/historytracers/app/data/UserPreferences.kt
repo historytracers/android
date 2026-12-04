@@ -1216,7 +1216,7 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
                 // Another device reset the classes: discard this device's stale progress
                 // before applying the rest of the backup.
                 clearProgress(preferences)
-                preferences[DRIVE_SYNC_RESET_VERSION_KEY] = importedResetEpoch ?: localResetEpoch
+                preferences[DRIVE_SYNC_RESET_VERSION_KEY] = importedResetEpoch
             }
             values.entrySet().forEach { (name, element) ->
                 if (name == DRIVE_SYNC_RESET_VERSION_KEY.name) return@forEach

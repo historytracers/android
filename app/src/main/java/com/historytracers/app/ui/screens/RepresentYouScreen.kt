@@ -278,7 +278,7 @@ private fun OverlinedText(
     contentColor: Color = Color.Unspecified
 ) {
     val density = LocalDensity.current
-    var textWidth by remember { mutableStateOf(0f) }
+    var textWidth by remember { mutableFloatStateOf(0f) }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
@@ -384,7 +384,6 @@ private fun RepresentItemButton(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RepresentYouScreen(
     onNavigateBack: () -> Unit = {},
@@ -407,7 +406,7 @@ fun RepresentYouScreen(
     LaunchedEffect(language) {
         when (val result = repo.loadAndParse("$language/$REPRESENT_YOU_FILE")) {
             is ContentResult.SMGame -> {
-                val content = result.data?.content
+                val content = result.data.content
                     ?.firstOrNull { it.id == REPRESENT_YOU_CONTENT_ID }
                 instructionText = content?.text?.firstOrNull()?.text
                 contentId = content?.id

@@ -8,9 +8,15 @@
 build/
 
 # IDE files
-.idea/
+.idea/*
+!.idea/inspectionProfiles/
+!.idea/inspectionProfiles/Project_Default.xml
 *.iml
 .vscode/
+
+# Android Studio inspection exports (Code | Inspect Code -> Export results)
+/*.xml
+!/*lint.xml
 
 # Android local configuration
 local.properties

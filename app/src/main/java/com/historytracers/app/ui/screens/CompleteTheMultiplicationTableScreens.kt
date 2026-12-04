@@ -84,7 +84,6 @@ import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.features.completeTheMultiplicationTableStringsForLanguage
 import com.historytracers.app.ui.features.miscStringsForLanguage
 import com.historytracers.common.HTSource
-import com.historytracers.common.SMGameContent
 import com.historytracers.common.SMGameFile
 import kotlin.random.Random
 

@@ -12,7 +12,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.unit.dp
-import kotlin.math.min
 
 internal val yupanaSelectors = listOf(
     -1, 4, 3, 2, 4, 1, 1, 1, 1, 1,

@@ -57,7 +57,6 @@ private fun generateRound(previousMissingIndex: Int): Pair<List<Int>, Int> {
     return Pair(seq, missingIndex)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SequenceGameScreen(
     onNavigateBack: () -> Unit = {},
@@ -372,7 +371,7 @@ private fun SequenceGameBoard(
         ) {
             FilledIconButton(
                 onClick = { onAdjustGuess(-1) },
-                enabled = !completed && (guess == null || (guess ?: 0) > 0),
+                enabled = !completed && (guess == null || guess > 0),
                 modifier = Modifier.size(64.dp),
                 shape = CircleShape,
                 colors = IconButtonDefaults.filledIconButtonColors(
@@ -388,7 +387,7 @@ private fun SequenceGameBoard(
             }
             FilledIconButton(
                 onClick = { onAdjustGuess(1) },
-                enabled = !completed && (guess == null || (guess ?: 9) < 9),
+                enabled = !completed && (guess == null || guess < 9),
                 modifier = Modifier.size(64.dp),
                 shape = CircleShape,
                 colors = IconButtonDefaults.filledIconButtonColors(

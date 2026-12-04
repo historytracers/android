@@ -23,7 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -57,7 +57,7 @@ fun FirstRunTour(
 ) {
     if (steps.isEmpty()) return
 
-    var index by remember(steps) { mutableStateOf(0) }
+    var index by remember(steps) { mutableIntStateOf(0) }
     val step = steps[index.coerceIn(0, steps.lastIndex)]
     val maxWidth = (LocalConfiguration.current.screenWidthDp.dp - 48.dp)
         .coerceIn(180.dp, 340.dp)

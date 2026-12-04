@@ -40,7 +40,6 @@ import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.components.buildHandPath
 import com.historytracers.app.ui.components.drawOneHand
 import com.historytracers.app.ui.components.safeOpenUri
-import com.historytracers.app.ui.features.hubTitleStringsForLanguage
 import com.historytracers.app.ui.features.miscStringsForLanguage
 import com.historytracers.app.ui.features.whatIsItScreenStringsForLanguage
 import com.historytracers.common.HTSource

@@ -703,7 +703,7 @@ fun PracticingSubtractionChosenScreen(
     var showMainTextSubmenu by remember { mutableStateOf(false) }
 
     val initialScore = remember { currentScore }
-    var totalAwarded by remember { mutableStateOf(0) }
+    var totalAwarded by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
         if (!arrivalAwarded) {
@@ -716,7 +716,7 @@ fun PracticingSubtractionChosenScreen(
     LaunchedEffect(language) {
         when (val result = repo.loadAndParse("$language/$CHOSEN_SUB_SMARTPHONE_FILE")) {
             is ContentResult.SMGame ->
-                instructionText = result.data?.content?.firstOrNull()?.text?.firstOrNull()?.text
+                instructionText = result.data.content?.firstOrNull()?.text?.firstOrNull()?.text
             else -> instructionText = null
         }
     }

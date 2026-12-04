@@ -115,7 +115,6 @@ private fun buildAwaSteps(exercise: AwaExercise, mode: String, s: AddingWithAbac
     return steps
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddingWithAbacusScreen(
     onNavigateBack: () -> Unit = {},

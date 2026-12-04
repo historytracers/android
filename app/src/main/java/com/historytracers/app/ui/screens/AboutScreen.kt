@@ -3,7 +3,6 @@ package com.historytracers.app.ui.screens
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -27,6 +26,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import com.historytracers.app.data.ContentRepository
 import com.historytracers.app.data.ContentResult
 import com.historytracers.app.ui.LocalAppLanguage
@@ -85,8 +85,8 @@ fun AboutScreen() {
         loading = true
         when (val result = repo.loadAndParse("$language/$ABOUT_AUDIO_LESSON")) {
             is ContentResult.SMGame -> {
-                content = result.data?.content?.firstOrNull { it.id == ABOUT_AUDIO_CONTENT }
-                    ?: result.data?.content?.firstOrNull()
+                content = result.data.content?.firstOrNull { it.id == ABOUT_AUDIO_CONTENT }
+                    ?: result.data.content?.firstOrNull()
             }
             else -> content = null
         }
@@ -248,7 +248,7 @@ private fun SocialIconButton(link: SocialLink) {
                 onClick = {
                     showMenu = false
                     try {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link.url)).apply {
+                        val intent = Intent(Intent.ACTION_VIEW, link.url.toUri()).apply {
                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                                 addFlags(Intent.FLAG_ACTIVITY_REQUIRE_NON_BROWSER)

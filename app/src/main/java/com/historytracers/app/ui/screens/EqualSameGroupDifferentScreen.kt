@@ -309,7 +309,6 @@ private fun MayaNumber(value: Int, modifier: Modifier = Modifier) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EqualSameGroupDifferentIntroScreen(
     currentScore: Int = 0,
@@ -339,7 +338,7 @@ fun EqualSameGroupDifferentIntroScreen(
         contentScore = 0
         when (val result = repo.loadAndParse("$language/$EQUAL_SAME_GROUP_FILE")) {
             is ContentResult.SMGame -> {
-                val content = result.data?.content
+                val content = result.data.content
                     ?.firstOrNull { it.id == EQUAL_SAME_GROUP_CONTENT_ID }
                 instructionText = content?.text?.firstOrNull()?.text
                 contentId = content?.id

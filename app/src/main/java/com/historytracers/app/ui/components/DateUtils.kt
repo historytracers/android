@@ -41,7 +41,7 @@ object DateUtils {
         val hasFullDate = year != null && month in 1..12 && day in 1..31
 
         val gregorian = if (hasFullDate) {
-            LocalDate.of(year!!, month, minOf(day, daysIn(year, month)))
+            LocalDate.of(year, month, minOf(day, daysIn(year, month)))
         } else {
             val baseYear = when {
                 year != null -> year

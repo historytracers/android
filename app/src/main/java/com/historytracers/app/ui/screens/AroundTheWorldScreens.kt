@@ -26,9 +26,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -53,14 +51,10 @@ import com.historytracers.app.ui.components.getMarkersForDigit
 import com.historytracers.app.ui.components.resolveImageSource
 import com.historytracers.app.ui.features.aroundTheWorldScreenStringsForLanguage
 import com.historytracers.app.ui.features.hubTitleStringsForLanguage
-import com.historytracers.app.ui.theme.ButtonYellow
-import com.historytracers.app.ui.theme.OnButtonYellow
 import com.historytracers.common.HTDate
 import com.historytracers.common.HTSource
-import com.historytracers.common.SMGameContent
 import com.historytracers.common.SMGameFile
 import coil.compose.SubcomposeAsyncImage
-import kotlinx.coroutines.launch
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.components.ScreenAudioButton
@@ -767,10 +761,10 @@ private fun AtwExercise(tool: AtwTool, onSolved: () -> Unit) {
 
     fun randomTarget(): Int = Random.nextInt(1, 11)
 
-    var target by remember { mutableStateOf(randomTarget()) }
-    var seqStart by remember { mutableStateOf(Random.nextInt(1, 7)) }
-    var missingIndex by remember { mutableStateOf(Random.nextInt(1, 4)) }
-    var value by remember { mutableStateOf(0) }
+    var target by remember { mutableIntStateOf(randomTarget()) }
+    var seqStart by remember { mutableIntStateOf(Random.nextInt(1, 7)) }
+    var missingIndex by remember { mutableIntStateOf(Random.nextInt(1, 4)) }
+    var value by remember { mutableIntStateOf(0) }
     var solved by remember { mutableStateOf(false) }
     var exerciseKey by remember { mutableIntStateOf(0) }
 

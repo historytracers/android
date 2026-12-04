@@ -105,7 +105,6 @@ private fun MayaGameNumber(value: Int, modifier: Modifier = Modifier) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BuildingLikeAMesoamericanIntroScreen(
     currentScore: Int = 0,
@@ -135,7 +134,7 @@ fun BuildingLikeAMesoamericanIntroScreen(
         contentScore = 0
         when (val result = repo.loadAndParse("$language/$BUILDING_LIKE_A_MESOAMERICAN_FILE")) {
             is ContentResult.SMGame -> {
-                val content = result.data?.content
+                val content = result.data.content
                     ?.firstOrNull { it.id == BUILDING_LIKE_A_MESOAMERICAN_CONTENT_ID }
                 instructionText = content?.text?.firstOrNull()?.text
                 contentId = content?.id
@@ -252,7 +251,6 @@ fun BuildingLikeAMesoamericanIntroScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BuildingLikeAMesoamericanScreen(
     onNavigateBack: () -> Unit = {},
@@ -271,7 +269,7 @@ fun BuildingLikeAMesoamericanScreen(
     var totalAwarded by remember { mutableIntStateOf(0) }
     var level by remember { mutableIntStateOf(1) }
     var hiddenPositions by remember { mutableStateOf(hiddenPositionsFor(1)) }
-    var revealed by remember { mutableStateOf(mutableSetOf<Int>()) }
+    var revealed by remember { mutableStateOf(emptySet<Int>()) }
     var completed by remember { mutableStateOf(false) }
     var showFinalCongrats by remember { mutableStateOf(false) }
     var feedbackMessage by remember { mutableStateOf("") }
@@ -280,7 +278,7 @@ fun BuildingLikeAMesoamericanScreen(
     fun startLevel(newLevel: Int) {
         level = newLevel
         hiddenPositions = hiddenPositionsFor(newLevel)
-        revealed = mutableSetOf()
+        revealed = emptySet()
         completed = false
         showFinalCongrats = false
         feedbackMessage = ""
@@ -294,7 +292,7 @@ fun BuildingLikeAMesoamericanScreen(
     fun revealCell(position: Int) {
         if (completed) return
         if (position !in hiddenPositions || position in revealed) return
-        revealed = (revealed + position).toMutableSet()
+        revealed = revealed + position
         if (revealed.size == hiddenPositions.size) {
             completed = true
             totalAwarded += 2

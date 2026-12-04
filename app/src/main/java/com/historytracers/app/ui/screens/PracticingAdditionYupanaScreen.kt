@@ -27,7 +27,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -45,7 +44,6 @@ import com.historytracers.app.ui.features.yupanaSharedStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.OnButtonYellow
 import kotlinx.coroutines.launch
-import kotlin.math.min
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
 
@@ -126,7 +124,7 @@ private fun writeSumOnYupana(withoutMoves: String, lValue: Int, rBase: Int, carr
     while (true) {
         var changed = false
 
-        // KINKIN: 1+1+1=3 (three col4 markers → one col2 marker)
+        // KINKIN: 1+1+1=3 (three col4 markers â†’ one col2 marker)
         while (count[3] >= 3) {
             count[3] -= 3
             count[1]++
@@ -134,7 +132,7 @@ private fun writeSumOnYupana(withoutMoves: String, lValue: Int, rBase: Int, carr
             changed = true
         }
 
-        // PICHANA: 1+2=3 (col3 + col4 → col2)
+        // PICHANA: 1+2=3 (col3 + col4 â†’ col2)
         while (count[2] >= 1 && count[3] >= 1) {
             count[2]--
             count[3]--
@@ -143,7 +141,7 @@ private fun writeSumOnYupana(withoutMoves: String, lValue: Int, rBase: Int, carr
             changed = true
         }
 
-        // KINKIN: 1+1=2 (col4 + col4 → col3)
+        // KINKIN: 1+1=2 (col4 + col4 â†’ col3)
         while (count[3] >= 2) {
             count[3] -= 2
             count[2]++
@@ -151,7 +149,7 @@ private fun writeSumOnYupana(withoutMoves: String, lValue: Int, rBase: Int, carr
             changed = true
         }
 
-        // ISKAY: 2+2=1+3 (col3 + col3 → col4 + col2)
+        // ISKAY: 2+2=1+3 (col3 + col3 â†’ col4 + col2)
         while (count[2] >= 2) {
             count[2] -= 2
             count[1]++
@@ -160,7 +158,7 @@ private fun writeSumOnYupana(withoutMoves: String, lValue: Int, rBase: Int, carr
             changed = true
         }
 
-        // KIMSA: 3+3=1+5 (col2 + col2 → col4 + col1)
+        // KIMSA: 3+3=1+5 (col2 + col2 â†’ col4 + col1)
         while (count[1] >= 2) {
             count[1] -= 2
             count[0]++
@@ -169,7 +167,7 @@ private fun writeSumOnYupana(withoutMoves: String, lValue: Int, rBase: Int, carr
             changed = true
         }
 
-        // PICHANA: 2+3=5 (col2 + col3 → col1)
+        // PICHANA: 2+3=5 (col2 + col3 â†’ col1)
         while (count[1] >= 1 && count[2] >= 1) {
             count[1]--
             count[2]--
@@ -178,7 +176,7 @@ private fun writeSumOnYupana(withoutMoves: String, lValue: Int, rBase: Int, carr
             changed = true
         }
 
-        // PISQA: 5+5=10 (col1 + col1 → carry to next row)
+        // PISQA: 5+5=10 (col1 + col1 â†’ carry to next row)
         while (count[0] >= 2) {
             count[0] -= 2
             m.add(ACT_PISQA)
@@ -254,7 +252,7 @@ fun PracticingAdditionYupanaScreen(
         if (nonZeroActiveIdx == ROWS) -1 else ROWS - 1 - nonZeroActiveIdx
     }
     val carryIntoRow = remember(rows) {
-        val carries = IntArray(ROWS) { 0 }
+        val carries = IntArray(ROWS)
         var carry = 0
         for (i in ROWS - 1 downTo 0) {
             carries[i] = carry

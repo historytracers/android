@@ -29,8 +29,6 @@ import com.historytracers.app.ui.features.StreakScreenStrings
 import com.historytracers.app.ui.features.streakScreenStringsForLanguage
 import java.time.DayOfWeek
 import java.time.LocalDate
-import java.time.YearMonth
-import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.format.TextStyle
 import com.historytracers.app.ui.UiStrings
@@ -55,8 +53,8 @@ fun StreakScreen(
     val xs = streakScreenStringsForLanguage(language)
     val cal = remember(calendarType) { CalendarType.fromId(calendarType) }
     val now = remember { LocalDate.now() }
-    var currentYear by remember(calendarType) { mutableStateOf(cal.year(now)) }
-    var currentMonth by remember(calendarType) { mutableStateOf(cal.month(now)) }
+    var currentYear by remember(calendarType) { mutableIntStateOf(cal.year(now)) }
+    var currentMonth by remember(calendarType) { mutableIntStateOf(cal.month(now)) }
     val locale = remember(language) { java.util.Locale.forLanguageTag(language) }
     var showTimePicker by remember { mutableStateOf(false) }
 

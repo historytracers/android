@@ -1,0 +1,63 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<component name="InspectionProjectProfileManager">
+  <profile version="1.0">
+    <option name="myName" value="Project Default" />
+    <!--
+      Inspections that are deliberately off for this project: they are either
+      language/dictionary noise (spelling, grammar, Portuguese/Spanish content),
+      Kotlin 2.5 style suggestions, or "unused declaration" heuristics that report
+      framework-instantiated classes as unused. Re-enable an entry by setting
+      enabled="true" or by deleting its line.
+    -->
+    <inspection_tool class="SpellCheckingInspection" enabled="false" level="TYPO" enabledByDefault="true" />
+    <inspection_tool class="CanConvertToMultiDollarString" enabled="false" level="WEAK WARNING" enabledByDefault="true" />
+    <inspection_tool class="unused" enabled="false" level="WARNING" enabledByDefault="true" />
+    <inspection_tool class="UnusedSymbol" enabled="false" level="WARNING" enabledByDefault="true" />
+    <inspection_tool class="UnusedVariable" enabled="false" level="WARNING" enabledByDefault="true" />
+    <inspection_tool class="UsePropertyAccessSyntax" enabled="false" level="WEAK WARNING" enabledByDefault="true" />
+    <inspection_tool class="UnnecessaryVariable" enabled="false" level="WEAK WARNING" enabledByDefault="true" />
+    <inspection_tool class="ReplaceJavaStaticMethodWithKotlinAnalog" enabled="false" level="WEAK WARNING" enabledByDefault="true" />
+    <inspection_tool class="LocalVariableName" enabled="false" level="WEAK WARNING" enabledByDefault="true" />
+    <inspection_tool class="SameParameterValue" enabled="false" level="WARNING" enabledByDefault="true" />
+    <inspection_tool class="KotlinConstantConditions" enabled="false" level="WARNING" enabledByDefault="true" />
+    <inspection_tool class="ConvertLongToDuration" enabled="false" level="WARNING" enabledByDefault="true" />
+    <inspection_tool class="RedundantWith" enabled="false" level="WEAK WARNING" enabledByDefault="true" />
+    <inspection_tool class="MayBeConstant" enabled="false" level="WEAK WARNING" enabledByDefault="true" />
+    <inspection_tool class="FunctionName" enabled="false" level="WEAK WARNING" enabledByDefault="true" />
+    <inspection_tool class="UnusedReceiverParameter" enabled="false" level="WARNING" enabledByDefault="true" />
+    <inspection_tool class="LiftReturnOrAssignment" enabled="false" level="WEAK WARNING" enabledByDefault="true" />
+    <inspection_tool class="CanBeVal" enabled="false" level="WARNING" enabledByDefault="true" />
+    <inspection_tool class="ConvertTwoComparisonsToRangeCheck" enabled="false" level="WEAK WARNING" enabledByDefault="true" />
+    <inspection_tool class="CanBeFinal" enabled="false" level="WARNING" enabledByDefault="true" />
+    <inspection_tool class="RedundantIf" enabled="false" level="WEAK WARNING" enabledByDefault="true" />
+    <inspection_tool class="RemoveRedundantQualifierName" enabled="false" level="WARNING" enabledByDefault="true" />
+    <inspection_tool class="CascadeIf" enabled="false" level="WEAK WARNING" enabledByDefault="true" />
+    <inspection_tool class="ReplaceWithOperatorAssignment" enabled="false" level="WEAK WARNING" enabledByDefault="true" />
+    <inspection_tool class="VariableInitializerIsRedundant" enabled="false" level="WARNING" enabledByDefault="true" />
+    <inspection_tool class="RemoveCurlyBracesFromTemplate" enabled="false" level="WEAK WARNING" enabledByDefault="true" />
+    <inspection_tool class="DestructuringDeclaration" enabled="false" level="WEAK WARNING" enabledByDefault="true" />
+    <inspection_tool class="XmlUnusedNamespaceDeclaration" enabled="false" level="WARNING" enabledByDefault="true" />
+    <inspection_tool class="WrapUnaryOperator" enabled="false" level="WEAK WARNING" enabledByDefault="true" />
+    <inspection_tool class="IntroduceWhenSubject" enabled="false" level="WEAK WARNING" enabledByDefault="true" />
+    <inspection_tool class="RedundantNullableReturnType" enabled="false" level="WARNING" enabledByDefault="true" />
+    <inspection_tool class="RemoveExplicitTypeArguments" enabled="false" level="WEAK WARNING" enabledByDefault="true" />
+    <inspection_tool class="AvoidDependencyNamedArgumentsNotation" enabled="false" level="WEAK WARNING" enabledByDefault="true" />
+    <inspection_tool class="ExpensiveKeepRuleInspection" enabled="false" level="ERROR" enabledByDefault="true" />
+    <inspection_tool class="SimplifyBooleanWithConstants" enabled="false" level="WEAK WARNING" enabledByDefault="true" />
+    <inspection_tool class="SimplifyNegatedBinaryExpression" enabled="false" level="WEAK WARNING" enabledByDefault="true" />
+    <inspection_tool class="ReplaceRangeToWithRangeUntil" enabled="false" level="WEAK WARNING" enabledByDefault="true" />
+    <inspection_tool class="GrazieInspection" enabled="false" level="GRAMMAR_ERROR" enabledByDefault="true" />
+    <inspection_tool class="GrazieStyle" enabled="false" level="STYLE_SUGGESTION" enabledByDefault="true" />
+    <!--
+      Android lint checks that the AGP lint version in use does not register
+      (they live in Android Studio / the Compose plugin), so they cannot be
+      configured through app/lint.xml: LoginCredentials is Play Console
+      metadata; UnusedBoxWithConstraintsScope is a false positive (the scope is
+      read inside remember {}); ModifierParameter is accepted for these
+      internal composables.
+    -->
+    <inspection_tool class="AndroidLintLoginCredentials" enabled="false" level="WARNING" enabledByDefault="true" />
+    <inspection_tool class="AndroidLintUnusedBoxWithConstraintsScope" enabled="false" level="ERROR" enabledByDefault="true" />
+    <inspection_tool class="AndroidLintModifierParameter" enabled="false" level="WARNING" enabledByDefault="true" />
+  </profile>
+</component>

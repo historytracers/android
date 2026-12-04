@@ -143,7 +143,6 @@ private fun buildAlnSteps(exercise: AlnExercise, mode: String, s: AddingLargeNum
     return steps
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddingLargeNumbersScreen(
     onNavigateBack: () -> Unit = {},

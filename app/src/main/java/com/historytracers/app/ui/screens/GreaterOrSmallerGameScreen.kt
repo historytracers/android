@@ -90,8 +90,8 @@ fun GreaterOrSmallerGameScreen(
     var totalAwarded by remember { mutableIntStateOf(0) }
 
     var level by remember { mutableIntStateOf(MIN_LEVEL) }
-    var left by remember { mutableStateOf(0L) }
-    var right by remember { mutableStateOf(0L) }
+    var left by remember { mutableLongStateOf(0L) }
+    var right by remember { mutableLongStateOf(0L) }
     var exerciseKey by remember { mutableIntStateOf(0) }
     var answered by remember { mutableStateOf(false) }
     var wasCorrect by remember { mutableStateOf(false) }
@@ -107,7 +107,7 @@ fun GreaterOrSmallerGameScreen(
     LaunchedEffect(language) {
         when (val result = repo.loadAndParse("$language/$GAME_FILE")) {
             is ContentResult.SMGame -> {
-                val content = result.data?.content?.firstOrNull()
+                val content = result.data.content?.firstOrNull()
                 instructionText = content?.text?.firstOrNull()?.text
                 firstContentId = content?.id
             }

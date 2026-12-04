@@ -43,7 +43,6 @@ import com.historytracers.app.ui.features.hubTitleStringsForLanguage
 import com.historytracers.app.ui.features.suanpanWritingScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.OnButtonYellow
-import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlin.random.Random
@@ -79,7 +78,7 @@ fun SuanpanWritingScreen(
     val xs = suanpanWritingScreenStringsForLanguage(LocalAppLanguage.current)
     val language = LocalAppLanguage.current
     val state = remember { mutableStateOf<List<SuanpanColumnState>>(List(COLUMNS) { SuanpanColumnState() }) }
-    val targetValue = remember { mutableStateOf(Random.nextInt(1, 10)) }
+    val targetValue = remember { mutableIntStateOf(Random.nextInt(1, 10)) }
     val showCongrats = remember { mutableStateOf(false) }
     val currentValue = SuanpanValue(state.value)
     val scope = rememberCoroutineScope()
@@ -95,7 +94,7 @@ fun SuanpanWritingScreen(
     LaunchedEffect(language) {
         when (val result = repo.loadAndParse("$language/$SUANPAN_WRITING_FILE")) {
             is ContentResult.SMGame -> {
-                val content = result.data?.content
+                val content = result.data.content
                     ?.firstOrNull { it.id == SUANPAN_WRITING_CONTENT_ID }
                 instructionText = content?.text?.firstOrNull()?.text
                 contentId = content?.id
@@ -336,7 +335,7 @@ fun SuanpanWritingScreen(
                     color = Color(0xFFFFF9E6),
                 ) {
                     Text(
-                        text = "${s.common.write}: ${targetValue.value}",
+                        text = "${s.common.write}: ${targetValue.intValue}",
                         color = Color(0xFF2E241F),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
@@ -350,7 +349,7 @@ fun SuanpanWritingScreen(
             FilledTonalButton(
                 onClick = {
                     state.value = List(COLUMNS) { SuanpanColumnState() }
-                    targetValue.value = Random.nextInt(1, 10)
+                    targetValue.intValue = Random.nextInt(1, 10)
                     showCongrats.value = false
                 },
                 shape = RoundedCornerShape(24.dp),
@@ -490,14 +489,16 @@ fun SuanpanWritingScreen(
     }
 }
 
-// A rod above 9 (both upper beads raised) is not a digit: never accept it as correct,
-// even though the displayed value caps it at 9.
-val allRodsAreDigits = state.value.all { it.value <= 9 }
-if (allRodsAreDigits && currentValue == targetValue.value.toLong() && !showCongrats.value) {
-        showCongrats.value = true
-        onScoreChanged(currentScore + 2)
-        scope.launch { preferences.recordLessonCompletion() }
-    scope.launch { preferences.markAnotherWayToCountSectionCompleted("suanpan_writing") }
+    // A rod above 9 (both upper beads raised) is not a digit: never accept it as correct,
+    // even though the displayed value caps it at 9.
+    LaunchedEffect(currentValue, targetValue.intValue) {
+        val allRodsAreDigits = state.value.all { it.value <= 9 }
+        if (allRodsAreDigits && currentValue == targetValue.intValue.toLong() && !showCongrats.value) {
+            showCongrats.value = true
+            onScoreChanged(currentScore + 2)
+            preferences.recordLessonCompletion()
+            preferences.markAnotherWayToCountSectionCompleted("suanpan_writing")
+        }
     }
 }
 

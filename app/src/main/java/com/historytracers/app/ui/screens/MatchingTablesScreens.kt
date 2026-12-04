@@ -77,7 +77,6 @@ import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.features.miscStringsForLanguage
 import com.historytracers.app.ui.features.matchingTablesStringsForLanguage
 import com.historytracers.common.HTSource
-import com.historytracers.common.SMGameContent
 import com.historytracers.common.SMGameFile
 import kotlinx.coroutines.launch
 import kotlin.random.Random

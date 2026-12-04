@@ -44,7 +44,6 @@ import com.historytracers.app.ui.components.safeOpenUri
 private const val CARRYING_SMARTPHONE_FILE = "da3291d5-1fa5-4d1c-8997-050eb6ca74dd"
 private const val CARRYING_CONTENT_ID = "8b62af52-e23c-40fb-916e-5e50cbd3a35b"
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CarryingScreen(
     onNavigateBack: () -> Unit = {},

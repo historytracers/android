@@ -43,8 +43,8 @@ fun IsItFreeScreen(onNavigateToAbout: () -> Unit) {
         loading = true
         when (val result = repo.loadAndParse("$language/$IS_IT_FREE_AUDIO_LESSON")) {
             is ContentResult.SMGame -> {
-                content = result.data?.content?.firstOrNull { it.id == IS_IT_FREE_AUDIO_CONTENT }
-                    ?: result.data?.content?.firstOrNull()
+                content = result.data.content?.firstOrNull { it.id == IS_IT_FREE_AUDIO_CONTENT }
+                    ?: result.data.content?.firstOrNull()
             }
             else -> content = null
         }

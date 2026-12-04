@@ -42,7 +42,6 @@ import com.historytracers.app.ui.features.hundredsAndThousandsScreenStringsForLa
 import com.historytracers.common.HTSource
 import com.historytracers.common.SMGameContent
 import com.historytracers.common.SMGameFile
-import kotlinx.coroutines.launch
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.components.ScreenAudioButton
 
@@ -246,7 +245,7 @@ private fun HtValueCell(value: String, overline: Boolean, modifier: Modifier = M
         return
     }
     val density = LocalDensity.current
-    var textWidth by remember { mutableStateOf(0f) }
+    var textWidth by remember { mutableFloatStateOf(0f) }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier

@@ -34,7 +34,7 @@ val EnWritingTheQuotientScreenStrings = WritingTheQuotientScreenStrings(
     resultFormat = "%1\$d \u00F7 %2\$d = %3\$d, remainder %4\$d",
     newDivision = "New division",
     timesTableTitle = "Table of %1\$d",
-    timesTableEntry = "%1\$d \u00D7 %2\$2d = %3\$2d",
+    timesTableEntry = "%1\$d \u00D7 %2$2d = %3$2d",
     wrongDigitMessage = "That digit does not fit. Compare it with the times table below and try again.",
     activeDigitLabel = "Digit of the quotient",
 )
@@ -52,7 +52,7 @@ val PtWritingTheQuotientScreenStrings = WritingTheQuotientScreenStrings(
     resultFormat = "%1\$d \u00F7 %2\$d = %3\$d, resto %4\$d",
     newDivision = "Nova divis\u00e3o",
     timesTableTitle = "Tabuada de %1\$d",
-    timesTableEntry = "%1\$d \u00D7 %2\$2d = %3\$2d",
+    timesTableEntry = "%1\$d \u00D7 %2$2d = %3$2d",
     wrongDigitMessage = "Esse algarismo n\u00e3o serve. Compare com a tabuada abaixo e tente novamente.",
     activeDigitLabel = "Algarismo do quociente",
 )
@@ -70,7 +70,7 @@ val EsWritingTheQuotientScreenStrings = WritingTheQuotientScreenStrings(
     resultFormat = "%1\$d \u00F7 %2\$d = %3\$d, resto %4\$d",
     newDivision = "Nueva divisi\u00f3n",
     timesTableTitle = "Tabla de %1\$d",
-    timesTableEntry = "%1\$d \u00D7 %2\$2d = %3\$2d",
+    timesTableEntry = "%1\$d \u00D7 %2$2d = %3$2d",
     wrongDigitMessage = "Esa cifra no sirve. Comp\u00e1rela con la tabla de abajo e int\u00e9ntelo de nuevo.",
     activeDigitLabel = "Cifra del cociente",
 )

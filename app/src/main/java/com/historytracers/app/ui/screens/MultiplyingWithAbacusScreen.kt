@@ -35,8 +35,6 @@ import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.components.ScreenAudioButton
-import com.historytracers.app.ui.features.AbacusWriteStrings
-import com.historytracers.app.ui.features.HubTitleStrings
 import com.historytracers.app.ui.features.MwStrings
 import com.historytracers.app.ui.features.PlaceValueStrings
 import com.historytracers.app.ui.features.abacusWriteStringsForLanguage
@@ -158,7 +156,6 @@ private fun buildMwSteps(exercise: MwExercise, ms: MwStrings, ps: PlaceValueStri
     return steps
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MultiplyingWithAbacusScreen(
     onNavigateBack: () -> Unit = {},

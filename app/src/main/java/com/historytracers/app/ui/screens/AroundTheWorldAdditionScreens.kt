@@ -46,7 +46,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.historytracers.app.data.ContentRepository
 import com.historytracers.app.data.ContentResult
 import com.historytracers.app.data.UserPreferences
@@ -64,7 +63,6 @@ import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.OnButtonYellow
 import com.historytracers.common.HTSource
 import com.historytracers.common.SMGameFile
-import kotlinx.coroutines.launch
 import kotlin.random.Random
 import com.historytracers.app.ui.components.ScreenAudioButton
 
@@ -1321,6 +1319,9 @@ private val AtwTypedComplement = Color(0xFFE67E22)
 private val AtwTypedTenGroup = Color(0xFFC0392B)
 private val AtwTypedBorder = Color(0xFF333333)
 
+/** Width of the leading gutter that holds the "+" sign to the left of the tens column. */
+private val AtwTypedSignGutter = 28.dp
+
 @Composable
 private fun AtwAdditionTypedExercise(
     a: Int,
@@ -1403,6 +1404,7 @@ private fun AtwAdditionTypedExercise(
                     .padding(horizontal = 12.dp, vertical = 8.dp)
             ) {
                 Row(Modifier.fillMaxWidth()) {
+                    Box(Modifier.width(AtwTypedSignGutter))
                     Text(
                         text = xs.tens,
                         style = MaterialTheme.typography.labelMedium,
@@ -1427,6 +1429,7 @@ private fun AtwAdditionTypedExercise(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Box(Modifier.width(AtwTypedSignGutter))
                     when {
                         !solved && column == 0 && !unitsSolved -> {
                             AtwTypedInputCell(
@@ -1464,6 +1467,7 @@ private fun AtwAdditionTypedExercise(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Box(Modifier.width(AtwTypedSignGutter))
                     AtwTypedTextCell(text = "", active = false, modifier = Modifier.weight(1f))
                     AtwTypedTextCell(text = a.toString(), active = true, modifier = Modifier.weight(1f))
                 }
@@ -1472,11 +1476,22 @@ private fun AtwAdditionTypedExercise(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Box(
+                        modifier = Modifier.width(AtwTypedSignGutter),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "+",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                     AtwTypedTextCell(text = "", active = false, modifier = Modifier.weight(1f))
-                    AtwTypedTextCell(text = "+ $b", active = true, modifier = Modifier.weight(1f))
+                    AtwTypedTextCell(text = b.toString(), active = true, modifier = Modifier.weight(1f))
                 }
 
                 Row(Modifier.fillMaxWidth()) {
+                    Box(Modifier.width(AtwTypedSignGutter))
                     Box(Modifier.weight(1f))
                     Box(
                         Modifier
@@ -1491,6 +1506,7 @@ private fun AtwAdditionTypedExercise(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Box(Modifier.width(AtwTypedSignGutter))
                     when {
                         !solved && column == 1 -> {
                             AtwTypedInputCell(

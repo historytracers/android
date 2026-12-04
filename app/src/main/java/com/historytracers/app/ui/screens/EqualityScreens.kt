@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.graphics.toColorInt
 import com.historytracers.app.data.ContentRepository
 import com.historytracers.app.data.ContentResult
 import com.historytracers.app.data.UserPreferences
@@ -192,7 +193,7 @@ private fun TwoCirclesDiagram(html: String, modifier: Modifier = Modifier) {
     ) {
         circleColors.forEach { colorHex ->
             val color = if (colorHex != null) {
-                runCatching { Color(android.graphics.Color.parseColor(colorHex)) }.getOrDefault(defaultColor)
+                runCatching { Color(colorHex.toColorInt()) }.getOrDefault(defaultColor)
             } else {
                 defaultColor
             }
