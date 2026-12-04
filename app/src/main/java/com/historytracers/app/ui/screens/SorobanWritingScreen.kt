@@ -35,7 +35,6 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.components.MarkdownText
 import com.historytracers.app.ui.components.ScreenAudioButton
-import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.dp
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
@@ -95,7 +94,7 @@ fun SorobanWritingScreen(
     LaunchedEffect(language) {
         when (val result = repo.loadAndParse("$language/$SOROBAN_WRITING_FILE")) {
             is ContentResult.SMGame -> {
-                val content = result.data?.content
+                val content = result.data.content
                     ?.firstOrNull { it.id == SOROBAN_WRITING_CONTENT_ID }
                 instructionText = content?.text?.firstOrNull()?.text
                 contentId = content?.id
@@ -336,7 +335,7 @@ fun SorobanWritingScreen(
                     color = Color(0xFFFFF9E6),
                 ) {
                     Text(
-                        text = "${s.common.write}: ${targetValue.value}",
+                        text = "${s.common.write}: ${targetValue.intValue}",
                         color = Color(0xFF2E241F),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
@@ -350,7 +349,7 @@ fun SorobanWritingScreen(
             FilledTonalButton(
                 onClick = {
                     state.value = List(COLUMNS) { ColumnState() }
-                    targetValue.value = Random.nextInt(1, 10)
+                    targetValue.intValue = Random.nextInt(1, 10)
                     showCongrats.value = false
                 },
                 shape = RoundedCornerShape(24.dp),
@@ -490,8 +489,8 @@ fun SorobanWritingScreen(
     }
 }
 
-    LaunchedEffect(currentValue, targetValue.value) {
-        if (currentValue == targetValue.value.toLong() && !showCongrats.value) {
+    LaunchedEffect(currentValue, targetValue.intValue) {
+        if (currentValue == targetValue.intValue.toLong() && !showCongrats.value) {
             showCongrats.value = true
             onScoreChanged(currentScore + 2)
             preferences.recordLessonCompletion()

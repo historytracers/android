@@ -5,7 +5,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Paint
-import android.graphics.Path
 import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -80,7 +79,7 @@ fun DrawingToCountScreen(
     LaunchedEffect(language) {
         when (val result = repo.loadAndParse("$language/$HANDS_ON_YUPANA_FILE")) {
             is ContentResult.SMGame -> {
-                val content = result.data?.content
+                val content = result.data.content
                     ?.firstOrNull { it.id == DRAWING_TO_COUNT_CONTENT_ID }
                 instructionText = content?.text?.firstOrNull()?.text
                 contentId = content?.id

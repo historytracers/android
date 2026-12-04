@@ -78,7 +78,6 @@ private fun toEtruscanRoman(value: Int): String {
     return result.toString()
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BuildingLikeEtruscanRomansIntroScreen(
     currentScore: Int = 0,
@@ -108,7 +107,7 @@ fun BuildingLikeEtruscanRomansIntroScreen(
         contentScore = 0
         when (val result = repo.loadAndParse("$language/$BUILDING_LIKE_ETRUSCAN_ROMANS_FILE")) {
             is ContentResult.SMGame -> {
-                val content = result.data?.content
+                val content = result.data.content
                     ?.firstOrNull { it.id == BUILDING_LIKE_ETRUSCAN_ROMANS_CONTENT_ID }
                 instructionText = content?.text?.firstOrNull()?.text
                 contentId = content?.id
@@ -225,7 +224,6 @@ fun BuildingLikeEtruscanRomansIntroScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BuildingLikeEtruscanRomansScreen(
     onNavigateBack: () -> Unit = {},

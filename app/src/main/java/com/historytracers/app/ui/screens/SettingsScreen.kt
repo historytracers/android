@@ -61,7 +61,6 @@ import com.historytracers.app.ui.features.SettingsScreenStrings
 import com.historytracers.app.ui.features.hubTitleStringsForLanguage
 import com.historytracers.app.ui.features.settingsScreenStringsForLanguage
 import com.historytracers.app.ui.theme.SkinColorPalette
-import com.historytracers.app.ui.theme.parseHexColor
 import com.historytracers.app.calendar.CalendarType
 import java.io.File
 import java.io.IOException

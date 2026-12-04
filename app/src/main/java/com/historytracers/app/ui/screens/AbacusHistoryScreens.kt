@@ -315,7 +315,7 @@ fun CalculiScreen(
     LaunchedEffect(language) {
         when (val result = repo.loadAndParse("$language/$CALCULI_LESSON_FILE")) {
             is ContentResult.SMGame -> {
-                val content = result.data?.content
+                val content = result.data.content
                     ?.firstOrNull { it.id == CALCULI_LESSON_CONTENT_ID }
                 instructionText = content?.text?.firstOrNull()?.text
                 contentId = content?.id

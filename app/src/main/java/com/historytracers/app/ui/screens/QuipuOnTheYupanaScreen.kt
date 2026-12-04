@@ -73,7 +73,6 @@ private fun emptyRed(): List<List<Boolean>> = List(ROWS) { List(COLS) { false } 
 private fun randomTarget(level: Int): Int =
     Random.nextInt(LEVEL_MIN[level], LEVEL_MAX[level] + 1)
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuipuOnTheYupanaIntroScreen(
     currentScore: Int = 0,
@@ -103,7 +102,7 @@ fun QuipuOnTheYupanaIntroScreen(
         contentScore = 0
         when (val result = repo.loadAndParse("$language/$QUIPU_ON_THE_YUPANA_FILE")) {
             is ContentResult.SMGame -> {
-                val content = result.data?.content
+                val content = result.data.content
                     ?.firstOrNull { it.id == QUIPU_ON_THE_YUPANA_INTRO_CONTENT_ID }
                 instructionText = content?.text?.firstOrNull()?.text
                 contentId = content?.id
@@ -226,7 +225,6 @@ fun QuipuOnTheYupanaIntroScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuipuOnTheYupanaScreen(
     currentScore: Int = 0,

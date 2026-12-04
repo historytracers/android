@@ -59,7 +59,7 @@ fun ChoosingDividendAndDivisorIntroScreen(
     LaunchedEffect(language) {
         when (val result = repo.loadAndParse("$language/$SMARTPHONE_GAME_FILE")) {
             is ContentResult.SMGame -> {
-                val content = result.data?.content?.firstOrNull()
+                val content = result.data.content?.firstOrNull()
                 instructionText = content?.text?.firstOrNull()?.text
                 firstContentId = content?.id
                 sources = content?.sourceMenu?.map { source ->

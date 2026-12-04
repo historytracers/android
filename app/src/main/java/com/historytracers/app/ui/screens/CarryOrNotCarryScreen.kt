@@ -94,7 +94,7 @@ fun CarryOrNotCarryScreen(
     LaunchedEffect(language) {
         when (val result = repo.loadAndParse("$language/$CARRY_OR_NOT_CARRY_FILE")) {
             is ContentResult.SMGame -> {
-                val content = result.data?.content
+                val content = result.data.content
                     ?.firstOrNull { it.id == CARRY_OR_NOT_CARRY_GAME_CONTENT_ID }
                 instructionText = content?.text?.firstOrNull()?.text
                 contentId = content?.id

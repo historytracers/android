@@ -64,7 +64,6 @@ private fun generateRound(level: Int, previousMissingIndex: Int): Pair<List<Int>
     return Pair(seq, missingIndex)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SequenceGameFamiliesScreen(
     onNavigateBack: () -> Unit = {},
@@ -433,7 +432,7 @@ private fun FamiliesGameBoard(
         ) {
             FilledIconButton(
                 onClick = { onAdjustGuess(-1) },
-                enabled = !completed && (guess == null || (guess ?: 0) > rangeMin),
+                enabled = !completed && (guess == null || guess > rangeMin),
                 modifier = Modifier.size(64.dp),
                 shape = CircleShape,
                 colors = IconButtonDefaults.filledIconButtonColors(
@@ -449,7 +448,7 @@ private fun FamiliesGameBoard(
             }
             FilledIconButton(
                 onClick = { onAdjustGuess(1) },
-                enabled = !completed && (guess == null || (guess ?: 0) < rangeMax),
+                enabled = !completed && (guess == null || guess < rangeMax),
                 modifier = Modifier.size(64.dp),
                 shape = CircleShape,
                 colors = IconButtonDefaults.filledIconButtonColors(

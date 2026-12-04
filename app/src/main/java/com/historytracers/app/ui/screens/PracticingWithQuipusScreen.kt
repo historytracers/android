@@ -206,7 +206,7 @@ fun PracticingWithQuipusIntroScreen(
         contentScore = 0
         when (val result = repo.loadAndParse("$language/$PRACTICING_WITH_QUIPUS_FILE")) {
             is ContentResult.SMGame -> {
-                val content = result.data?.content
+                val content = result.data.content
                     ?.firstOrNull { it.id == PRACTICING_WITH_QUIPUS_CONTENT_ID }
                 instructionText = content?.text?.firstOrNull()?.text
                 contentId = content?.id

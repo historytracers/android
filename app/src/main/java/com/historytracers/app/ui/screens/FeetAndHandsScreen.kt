@@ -23,14 +23,12 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Accessibility
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.PanTool
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -181,7 +179,6 @@ private fun buildFootPath(scale: Float = 0.1f, flipY: Boolean = true): Pair<Path
     return Pair(path, bounds)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FeetAndHandsScreen(
     skinColor: String = "#A5672C",

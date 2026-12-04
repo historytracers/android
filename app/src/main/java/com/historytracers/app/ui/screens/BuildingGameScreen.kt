@@ -66,7 +66,6 @@ private fun hiddenPositionsFor(level: Int): Set<Int> {
     return hidden
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BuildingGameScreen(
     onNavigateBack: () -> Unit = {},

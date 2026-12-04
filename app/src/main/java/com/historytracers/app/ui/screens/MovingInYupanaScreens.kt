@@ -57,7 +57,6 @@ private const val KINKIN_CONTENT_ID = "a362b162-26d7-4cf3-89bf-4ee72b60fffe"
 private const val ORIGINAL_TEXT_URL = "https://www.historytracers.org/index.html?page=class_content&arg=c742c649-bf12-4d3f-ba8c-52f91455fc95"
 private const val DHAVIT_PREM_URL = "https://www.researchgate.net/publication/334520917_TAWA_PUKLLAY_-_LA_ARITMETICA_INCA_DE_RECONOCIMIENTO_DE_FORMAS_Y_MOVIMIENTOS_OPERABLE_EN_PARALELO_Y_QUE_NO_REQUIERE_CALCULOS_NUMERICOS_MENTALES"
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun IskayMovementScreen(
     skinColor: String = "#A5672C",
@@ -92,7 +91,6 @@ fun IskayMovementScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun KimsaMovementScreen(
     skinColor: String = "#A5672C",
@@ -130,7 +128,6 @@ fun KimsaMovementScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PisqaMovementScreen(
     skinColor: String = "#A5672C",
@@ -231,7 +228,6 @@ fun PichanaMovementScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun KinkinMovementScreen(
     skinColor: String = "#A5672C",

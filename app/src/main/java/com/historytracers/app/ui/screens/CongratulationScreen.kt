@@ -8,7 +8,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.historytracers.app.ui.LocalAppLanguage
@@ -24,7 +23,6 @@ import com.historytracers.app.ui.features.hubTitleStringsForLanguage
 const val NEXT_LEVEL_AUDIO_LESSON_ID = "4d9e6b2a-1f3c-4c7e-9a51-8b6f2d0e7a13"
 const val NEXT_LEVEL_AUDIO_CONTENT_ID = "b7c2e4f1-6a90-4d38-8f52-3e1a9c7d6b24"
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CongratulationScreen(
     onNavigateBack: () -> Unit = {}

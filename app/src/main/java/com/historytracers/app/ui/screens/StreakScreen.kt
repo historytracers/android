@@ -29,8 +29,6 @@ import com.historytracers.app.ui.features.StreakScreenStrings
 import com.historytracers.app.ui.features.streakScreenStringsForLanguage
 import java.time.DayOfWeek
 import java.time.LocalDate
-import java.time.YearMonth
-import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.format.TextStyle
 import com.historytracers.app.ui.UiStrings

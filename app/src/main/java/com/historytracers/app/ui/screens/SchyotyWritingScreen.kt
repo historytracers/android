@@ -42,9 +42,7 @@ import com.historytracers.app.ui.features.abacusWriteStringsForLanguage
 import com.historytracers.app.ui.features.schyotyWritingScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.OnButtonYellow
-import kotlinx.coroutines.launch
 import kotlin.math.abs
-import kotlin.math.sqrt
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
 
@@ -80,7 +78,7 @@ fun SchyotyWritingScreen(
     LaunchedEffect(language) {
         when (val result = repo.loadAndParse("$language/$SCHYOTY_WRITING_FILE")) {
             is ContentResult.SMGame -> {
-                val content = result.data?.content
+                val content = result.data.content
                     ?.firstOrNull { it.id == SCHYOTY_WRITING_CONTENT_ID }
                 instructionText = content?.text?.firstOrNull()?.text
                 contentId = content?.id
@@ -94,7 +92,7 @@ fun SchyotyWritingScreen(
 
     fun newExercise() {
         exerciseKey++
-        targetValue.value = Random.nextInt(1, 10)
+        targetValue.intValue = Random.nextInt(1, 10)
         value = 0L
         showCongrats.value = false
     }
@@ -181,7 +179,7 @@ fun SchyotyWritingScreen(
                         color = Color(0xFFFFF9E6),
                     ) {
                         Text(
-                            text = "${s.common.write}: ${targetValue.value}",
+                            text = "${s.common.write}: ${targetValue.intValue}",
                             color = Color(0xFF2E241F),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
@@ -328,8 +326,8 @@ fun SchyotyWritingScreen(
     }
 }
 
-    LaunchedEffect(value, targetValue.value) {
-        if (value == targetValue.value.toLong() && !showCongrats.value) {
+    LaunchedEffect(value, targetValue.intValue) {
+        if (value == targetValue.intValue.toLong() && !showCongrats.value) {
             showCongrats.value = true
             onScoreChanged(currentScore + 2)
             preferences.recordLessonCompletion()

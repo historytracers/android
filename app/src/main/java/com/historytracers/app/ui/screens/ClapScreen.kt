@@ -89,7 +89,6 @@ private fun buildAndroidPath(): Path {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ClapScreen(
     skinColor: String = "#A5672C",

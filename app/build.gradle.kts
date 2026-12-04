@@ -100,6 +100,7 @@ dependencies {
     implementation("com.google.android.gms:play-services-auth:21.6.0")
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("androidx.webkit:webkit:1.8.0")
+    implementation("androidx.exifinterface:exifinterface:1.4.2")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

@@ -474,7 +474,7 @@ fun PracticingSubtractionScreen(
     LaunchedEffect(language) {
         when (val result = repo.loadAndParse("$language/$SUB_SMARTPHONE_FILE")) {
             is ContentResult.SMGame ->
-                instructionText = result.data?.content?.firstOrNull()?.text?.firstOrNull()?.text
+                instructionText = result.data.content?.firstOrNull()?.text?.firstOrNull()?.text
             else -> instructionText = null
         }
     }

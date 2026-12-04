@@ -85,8 +85,8 @@ fun AboutScreen() {
         loading = true
         when (val result = repo.loadAndParse("$language/$ABOUT_AUDIO_LESSON")) {
             is ContentResult.SMGame -> {
-                content = result.data?.content?.firstOrNull { it.id == ABOUT_AUDIO_CONTENT }
-                    ?: result.data?.content?.firstOrNull()
+                content = result.data.content?.firstOrNull { it.id == ABOUT_AUDIO_CONTENT }
+                    ?: result.data.content?.firstOrNull()
             }
             else -> content = null
         }

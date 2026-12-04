@@ -105,7 +105,6 @@ private fun MayaGameNumber(value: Int, modifier: Modifier = Modifier) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BuildingLikeAMesoamericanIntroScreen(
     currentScore: Int = 0,
@@ -135,7 +134,7 @@ fun BuildingLikeAMesoamericanIntroScreen(
         contentScore = 0
         when (val result = repo.loadAndParse("$language/$BUILDING_LIKE_A_MESOAMERICAN_FILE")) {
             is ContentResult.SMGame -> {
-                val content = result.data?.content
+                val content = result.data.content
                     ?.firstOrNull { it.id == BUILDING_LIKE_A_MESOAMERICAN_CONTENT_ID }
                 instructionText = content?.text?.firstOrNull()?.text
                 contentId = content?.id
@@ -252,7 +251,6 @@ fun BuildingLikeAMesoamericanIntroScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BuildingLikeAMesoamericanScreen(
     onNavigateBack: () -> Unit = {},

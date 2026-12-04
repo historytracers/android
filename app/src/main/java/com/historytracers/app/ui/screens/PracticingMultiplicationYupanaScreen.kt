@@ -44,7 +44,6 @@ import com.historytracers.app.ui.features.yupanaSharedStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.OnButtonYellow
 import kotlinx.coroutines.launch
-import kotlin.math.min
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
 

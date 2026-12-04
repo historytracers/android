@@ -29,7 +29,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.historytracers.app.data.ContentRepository
 import com.historytracers.app.data.ContentResult
@@ -44,10 +43,8 @@ import com.historytracers.app.ui.features.hubTitleStringsForLanguage
 import com.historytracers.app.ui.features.mwStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.OnButtonYellow
-import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sqrt
-import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
 
 private const val COLUMNS = 9
@@ -109,7 +106,7 @@ fun LargeNumbersWritingIntroScreen(
         contentScore = 0
         when (val result = repo.loadAndParse("$language/$LARGE_NUMBERS_WRITING_FILE")) {
             is ContentResult.SMGame -> {
-                val content = result.data?.content
+                val content = result.data.content
                     ?.firstOrNull { it.id == LARGE_NUMBERS_WRITING_CONTENT_ID }
                 instructionText = content?.text?.firstOrNull()?.text
                 contentId = content?.id
@@ -278,7 +275,7 @@ fun LargeNumbersWritingScreen(
         currentLevel = if (currentLevel >= 8) 1 else currentLevel + 1
         state.value = List(COLUMNS) { LnColumnState() }
         schyotyBeads.value = List(9) { 0 }
-        targetValue.value = getLevelRange(currentLevel).random()
+        targetValue.longValue = getLevelRange(currentLevel).random()
         showCongrats.value = false
         completedLevel = 0
         stepCompleted = false
@@ -603,7 +600,7 @@ fun LargeNumbersWritingScreen(
                                 modifier = Modifier.padding(start = if (isSchyoty) 12.dp else 24.dp, end = if (isSchyoty) 12.dp else 24.dp, top = if (isSchyoty) 4.dp else 8.dp)
                             )
                             Text(
-                                text = "${targetValue.value}",
+                                text = "${targetValue.longValue}",
                                 color = Color(0xFF2E241F),
                                 style = if (isSchyoty) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold,
@@ -651,7 +648,7 @@ fun LargeNumbersWritingScreen(
                         onClick = {
                             state.value = List(COLUMNS) { LnColumnState() }
                             schyotyBeads.value = List(9) { 0 }
-                            targetValue.value = getLevelRange(currentLevel).random()
+                            targetValue.longValue = getLevelRange(currentLevel).random()
                             showCongrats.value = false
                             completedLevel = 0
                             stepCompleted = false
@@ -749,8 +746,8 @@ fun LargeNumbersWritingScreen(
         }
     }
 
-    LaunchedEffect(currentValue, targetValue.value) {
-        if (currentValue == targetValue.value && !showCongrats.value) {
+    LaunchedEffect(currentValue, targetValue.longValue) {
+        if (currentValue == targetValue.longValue && !showCongrats.value) {
             showCongrats.value = true
             completedLevel = currentLevel
             onScoreChanged(currentScore + 2)

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!--
+  Lint checks that are knowingly deferred or that do not apply to this project.
+  They are set to "ignore" so that `gradlew lint` and Android Studio's Inspect
+  Code stay focused on regressions instead of repeating the same nags.
+  Re-enable a check by changing its severity (for example severity="warning")
+  or by deleting its line.
+-->
+<lint>
+    <!-- Library, Gradle and targetSdk upgrades are planned and tested separately. -->
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="AndroidGradlePluginVersion" severity="ignore" />
+    <issue id="OldTargetApi" severity="ignore" />
+    <!-- Play Console metadata (reviewer credentials) is not a lint check; the
+         AndroidLintLoginCredentials inspection is disabled in the project profile. -->
+    <!-- local.properties is machine-generated and not versioned. -->
+    <issue id="PropertyEscape" severity="ignore" />
+    <!-- Artwork assets are updated with the designer, not with lint. -->
+    <issue id="IconLauncherShape" severity="ignore" />
+    <issue id="VectorRaster" severity="ignore" />
+</lint>

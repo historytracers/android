@@ -112,7 +112,6 @@ private fun OrderItemButton(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SequenceGameOrdersScreen(
     onNavigateBack: () -> Unit = {},
