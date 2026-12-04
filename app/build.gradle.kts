@@ -36,7 +36,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.historytracers.app"
+        applicationId = "com.historytracers.premath"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

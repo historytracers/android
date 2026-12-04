@@ -101,7 +101,7 @@ The publisher configures this once in the Google Cloud Console:
 1. Create (or reuse) a Google Cloud project.
 2. Enable the **Google Drive API** for that project.
 3. Configure the **OAuth consent screen** and add the scope `https://www.googleapis.com/auth/drive.file`. If the audience is **External** and the app is in **Testing**, only users listed as test users can authorize Drive sync: add the users as testers, or publish the app and complete any required verification.
-4. Create an **OAuth 2.0 Client ID** of type **Android** for the application id `com.historytracers.app`, one per signing certificate, and register that certificate's SHA-1 fingerprint. Register the debug certificate, the release/upload certificate, and — when Play App Signing uses a different key — the app-signing certificate SHA-1 shown in Play Console under *Test and release → App integrity*.
+4. Create an **OAuth 2.0 Client ID** of type **Android** for the application id `com.historytracers.premath`, one per signing certificate, and register that certificate's SHA-1 fingerprint. Register the debug certificate, the release/upload certificate, and — when Play App Signing uses a different key — the app-signing certificate SHA-1 shown in Play Console under *Test and release → App integrity*.
 
     The debug fingerprint can be printed with:
 
