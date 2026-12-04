@@ -80,7 +80,7 @@ sealed interface DriveAuthorization {
  *
  * Setup required by the app publisher (one time, in Google Cloud Console):
  *  - enable the Google Drive API;
- *  - create an Android OAuth client for application id `com.historytracers.app` with
+ *  - create an Android OAuth client for application id `com.historytracers.premath` with
  *    the SHA-1 of each signing certificate (debug and release);
  *  - add `https://www.googleapis.com/auth/drive.file` to the OAuth consent screen.
  */
