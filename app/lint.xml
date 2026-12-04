@@ -19,4 +19,10 @@
     <!-- Artwork assets are updated with the designer, not with lint. -->
     <issue id="IconLauncherShape" severity="ignore" />
     <issue id="VectorRaster" severity="ignore" />
+    <!-- Kotlin is capped at 2.4.x because the CodeQL Kotlin extractor used in CI
+         cannot analyze Kotlin 2.5 yet. Do not nag about the newer compiler until
+         CodeQL supports it (see the comment in the root build.gradle.kts). -->
+    <issue id="NewerVersionAvailable">
+        <ignore regexp="org\.jetbrains\.kotlin\.plugin\.compose" />
+    </issue>
 </lint>

@@ -2,7 +2,11 @@
 plugins {
     id("com.android.application") version "9.5.3" apply false
     id("com.android.library") version "9.5.3" apply false
-    id("org.jetbrains.kotlin.plugin.compose") version "2.5.0" apply false
+    // Kotlin 2.4.x is the newest line supported by the CodeQL Kotlin extractor
+    // used in .github/workflows/codeql.yml ("Kotlin version 2.5.0 is too recent.
+    // CodeQL currently supports versions below 2.4.30"). Bump this only once a
+    // CodeQL release supports the newer compiler.
+    id("org.jetbrains.kotlin.plugin.compose") version "2.4.21" apply false
     id("idea")
 }
 

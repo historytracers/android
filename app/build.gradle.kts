@@ -54,7 +54,9 @@ android {
 
     sourceSets {
         getByName("main") {
-            assets.srcDirs("src/main/assets", "../common/src/smartphone")
+            assets.directories.addAll(
+                listOf("src/main/assets", "../common/src/smartphone")
+            )
         }
     }
 

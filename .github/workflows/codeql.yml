@@ -9,6 +9,8 @@
 #   * `common` must be checked out as a submodule (the app depends on `:common`).
 #   * The tracked gradle.properties pins org.gradle.java.home to a Windows-only
 #     path, which is invalid on Linux runners.
+#   * CodeQL's Kotlin extractor supports Kotlin compilers below 2.4.30, so the
+#     Kotlin plugin version in the root build.gradle.kts is capped at 2.4.x.
 #
 # This workflow therefore uses `build-mode: manual` with explicit build steps.
 # Default setup must be disabled for it to run:
