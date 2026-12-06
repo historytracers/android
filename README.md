@@ -25,7 +25,7 @@ On Windows (PowerShell):
 .\build-android.ps1
 ```
 
-For release artifacts (APK + AAB):
+Every build also compiles the release AAB and, when release signing credentials are configured, stages it in `app/release/` for upload. For the release APK as well:
 
 ```sh
 ./build-android.sh --release      # Linux, macOS, Git Bash / MSYS2
@@ -54,6 +54,8 @@ app/build/outputs/bundle/debug/historytracers-debug.aab
 ```
 
 The release build produces `app/build/outputs/apk/release/historytracers-release.apk` and `app/build/outputs/bundle/release/historytracers-release.aab`. Upload the AAB to Google Play; keep using the APK for direct device installs, since AAB files cannot be installed with `adb install` directly.
+
+After a successful build, the release AAB and the R8 mapping file are also copied to `app/release/` (`historytracers-release.aab` and `mapping.txt`), ready for the Play Console upload. This staging only happens when release signing is configured, through `keystore.properties` in the project root (keys `ht.store.file`, `ht.store.password`, `ht.key.alias`, `ht.key.password`) or the equivalent `HT_*` environment variables; otherwise the bundle is unsigned and only the Gradle output path is reported.
 
 Install it on a connected device or emulator:
 
