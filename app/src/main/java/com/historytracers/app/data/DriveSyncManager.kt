@@ -81,8 +81,11 @@ sealed interface DriveAuthorization {
  * Setup required by the app publisher (one time, in Google Cloud Console):
  *  - enable the Google Drive API;
  *  - create an Android OAuth client for application id `com.historytracers.premath` with
- *    the SHA-1 of each signing certificate (debug and release);
- *  - add `https://www.googleapis.com/auth/drive.file` to the OAuth consent screen.
+ *    the SHA-1 of every certificate that signs an installed build (debug, upload key, Play
+ *    app signing and internal app sharing); Google matches the client on package name +
+ *    certificate, so a missing entry fails with `DEVELOPER_ERROR`;
+ *  - add `https://www.googleapis.com/auth/drive.file` to the OAuth consent screen and add
+ *    the account as a test user while the app is still in testing.
  */
 class DriveSyncManager(private val context: Context) {
 

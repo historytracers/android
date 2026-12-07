@@ -7,6 +7,12 @@
 # Build output directories
 build/
 
+# Kotlin compiler/tooling state (session files)
+.kotlin/
+
+# Release build outputs (signed bundle + R8 mapping): upload to Play Console, never commit
+/app/release/
+
 # IDE files
 .idea/*
 !.idea/inspectionProfiles/
@@ -20,6 +26,13 @@ build/
 
 # Android local configuration
 local.properties
+
+# Release signing credentials and key material (never commit)
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
 
 # OS files
 .DS_Store

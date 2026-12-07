@@ -12,31 +12,41 @@ Set-Location -LiteralPath $ScriptDir
 Write-Output "=== Platform: windows ==="
 
 # --- JDK detection (need 17+) ---
+function Get-JdkMajorVersion([string]$jdkHome) {
+    $javac = Join-Path $jdkHome "bin\javac.exe"
+    if (-not (Test-Path -LiteralPath $javac)) { return 0 }
+    $output = & $javac -version 2>&1 | Out-String
+    if ($output -match 'javac\s+(\d+)') { return [int]$matches[1] }
+    return 0
+}
+
 $jdkFound = $false
 if ($env:JAVA_HOME -and (Test-Path "$env:JAVA_HOME/bin/javac.exe")) {
     $jdkFound = $true
 }
 if (-not $jdkFound) {
-    $candidates = @(
-        "${env:ProgramFiles}\Java\jdk-17",
-        "${env:ProgramFiles}\Java\jdk-21",
-        "${env:ProgramFiles}\Eclipse Adoptium\jdk-17*",
-        "${env:ProgramFiles}\Eclipse Adoptium\jdk-21*",
-        "${env:ProgramFiles}\Microsoft\jdk-17*",
-        "${env:ProgramFiles}\Microsoft\jdk-21*",
-        "$env:LOCALAPPDATA\Programs\Eclipse Adoptium\jdk-17*",
-        "$env:LOCALAPPDATA\Programs\Eclipse Adoptium\jdk-21*"
+    # Scan JDK install roots for any version (17+), not just the exact
+    # jdk-17/jdk-21 folders, so newer JDKs are picked up automatically.
+    $jdkRoots = @(
+        "${env:ProgramFiles}\Java",
+        "${env:ProgramFiles}\Eclipse Adoptium",
+        "${env:ProgramFiles}\Amazon Corretto",
+        "${env:ProgramFiles}\Microsoft",
+        "$env:LOCALAPPDATA\Programs\Eclipse Adoptium"
     )
-    foreach ($cand in $candidates) {
-        $paths = Get-ChildItem -Path $cand -ErrorAction SilentlyContinue
-        foreach ($p in $paths) {
-            if (Test-Path "$p\bin\javac.exe") {
-                $env:JAVA_HOME = $p.FullName
-                $jdkFound = $true
-                break
-            }
+    $jdkDirs = @()
+    foreach ($root in $jdkRoots) {
+        $jdkDirs += Get-ChildItem -Path $root -Directory -ErrorAction SilentlyContinue
+    }
+    # Android Studio's bundled JetBrains Runtime is a full JDK too.
+    $jbr = Get-Item -LiteralPath "${env:ProgramFiles}\Android\Android Studio\jbr" -ErrorAction SilentlyContinue
+    if ($jbr) { $jdkDirs += $jbr }
+    foreach ($p in $jdkDirs) {
+        if ((Get-JdkMajorVersion $p.FullName) -ge 17) {
+            $env:JAVA_HOME = $p.FullName
+            $jdkFound = $true
+            break
         }
-        if ($jdkFound) { break }
     }
 }
 
@@ -99,22 +109,78 @@ if (-not (Test-Path $wrapperJar)) {
     }
 }
 
+# --- Release signing check ---
+# Play Console only accepts a signed bundle. This mirrors app/build.gradle.kts exactly:
+# each property comes from keystore.properties when that key is present there (a blank
+# value counts as missing and does NOT fall back), and from its HT_* environment variable
+# only when the key is absent. Staging therefore happens only when Gradle will sign.
+function Test-ReleaseSigning {
+    $propsFile = Join-Path $ScriptDir "keystore.properties"
+    $props = @{}
+    if (Test-Path -LiteralPath $propsFile) {
+        foreach ($line in Get-Content -LiteralPath $propsFile) {
+            if ($line -match '^\s*([^=:#]+?)\s*[=:]\s*(.*)$') {
+                $props[$matches[1].Trim()] = $matches[2].Trim()
+            }
+        }
+    }
+    foreach ($key in "ht.store.file", "ht.store.password", "ht.key.alias", "ht.key.password") {
+        $value = if ($props.ContainsKey($key)) {
+            $props[$key]
+        } else {
+            [Environment]::GetEnvironmentVariable($key.ToUpperInvariant().Replace('.', '_'))
+        }
+        if ([string]::IsNullOrWhiteSpace($value)) { return $false }
+    }
+    return $true
+}
+
 # --- Build ---
-# Default builds debug APK (local install via install-apk.ps1) and debug AAB
-# (same content, Play Bundle format). Pass -Release for signed release
-# artifacts (needs keystore.properties or HT_* env vars, else unsigned).
-$buildTasks = "assembleDebug", "bundleDebug"
+# Every run compiles the app and the release AAB (Play Bundle format), then
+# stages the AAB plus the R8 mapping into app\release\ for upload. The default
+# run builds the debug APK (local install via install-apk.ps1) and the debug
+# AAB; pass -Release to build the release APK as well.
+$buildTasks = "assembleDebug", "bundleDebug", "bundleRelease"
 $apkDir = "app\build\outputs\apk\debug\"
 $aabFile = "app\build\outputs\bundle\debug\historytracers-debug.aab"
 if ($Release) {
     $buildTasks = "assembleRelease", "bundleRelease"
     $apkDir = "app\build\outputs\apk\release\"
-    $aabFile = "app\build\outputs\bundle\release\historytracers-release.aab"
 }
+$gradleAab = "app\build\outputs\bundle\release\historytracers-release.aab"
+$mappingFile = "app\build\outputs\mapping\release\mapping.txt"
+$releaseDir = "app\release"
+$releaseAab = Join-Path $releaseDir "historytracers-release.aab"
+$releaseMapping = Join-Path $releaseDir "mapping.txt"
 Write-Output "=== Building Android app ($($buildTasks -join ' '))... ==="
 & "$ScriptDir\gradlew.bat" $buildTasks
 if ($?) {
     Write-Output "=== Build complete ==="
     Write-Output "APK location (local install): $apkDir"
-    Write-Output "AAB location (Play Store upload): $aabFile"
+    Write-Output "AAB location (debug): $aabFile"
+    Write-Output "AAB location (release, Gradle output): $gradleAab"
+    if (-not (Test-Path -LiteralPath $gradleAab)) {
+        Write-Warning "Release AAB not found at $gradleAab; nothing staged in $releaseDir."
+    } elseif (Test-ReleaseSigning) {
+        try {
+            New-Item -ItemType Directory -Path $releaseDir -Force -ErrorAction Stop | Out-Null
+            Copy-Item -LiteralPath $gradleAab -Destination $releaseAab -Force -ErrorAction Stop
+            Write-Output "AAB staged (Play Store upload): $releaseAab"
+            if (Test-Path -LiteralPath $mappingFile) {
+                Copy-Item -LiteralPath $mappingFile -Destination $releaseMapping -Force -ErrorAction Stop
+                Write-Output "R8 mapping staged (deobfuscation file): $releaseMapping"
+            } else {
+                Write-Warning "R8 mapping not found at $mappingFile; upload without a mapping file."
+            }
+        } catch {
+            Write-Error "Failed to stage the release artifacts in $releaseDir`: $_"
+            exit 1
+        }
+    } else {
+        Write-Warning "Release signing credentials not found (keystore.properties or HT_* env vars)."
+        Write-Warning "The release AAB is UNSIGNED, so it was not staged in $releaseDir."
+        Write-Warning "Create keystore.properties (ht.store.file, ht.store.password, ht.key.alias, ht.key.password) to sign it."
+    }
+} else {
+    exit 1
 }

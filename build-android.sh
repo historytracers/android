@@ -206,21 +206,73 @@ if [ ! -f "$SCRIPT_DIR/gradle/wrapper/gradle-wrapper.jar" ]; then
     fi
 fi
 
+# --- Release signing check ---
+# Play Console only accepts a signed bundle. This mirrors app/build.gradle.kts exactly:
+# each property comes from keystore.properties when that key is present there (a blank
+# value counts as missing and does NOT fall back), and from its HT_* environment variable
+# only when the key is absent. Staging therefore happens only when Gradle will sign.
+resolve_signing_prop() {
+    local key="$1" env_var="$2" props_file="$3"
+    local pattern="^[[:space:]]*${key//./\\.}[[:space:]]*[=:]"
+    if [ -f "$props_file" ] && grep -qE "$pattern" "$props_file"; then
+        grep -E "$pattern" "$props_file" | tail -n 1 \
+            | sed -E 's/^[[:space:]]*[^=:]+[[:space:]]*[=:][[:space:]]*//'
+        return 0
+    fi
+    printf '%s' "${!env_var:-}"
+}
+
+has_release_signing() {
+    local props_file="$SCRIPT_DIR/keystore.properties"
+    local spec value
+    for spec in "ht.store.file:HT_STORE_FILE" "ht.store.password:HT_STORE_PASSWORD" \
+        "ht.key.alias:HT_KEY_ALIAS" "ht.key.password:HT_KEY_PASSWORD"; do
+        value="$(resolve_signing_prop "${spec%%:*}" "${spec#*:}" "$props_file")"
+        if [ -z "$value" ]; then
+            return 1
+        fi
+    done
+    return 0
+}
+
 # --- Build ---
-# Default builds debug APK (local install via install-apk.sh) and debug AAB
-# (same content, Play Bundle format). Pass --release for signed release
-# artifacts (needs keystore.properties or HT_* env vars, else unsigned).
-BUILD_TASKS="assembleDebug bundleDebug"
+# Every run compiles the app and the release AAB (Play Bundle format), then
+# stages the AAB plus the R8 mapping into app/release/ for upload. The default
+# run builds the debug APK (local install via install-apk.sh) and the debug
+# AAB; pass --release to build the release APK as well.
+BUILD_TASKS="assembleDebug bundleDebug bundleRelease"
 APK_DIR="app/build/outputs/apk/debug/"
 AAB_FILE="app/build/outputs/bundle/debug/historytracers-debug.aab"
 if [ "${1:-}" = "--release" ]; then
     BUILD_TASKS="assembleRelease bundleRelease"
     APK_DIR="app/build/outputs/apk/release/"
-    AAB_FILE="app/build/outputs/bundle/release/historytracers-release.aab"
 fi
+GRADLE_AAB="app/build/outputs/bundle/release/historytracers-release.aab"
+MAPPING_FILE="app/build/outputs/mapping/release/mapping.txt"
+RELEASE_DIR="app/release"
+RELEASE_AAB="$RELEASE_DIR/historytracers-release.aab"
+RELEASE_MAPPING="$RELEASE_DIR/mapping.txt"
 # shellcheck disable=SC2086
 echo "=== Building Android app ($BUILD_TASKS)... ==="
 "$SCRIPT_DIR/gradlew" $BUILD_TASKS
 echo "=== Build complete ==="
 echo "APK location (local install): $APK_DIR"
-echo "AAB location (Play Store upload): $AAB_FILE"
+echo "AAB location (debug): $AAB_FILE"
+echo "AAB location (release, Gradle output): $GRADLE_AAB"
+if [ ! -f "$GRADLE_AAB" ]; then
+    echo "WARNING: release AAB not found at $GRADLE_AAB; nothing staged in $RELEASE_DIR." >&2
+elif has_release_signing; then
+    mkdir -p "$RELEASE_DIR"
+    cp -f "$GRADLE_AAB" "$RELEASE_AAB"
+    echo "AAB staged (Play Store upload): $RELEASE_AAB"
+    if [ -f "$MAPPING_FILE" ]; then
+        cp -f "$MAPPING_FILE" "$RELEASE_MAPPING"
+        echo "R8 mapping staged (deobfuscation file): $RELEASE_MAPPING"
+    else
+        echo "WARNING: R8 mapping not found at $MAPPING_FILE; upload without a mapping file." >&2
+    fi
+else
+    echo "WARNING: release signing credentials not found (keystore.properties or HT_* env vars)." >&2
+    echo "WARNING: the release AAB is UNSIGNED, so it was not staged in $RELEASE_DIR." >&2
+    echo "WARNING: create keystore.properties (ht.store.file, ht.store.password, ht.key.alias, ht.key.password) to sign it." >&2
+fi
