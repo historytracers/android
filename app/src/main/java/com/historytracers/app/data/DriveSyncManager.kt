@@ -5,11 +5,6 @@ import android.accounts.Account
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageInfo
-import android.content.pm.PackageManager
-import android.content.pm.Signature
-import android.os.Build
-import android.util.Log
 import com.google.android.gms.auth.api.identity.AuthorizationClient
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
@@ -17,7 +12,6 @@ import com.google.android.gms.auth.api.identity.ClearTokenRequest
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
-import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.Scope
 import com.google.android.gms.tasks.Tasks
 import com.google.gson.JsonObject
@@ -26,7 +20,6 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
-import java.security.MessageDigest
 import java.time.Instant
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
@@ -88,16 +81,15 @@ sealed interface DriveAuthorization {
  * Setup required by the app publisher (one time, in Google Cloud Console):
  *  - enable the Google Drive API;
  *  - create an Android OAuth client for application id `com.historytracers.premath` with
- *    the SHA-1 of every certificate that signs an installed build: debug, the upload key
- *    used for release builds, the Play app signing certificate and the internal app
- *    sharing certificate (each one authenticates a different install, so a missing entry
- *    fails with `DEVELOPER_ERROR`);
- *  - add `https://www.googleapis.com/auth/drive.file` to the OAuth consent screen.
+ *    the SHA-1 of every certificate that signs an installed build (debug, upload key, Play
+ *    app signing and internal app sharing); Google matches the client on package name +
+ *    certificate, so a missing entry fails with `DEVELOPER_ERROR`;
+ *  - add `https://www.googleapis.com/auth/drive.file` to the OAuth consent screen and add
+ *    the account as a test user while the app is still in testing.
  */
 class DriveSyncManager(private val context: Context) {
 
     companion object {
-        private const val TAG = "DriveSyncManager"
         private const val BACKUP_FILE_NAME = "History Tracers Backup.json"
         private const val DRIVE_SCOPE_URL = "https://www.googleapis.com/auth/drive.file"
         // Lets the app read the account's email, shown in Settings and used to bind a
@@ -133,160 +125,31 @@ class DriveSyncManager(private val context: Context) {
 
     /** Starts connecting Drive: access is granted silently or needs the user's consent. */
     suspend fun beginAuthorization(): DriveAuthorization = withContext(Dispatchers.IO) {
-        val authorization = runCatching {
+        runCatching {
             val result = Tasks.await(
                 authorizationClient().authorize(authorizationRequest(null)),
                 AUTHORIZATION_TIMEOUT_SECONDS,
                 TimeUnit.SECONDS
             )
-            logAuthorizationResult("authorize", result)
             resolveAuthorization(result)
-        }.getOrElse { error ->
-            logAuthorizationFailure("beginAuthorization", error)
-            DriveAuthorization.Failed
-        }
-        Log.i(TAG, "beginAuthorization → ${describeAuthorization(authorization)} ($buildDiagnostics)")
-        authorization
+        }.getOrElse { DriveAuthorization.Failed }
     }
 
     /** Completes the consent screen started from [DriveAuthorization.NeedsUser] or a sync resolution. */
     suspend fun completeAuthorization(resultData: Intent?): DriveAuthorization =
         withContext(Dispatchers.IO) {
-            val authorization = runCatching {
-                val result = authorizationClient().getAuthorizationResultFromIntent(resultData)
-                logAuthorizationResult("completeAuthorization", result)
-                resolveAuthorization(result)
-            }.getOrElse { error ->
-                logAuthorizationFailure("completeAuthorization", error)
-                DriveAuthorization.Failed
-            }
-            Log.i(TAG, "completeAuthorization → ${describeAuthorization(authorization)} ($buildDiagnostics)")
-            authorization
+            runCatching {
+                resolveAuthorization(authorizationClient().getAuthorizationResultFromIntent(resultData))
+            }.getOrElse { DriveAuthorization.Failed }
         }
-
-    private fun describeAuthorization(authorization: DriveAuthorization): String =
-        when (authorization) {
-            is DriveAuthorization.Granted -> "granted for ${authorization.email}"
-            is DriveAuthorization.NeedsUser -> "needs user consent"
-            DriveAuthorization.Failed -> "failed"
-        }
-
-    private fun logAuthorizationResult(operation: String, result: AuthorizationResult) {
-        val scopes = runCatching { result.grantedScopes.joinToString(",") }.getOrNull()
-        Log.i(
-            TAG,
-            "$operation: hasResolution=${result.hasResolution()} " +
-                "hasToken=${result.accessToken != null} grantedScopes=$scopes"
-        )
-    }
-
-    /**
-     * Logs why Google refused to authorize this build. Authorization failures are reported
-     * to the user as a generic message, so this is the only place with the real cause.
-     *
-     * `DEVELOPER_ERROR` (10) means Google could not match the running package name and
-     * signing certificate to an Android OAuth client in the Cloud project: the package
-     * here must be [Context.getPackageName] (the application id) and the certificate must
-     * be the one that signed the *installed* build, which differs between a locally
-     * installed release APK, a Play-distributed bundle and an internal-app-sharing build.
-     */
-    private fun logAuthorizationFailure(operation: String, error: Throwable) {
-        Log.e(TAG, "$operation failed: ${authorizationDiagnostics(error)}", error)
-    }
-
-    private fun authorizationDiagnostics(error: Throwable): String {
-        val code = (error as? ApiException)?.statusCode
-        val reason = when (code) {
-            10 -> "DEVELOPER_ERROR: no Android OAuth client matches this package name and signing certificate"
-            4 -> "SIGN_IN_REQUIRED: the user must sign in again"
-            12500 -> "SIGN_IN_FAILED"
-            12501 -> "SIGN_IN_CANCELLED"
-            12502 -> "SIGN_IN_CURRENTLY_IN_PROGRESS"
-            null -> error::class.java.simpleName
-            else -> "ApiException"
-        }
-        return "$buildDiagnostics ($reason)"
-    }
-
-    /**
-     * Identity of the running build. Google matches the Android OAuth client against the
-     * package name and the certificate of the installed build, so every log line carries
-     * both: they differ between a sideloaded release APK, a Play-distributed bundle and an
-     * internal app sharing build.
-     */
-    private val buildDiagnostics: String by lazy {
-        val packageInfo = runCatching {
-            context.packageManager.getPackageInfo(context.packageName, 0)
-        }.getOrNull()
-        val version = if (packageInfo == null) {
-            "?"
-        } else {
-            "${packageInfo.versionName} (${versionCodeOf(packageInfo)})"
-        }
-        "package=${context.packageName} version=$version " +
-            "installer=${installerPackage()} cert=${installedSigningSha1()}"
-    }
-
-    @Suppress("DEPRECATION")
-    private fun versionCodeOf(packageInfo: PackageInfo): Long =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            packageInfo.longVersionCode
-        } else {
-            packageInfo.versionCode.toLong()
-        }
-
-    @Suppress("DEPRECATION")
-    private fun installerPackage(): String =
-        runCatching { context.packageManager.getInstallerPackageName(context.packageName) }
-            .getOrNull() ?: "sideloaded"
-
-    /**
-     * SHA-1 of the certificates that signed the installed build, in the same
-     * `AA:BB:…` form keytool and Play Console show. Google matches the Android OAuth
-     * client against this value together with the package name, so logging it tells
-     * which certificate the Cloud project must list for the failing install.
-     */
-    private fun installedSigningSha1(): String {
-        val signatures = runCatching { packageSignatures() }.getOrNull().orEmpty()
-        if (signatures.isEmpty()) return "unknown"
-        return signatures.joinToString(",") { signature ->
-            MessageDigest.getInstance("SHA-1")
-                .digest(signature.toByteArray())
-                .joinToString(":") { byte -> "%02X".format(byte) }
-        }
-    }
-
-    @Suppress("DEPRECATION")
-    private fun packageSignatures(): Array<out Signature> {
-        val packageManager = context.packageManager
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            packageManager.getPackageInfo(
-                context.packageName,
-                PackageManager.GET_SIGNING_CERTIFICATES
-            ).signingInfo?.apkContentsSigners.orEmpty()
-        } else {
-            packageManager.getPackageInfo(
-                context.packageName,
-                PackageManager.GET_SIGNATURES
-            ).signatures.orEmpty()
-        }
-    }
 
     private fun resolveAuthorization(result: AuthorizationResult): DriveAuthorization {
         if (result.hasResolution()) {
             return result.pendingIntent?.let { DriveAuthorization.NeedsUser(it) }
                 ?: DriveAuthorization.Failed
         }
-        val token = result.accessToken
-        if (token == null) {
-            Log.e(TAG, "authorize returned no access token and no resolution")
-            return DriveAuthorization.Failed
-        }
-        val email = fetchEmail(token)
-        if (email == null) {
-            Log.e(TAG, "authorize granted access but the account email could not be read (email scope)")
-            return DriveAuthorization.Failed
-        }
+        val token = result.accessToken ?: return DriveAuthorization.Failed
+        val email = fetchEmail(token) ?: return DriveAuthorization.Failed
         return DriveAuthorization.Granted(email)
     }
 
@@ -314,15 +177,7 @@ class DriveSyncManager(private val context: Context) {
     ): DriveSyncResult =
         SYNC_MUTEX.withLock {
             withContext(Dispatchers.IO) {
-                Log.i(
-                    TAG,
-                    "sync requested (allowAccountChange=$allowAccountChange, " +
-                        "pendingResetChoice=$pendingResetChoice) ($buildDiagnostics)"
-                )
-                val result = runSyncLocked(preferences, pendingResetChoice, allowAccountChange)
-                Log.i(TAG, "sync result: success=${result.success} error=${result.error} " +
-                    "detail=${result.detail}")
-                result
+                runSyncLocked(preferences, pendingResetChoice, allowAccountChange)
             }
         }
 
@@ -344,15 +199,10 @@ class DriveSyncManager(private val context: Context) {
         allowAccountChange: Boolean
     ): DriveSyncResult {
         if (!isPlayServicesAvailable(context)) {
-            val status = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context)
-            Log.e(TAG, "sync aborted: Google Play services unavailable (status=$status) ($buildDiagnostics)")
             return DriveSyncResult(false, DriveSyncError.PLAY_SERVICES_UNAVAILABLE)
         }
         val currentEmail = preferences.driveSyncAccount.first()
-        if (currentEmail.isBlank()) {
-            Log.e(TAG, "sync aborted: no Drive account connected yet ($buildDiagnostics)")
-            return DriveSyncResult(false, DriveSyncError.NOT_SIGNED_IN)
-        }
+        if (currentEmail.isBlank()) return DriveSyncResult(false, DriveSyncError.NOT_SIGNED_IN)
 
         // The local progress may belong to a different account (disconnect keeps it).
         // Never upload it to a new account without the user's explicit confirmation.
@@ -361,7 +211,6 @@ class DriveSyncManager(private val context: Context) {
             lastAccount.isNotBlank() &&
             !lastAccount.equals(currentEmail, ignoreCase = true)
         ) {
-            Log.w(TAG, "sync aborted: connected account $currentEmail differs from last synced $lastAccount")
             return DriveSyncResult(
                 false,
                 DriveSyncError.ACCOUNT_CONFIRMATION_REQUIRED,
@@ -369,7 +218,6 @@ class DriveSyncManager(private val context: Context) {
             )
         }
 
-        Log.i(TAG, "sync started for $currentEmail (lastAccount=$lastAccount)")
         var token: String? = null
         try {
             val authorization = Tasks.await(
@@ -377,9 +225,7 @@ class DriveSyncManager(private val context: Context) {
                 AUTHORIZATION_TIMEOUT_SECONDS,
                 TimeUnit.SECONDS
             )
-            logAuthorizationResult("sync authorize", authorization)
             if (authorization.hasResolution()) {
-                Log.w(TAG, "sync needs the user's consent (resolution returned)")
                 return DriveSyncResult(
                     false,
                     DriveSyncError.PERMISSION_REQUIRED,
@@ -387,17 +233,9 @@ class DriveSyncManager(private val context: Context) {
                 )
             }
             val accessToken = authorization.accessToken
-            if (accessToken == null) {
-                Log.e(TAG, "sync aborted: authorize returned no access token")
-                return DriveSyncResult(false, DriveSyncError.NOT_SIGNED_IN)
-            }
+                ?: return DriveSyncResult(false, DriveSyncError.NOT_SIGNED_IN)
             token = accessToken
             val backups = findBackupFiles(accessToken)
-            Log.i(
-                TAG,
-                "found ${backups.size} backup file(s): " +
-                    backups.joinToString { "${it.id}@${it.modifiedTime}" }
-            )
             val existingFileId = backups.firstOrNull()?.id
 
             // After "Reset Classes" the local state must win: upload it as-is instead
@@ -410,7 +248,6 @@ class DriveSyncManager(private val context: Context) {
             // existing backup (and, through the reset version, every other device).
             val unboundReset = resetPending && resetAccount.isBlank() && backups.isNotEmpty()
             if (unboundReset && pendingResetChoice == null) {
-                Log.w(TAG, "sync needs confirmation: a reset happened before Drive was connected")
                 return DriveSyncResult(false, DriveSyncError.RESET_CONFIRMATION_REQUIRED)
             }
             val keepBackup = unboundReset && pendingResetChoice == PendingResetChoice.KEEP_BACKUP
@@ -445,7 +282,6 @@ class DriveSyncManager(private val context: Context) {
                     }
                 }
                 if (foundNonBlankBackup && !mergedAnyBackup) {
-                    Log.e(TAG, "sync aborted: the remote backup could not be parsed")
                     return DriveSyncResult(false, DriveSyncError.INVALID_BACKUP)
                 }
                 if (keepBackup) {
@@ -463,11 +299,6 @@ class DriveSyncManager(private val context: Context) {
             val backupJson = preferences.exportBackupJson(
                 resetVersionOverride =
                     if (resetForOtherAccount) (remoteResetVersion ?: 0) else null
-            )
-            Log.i(
-                TAG,
-                "merging done: localBackup=${backupJson.length} chars resetApplies=$resetApplies " +
-                    "keepBackup=$keepBackup remoteResetVersion=$remoteResetVersion"
             )
             // The account change was already accepted and its history imported: remember
             // it now, so a failed upload does not revive the confirmation on the next
@@ -488,15 +319,11 @@ class DriveSyncManager(private val context: Context) {
             ) {
                 preferences.setDriveSyncResetPending(false)
             }
-            return DriveSyncResult(success = true, lastSync = now).also {
-                Log.i(TAG, "sync succeeded for $currentEmail at $now")
-            }
+            return DriveSyncResult(success = true, lastSync = now)
         } catch (e: ExecutionException) {
             // The authorization request failed (no account, access denied, ...).
-            logAuthorizationFailure("syncNow", e.cause ?: e)
             return DriveSyncResult(false, DriveSyncError.NOT_SIGNED_IN, detail = e.cause?.message)
         } catch (e: TimeoutException) {
-            Log.e(TAG, "syncNow timed out", e)
             return DriveSyncResult(false, DriveSyncError.NO_CONNECTION, detail = e.message)
         } catch (e: DriveHttpException) {
             val error = if (e.status == 401 || e.status == 403) {
@@ -504,9 +331,6 @@ class DriveSyncManager(private val context: Context) {
             } else {
                 DriveSyncError.SERVER
             }
-            // A 403 also covers a disabled Drive API or a missing drive.file grant, which
-            // look like "not signed in" in the UI: keep Google's response in the log.
-            Log.e(TAG, "syncNow Drive request failed (${e.status}): ${e.message}", e)
             // A rejected token stays cached by Play services; drop it so the next sync
             // gets a fresh one.
             val rejectedToken = token
@@ -523,10 +347,8 @@ class DriveSyncManager(private val context: Context) {
             }
             return DriveSyncResult(false, error, detail = e.message)
         } catch (e: IOException) {
-            Log.e(TAG, "syncNow network failure", e)
             return DriveSyncResult(false, DriveSyncError.NO_CONNECTION, detail = e.message)
         } catch (e: Exception) {
-            Log.e(TAG, "syncNow failed", e)
             return DriveSyncResult(false, DriveSyncError.UNKNOWN, detail = e.message)
         }
     }
@@ -560,13 +382,10 @@ class DriveSyncManager(private val context: Context) {
     }
 
     private fun downloadBackup(token: String, fileId: String): String? =
-        execute(token, "GET", "$FILES_URL/$fileId?alt=media").also { body ->
-            Log.i(TAG, "downloaded backup $fileId (${body.length} chars)")
-        }
+        execute(token, "GET", "$FILES_URL/$fileId?alt=media")
 
     private fun deleteBackup(token: String, fileId: String) {
         execute(token, "DELETE", "$FILES_URL/$fileId")
-        Log.i(TAG, "deleted duplicate backup $fileId")
     }
 
     private fun uploadBackup(token: String, existingFileId: String?, content: String) {
@@ -578,10 +397,8 @@ class DriveSyncManager(private val context: Context) {
             val created = execute(token, "POST", "$FILES_URL?fields=id", metadata.toString())
             val fileId = JsonParser.parseString(created).asJsonObject.get("id").asString
             execute(token, "PATCH", "$UPLOAD_URL/$fileId?uploadType=media", content)
-            Log.i(TAG, "created backup $fileId (${content.length} chars)")
         } else {
             execute(token, "PATCH", "$UPLOAD_URL/$existingFileId?uploadType=media", content)
-            Log.i(TAG, "updated backup $existingFileId (${content.length} chars)")
         }
     }
 
@@ -611,7 +428,6 @@ class DriveSyncManager(private val context: Context) {
             }
 
             val status = connection.responseCode
-            Log.d(TAG, "$method ${url.substringBefore('?')} → $status")
             if (status == HttpURLConnection.HTTP_UNAUTHORIZED || status == HttpURLConnection.HTTP_FORBIDDEN) {
                 throw DriveHttpException(status, readError(connection))
             }

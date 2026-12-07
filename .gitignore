@@ -7,6 +7,9 @@
 # Build output directories
 build/
 
+# Kotlin compiler/tooling state (session files)
+.kotlin/
+
 # Release build outputs (signed bundle + R8 mapping): upload to Play Console, never commit
 /app/release/
 

@@ -4,7 +4,6 @@ package com.historytracers.app.ui.screens
 import android.app.Activity
 import android.app.PendingIntent
 import android.graphics.Bitmap
-import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.PickVisualMediaRequest
@@ -72,9 +71,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-/** Tag for the Drive sync events logged by this screen (see also DriveSyncManager). */
-private const val DRIVE_SYNC_UI_TAG = "DriveSyncUI"
 
 private fun availableLanguages(hts: HubTitleStrings) = listOf(
     "en-US" to hts.langEnUs,
@@ -533,14 +529,8 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
         scope.launch {
             busy = true
             statusText = null
-            Log.i(DRIVE_SYNC_UI_TAG, "sync requested from Settings")
             val result = syncManager.syncNow(preferences, pendingResetChoice, accountChangeApproved)
             busy = false
-            Log.i(
-                DRIVE_SYNC_UI_TAG,
-                "sync finished: success=${result.success} error=${result.error} " +
-                    "detail=${result.detail}"
-            )
             if (result.success) {
                 onScoreSynced(preferences.score.first())
                 pendingResetChoice = null
@@ -571,7 +561,6 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
     }
 
     fun onAuthorization(authorization: DriveAuthorization) {
-        Log.i(DRIVE_SYNC_UI_TAG, "authorization outcome: $authorization")
         when (authorization) {
             is DriveAuthorization.Granted -> scope.launch {
                 preferences.setDriveSyncAccount(authorization.email)
@@ -591,7 +580,6 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
     val authorizationLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
     ) { result ->
-        Log.i(DRIVE_SYNC_UI_TAG, "consent activity result: resultCode=${result.resultCode}")
         if (result.resultCode == Activity.RESULT_OK) {
             scope.launch { onAuthorization(syncManager.completeAuthorization(result.data)) }
         } else {
@@ -608,16 +596,7 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
     }
 
     val connectDrive: () -> Unit = {
-        Log.i(DRIVE_SYNC_UI_TAG, "Connect Drive tapped (playServicesAvailable=$playServicesAvailable)")
         scope.launch { onAuthorization(syncManager.beginAuthorization()) }
-    }
-
-    LaunchedEffect(playServicesAvailable) {
-        Log.i(
-            DRIVE_SYNC_UI_TAG,
-            "Drive section shown: playServicesAvailable=$playServicesAvailable " +
-                "syncEnabled=$syncEnabled account=$account"
-        )
     }
 
     Row(verticalAlignment = Alignment.CenterVertically) {

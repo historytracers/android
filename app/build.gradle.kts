@@ -39,8 +39,8 @@ android {
         applicationId = "com.historytracers.premath"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.0.1-RC"
+        versionCode = 5
+        versionName = "1.0.3-RC"
     }
 
     signingConfigs {
