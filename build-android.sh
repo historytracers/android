@@ -207,27 +207,28 @@ if [ ! -f "$SCRIPT_DIR/gradle/wrapper/gradle-wrapper.jar" ]; then
 fi
 
 # --- Release signing check ---
-# Play Console only accepts a signed bundle. Credentials come from
-# keystore.properties (project root, gitignored) or the HT_* environment
-# variables handled by app/build.gradle.kts.
+# Play Console only accepts a signed bundle. This mirrors app/build.gradle.kts exactly:
+# each property comes from keystore.properties when that key is present there (a blank
+# value counts as missing and does NOT fall back), and from its HT_* environment variable
+# only when the key is absent. Staging therefore happens only when Gradle will sign.
+resolve_signing_prop() {
+    local key="$1" env_var="$2" props_file="$3"
+    local pattern="^[[:space:]]*${key//./\\.}[[:space:]]*[=:]"
+    if [ -f "$props_file" ] && grep -qE "$pattern" "$props_file"; then
+        grep -E "$pattern" "$props_file" | tail -n 1 \
+            | sed -E 's/^[[:space:]]*[^=:]+[[:space:]]*[=:][[:space:]]*//'
+        return 0
+    fi
+    printf '%s' "${!env_var:-}"
+}
+
 has_release_signing() {
     local props_file="$SCRIPT_DIR/keystore.properties"
-    if [ -f "$props_file" ]; then
-        local key value missing=0
-        for key in ht.store.file ht.store.password ht.key.alias ht.key.password; do
-            value="$(grep -E "^[[:space:]]*${key//./\\.}[[:space:]]*[=:]" "$props_file" | tail -n 1 \
-                | sed -E 's/^[[:space:]]*[^=:]+[[:space:]]*[=:][[:space:]]*//')"
-            if [ -z "$value" ]; then
-                missing=1
-            fi
-        done
-        if [ "$missing" -eq 0 ]; then
-            return 0
-        fi
-    fi
-    local var
-    for var in HT_STORE_FILE HT_STORE_PASSWORD HT_KEY_ALIAS HT_KEY_PASSWORD; do
-        if [ -z "${!var:-}" ]; then
+    local spec value
+    for spec in "ht.store.file:HT_STORE_FILE" "ht.store.password:HT_STORE_PASSWORD" \
+        "ht.key.alias:HT_KEY_ALIAS" "ht.key.password:HT_KEY_PASSWORD"; do
+        value="$(resolve_signing_prop "${spec%%:*}" "${spec#*:}" "$props_file")"
+        if [ -z "$value" ]; then
             return 1
         fi
     done

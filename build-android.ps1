@@ -110,26 +110,27 @@ if (-not (Test-Path $wrapperJar)) {
 }
 
 # --- Release signing check ---
-# Play Console only accepts a signed bundle. Credentials come from
-# keystore.properties (project root, gitignored) or the HT_* environment
-# variables handled by app/build.gradle.kts.
+# Play Console only accepts a signed bundle. This mirrors app/build.gradle.kts exactly:
+# each property comes from keystore.properties when that key is present there (a blank
+# value counts as missing and does NOT fall back), and from its HT_* environment variable
+# only when the key is absent. Staging therefore happens only when Gradle will sign.
 function Test-ReleaseSigning {
     $propsFile = Join-Path $ScriptDir "keystore.properties"
+    $props = @{}
     if (Test-Path -LiteralPath $propsFile) {
-        $props = @{}
         foreach ($line in Get-Content -LiteralPath $propsFile) {
             if ($line -match '^\s*([^=:#]+?)\s*[=:]\s*(.*)$') {
                 $props[$matches[1].Trim()] = $matches[2].Trim()
             }
         }
-        $missing = $false
-        foreach ($key in "ht.store.file", "ht.store.password", "ht.key.alias", "ht.key.password") {
-            if (-not $props[$key]) { $missing = $true }
-        }
-        if (-not $missing) { return $true }
     }
-    foreach ($var in "HT_STORE_FILE", "HT_STORE_PASSWORD", "HT_KEY_ALIAS", "HT_KEY_PASSWORD") {
-        if (-not [Environment]::GetEnvironmentVariable($var)) { return $false }
+    foreach ($key in "ht.store.file", "ht.store.password", "ht.key.alias", "ht.key.password") {
+        $value = if ($props.ContainsKey($key)) {
+            $props[$key]
+        } else {
+            [Environment]::GetEnvironmentVariable($key.ToUpperInvariant().Replace('.', '_'))
+        }
+        if ([string]::IsNullOrWhiteSpace($value)) { return $false }
     }
     return $true
 }
@@ -161,14 +162,19 @@ if ($?) {
     if (-not (Test-Path -LiteralPath $gradleAab)) {
         Write-Warning "Release AAB not found at $gradleAab; nothing staged in $releaseDir."
     } elseif (Test-ReleaseSigning) {
-        New-Item -ItemType Directory -Path $releaseDir -Force | Out-Null
-        Copy-Item -LiteralPath $gradleAab -Destination $releaseAab -Force
-        Write-Output "AAB staged (Play Store upload): $releaseAab"
-        if (Test-Path -LiteralPath $mappingFile) {
-            Copy-Item -LiteralPath $mappingFile -Destination $releaseMapping -Force
-            Write-Output "R8 mapping staged (deobfuscation file): $releaseMapping"
-        } else {
-            Write-Warning "R8 mapping not found at $mappingFile; upload without a mapping file."
+        try {
+            New-Item -ItemType Directory -Path $releaseDir -Force -ErrorAction Stop | Out-Null
+            Copy-Item -LiteralPath $gradleAab -Destination $releaseAab -Force -ErrorAction Stop
+            Write-Output "AAB staged (Play Store upload): $releaseAab"
+            if (Test-Path -LiteralPath $mappingFile) {
+                Copy-Item -LiteralPath $mappingFile -Destination $releaseMapping -Force -ErrorAction Stop
+                Write-Output "R8 mapping staged (deobfuscation file): $releaseMapping"
+            } else {
+                Write-Warning "R8 mapping not found at $mappingFile; upload without a mapping file."
+            }
+        } catch {
+            Write-Error "Failed to stage the release artifacts in $releaseDir`: $_"
+            exit 1
         }
     } else {
         Write-Warning "Release signing credentials not found (keystore.properties or HT_* env vars)."
