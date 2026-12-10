@@ -110,15 +110,15 @@
 
 ## Subject Home (Initial Screen)
 
-- The initial screen is `SubjectsScreen.kt` (route `Screen.Subjects`). It shows four circular subject buttons in a 2×2 grid, each with emoji icons inside and a localized tagline below.
-  - Fundamentals — ⭐ 🧬 ➕ — "Everything Has a Unique Language"
-  - Physics — ⚛️ ⭐ — "The Laws of the Universe"
-  - Chemistry — 🧪 — "Matter and Us"
-  - Life — 🧬 — "What Is Life?"
+- The initial screen is `SubjectsScreen.kt` (route `Screen.Subjects`). It currently shows only the **Fundamentals** circular subject button (emoji icons inside and a localized tagline below). The Physics, Chemistry and Life buttons are intentionally hidden for now; `PhysicsScreen.kt`, `ChemistryScreen.kt`, their routes, the `onNavigateToPhysics`/`onNavigateToChemistry` parameters and their strings are kept so the buttons can be restored by adding their `SubjectItem`s back to the `subjects` list.
+  - Fundamentals — ⭐ 🧬 ➕ — "Everything Has a Unique Language" (shown)
+  - Physics — ⚛️ ⭐ — "The Laws of the Universe" (hidden)
+  - Chemistry — 🧪 — "Matter and Us" (hidden)
+  - Life — 🧬 — "What Is Life?" (hidden)
 - `Fundamentals` opens `IndexScreen.kt` (route `Screen.Index`), the Fundamentals hub with the class buttons. Its top bar title is the Fundamentals tagline (`ss.fundamentalsTagline`, for example "Everything Has a Unique Language"), not the word "Fundamentals". It keeps the back arrow to the subject home and the Reset Classes menu in its top bar.
-- Physics opens `PhysicsScreen.kt` (route `Screen.Physics`), a hub that currently contains only the **From Beginning to Now** placeholder button (universe icon `ic_universe_expansion`). It does not navigate yet: tapping it shows the localized coming-soon snackbar until its screen is created. Keep the back arrow and Reset Classes menu; the button keeps a static `ButtonYellow` color (no completion color until it leads to a real hub).
-- Chemistry opens `ChemistryScreen.kt` (route `Screen.Chemistry`), a hub that currently contains only the **The Matter Decoupling** placeholder button (atom icon `ic_atom`). It does not navigate yet: tapping it shows the localized coming-soon snackbar until its screen is created. Keep the back arrow and Reset Classes menu; the button keeps a static `ButtonYellow` color.
-- Life has no hub yet; its button shows the localized "coming soon" snackbar. When a subject hub is added, wire its button in `SubjectsScreen` and remove the snackbar for that subject.
+- When shown, Physics opens `PhysicsScreen.kt` (route `Screen.Physics`), a hub that currently contains only the **From Beginning to Now** placeholder button (universe icon `ic_universe_expansion`). It does not navigate yet: tapping it shows the localized coming-soon snackbar until its screen is created. Keep the back arrow and Reset Classes menu; the button keeps a static `ButtonYellow` color (no completion color until it leads to a real hub).
+- When shown, Chemistry opens `ChemistryScreen.kt` (route `Screen.Chemistry`), a hub that currently contains only the **The Matter Decoupling** placeholder button (atom icon `ic_atom`). It does not navigate yet: tapping it shows the localized coming-soon snackbar until its screen is created. Keep the back arrow and Reset Classes menu; the button keeps a static `ButtonYellow` color.
+- Life has no hub yet; when shown, its button shows the localized "coming soon" snackbar. When a subject hub is added, wire its button in `SubjectsScreen` and remove the snackbar for that subject.
 - The drawer Home item, the post-onboarding destination and the fallback for the saved last route use `Screen.Subjects`; a saved `index` route also opens `Screen.Subjects`.
 - Strings live in `SubjectsScreenStrings.kt` (En/Pt/Es). English taglines use Title Case; Portuguese and Spanish follow their own sentence-case conventions.
 - The subject home is the main screen for the Reset Classes rule: keep the 3-dot Reset Classes menu and the confirmation dialog on it.
@@ -151,7 +151,7 @@
   - **First Steps** (17): `my_hands`, `first_hands`, `counting_with_bones`, `first_voice`, `my_body`, `drawing`, `numbers`, `the_zero`, `sequence_game`, `family_part1`, `sequence_game_families`, `building`, `natural_families_part2`, `sequence_game_orders`, `going_to_infinity`, `limits_min_max`, `where_are_they`
   - **I Am (Not) Like You** (5): `to_be_or_not_to_be`, `totally_equal`, `equality_in_history_metate`, `equality_in_history`, `equal_same_group_or_different`
   - **Workout** (5): `exercising_hands`, `exercising_feet_and_hands`, `exercising_addition`, `exercising_multiplication`, `exercising_multiplication_l2`
-  - **Abacus** (10): `adding_with_abacus`, `complement_to_ten`, `adding_large_numbers`, `practicing_addition`, `multiplication_table`, `carrying`, `multiplying_with_abacus`, `multiplying_with_abacus_l2`, `multiplying_without_limits`, `subtracting_with_abacus`
+  - **Abacus** (11): `adding_with_abacus`, `complement_to_ten`, `adding_large_numbers`, `practicing_addition`, `multiplication_table`, `carrying`, `multiplying_with_abacus`, `multiplying_with_abacus_l2`, `multiplying_without_limits`, `subtracting_with_abacus`, `returning_with_abacus`
   - **Yupana** (6): `moving_in_yupana`, `practicing_addition`, `multiplying_with_yupana`, `practicing_multiplication_yupana`, `reverse_movements`, `practicing_subtraction_yupana`
   - **Road to Somewhere** (11): `walk_among_numbers`, `carrying_in_addition`, `order_of_addition`, `playing_with_axioms`, `running_among_numbers`, `advancing_and_complementing`, `carry_or_not_carry`, `sun_tzu_addition`, `practicing_addition`, `practicing_addition_typed`, `practicing_addition_chosen`
   - **Where Are We From** (10): `shared_origin`, `matter_energy`, `everything_together`, `sharing_with_whom`, `the_same_result`, `half_piece`, `odd_or_even`, `odd_or_even_game`, `expanding`, `grouping_threes`
@@ -186,7 +186,7 @@
 - Each entry is a button that navigates directly to that screen. It must **not** mark the section completed on tap — completion is written only by the lesson's own genuine terminal condition or conclusion screen. Its color switches from `ButtonYellow` to `ButtonYellowDark` when that section is completed, exactly like internal buttons.
 - Each entry's `sectionId` must be a real section key recorded via `mark[Hub]SectionCompleted(...)` and must also be present in the corresponding `<hub>SectionIds` list on the main screen (`IndexScreen.kt`).
 - **Whenever a new screen is added to the app, update the list:** insert the new screen at the top and drop the oldest, so the screen always shows exactly the 5 most recent screens.
-- Current list (latest first): `odd_or_even` (Odd or Even?), `practicing_multiplication_with_chosen_numbers` (Practicing Multiplication with Chosen Numbers), `practicing_multiplication_with_typed_values` (Practicing Multiplication with Typed Values), `practicing_multiplication_by_one_digit_numbers` (Practicing Multiplication by One-Digit Numbers), `complete_the_multiplication_table` (Complete the Multiplication Table).
+- Current list (latest first): `returning_with_abacus` (Returning with Abacus), `odd_or_even` (Odd or Even?), `practicing_multiplication_with_chosen_numbers` (Practicing Multiplication with Chosen Numbers), `practicing_multiplication_with_typed_values` (Practicing Multiplication with Typed Values), `practicing_multiplication_by_one_digit_numbers` (Practicing Multiplication by One-Digit Numbers).
 
 ## New Main-Screen Buttons (Sun Badge)
 

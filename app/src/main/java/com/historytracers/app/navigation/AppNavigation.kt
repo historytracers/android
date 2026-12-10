@@ -4,6 +4,7 @@ package com.historytracers.app.navigation
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -30,13 +31,16 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.historytracers.app.data.DriveSyncError
 import com.historytracers.app.data.DriveSyncManager
+import com.historytracers.app.data.DriveSyncResult
 import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalAppCalendar
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.features.hubTitleStringsForLanguage
 import com.historytracers.app.ui.features.latestAdditionScreenStringsForLanguage
+import com.historytracers.app.ui.features.settingsScreenStringsForLanguage
 import com.historytracers.app.ui.uiStringsForLanguage
 import com.historytracers.app.ui.screens.AboutScreen
 import com.historytracers.app.ui.screens.BuildingGameScreen
@@ -911,10 +915,26 @@ fun AppNavigation() {
         preferences.driveSyncEnabled.collectLatest { enabled ->
             if (!enabled) return@collectLatest
             var lastSyncedRevision: Int? = null
+            // Background syncs cannot show the reset dialog; tell the user once per
+            // session that the backup waits for their choice in Settings.
+            var resetChoiceNoticeShown = false
+            fun notifyIfResetChoiceNeeded(result: DriveSyncResult) {
+                if (result.error == DriveSyncError.RESET_CONFIRMATION_REQUIRED &&
+                    !resetChoiceNoticeShown
+                ) {
+                    resetChoiceNoticeShown = true
+                    Toast.makeText(
+                        context,
+                        settingsScreenStringsForLanguage(language).driveSyncResetChoiceNeeded,
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
             if (preferences.driveSyncAccount.first().isNotBlank()) {
                 val revision = preferences.syncRevision.first()
                 val result = DriveSyncManager(context).syncNow(preferences)
                 if (result.success) lastSyncedRevision = revision
+                notifyIfResetChoiceNeeded(result)
             }
             preferences.syncRevision.collect { revision ->
                 if (revision == lastSyncedRevision) return@collect
@@ -923,6 +943,7 @@ fun AppNavigation() {
                     val revisionBeforeSync = preferences.syncRevision.first()
                     val result = DriveSyncManager(context).syncNow(preferences)
                     if (result.success) lastSyncedRevision = revisionBeforeSync
+                    notifyIfResetChoiceNeeded(result)
                 }
             }
         }

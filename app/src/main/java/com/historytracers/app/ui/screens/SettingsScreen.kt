@@ -526,8 +526,10 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
 
     fun startSync() {
         if (busy) return
+        // Set before launching so a second call in the same frame (e.g. connecting and
+        // the pending-reset prompt) cannot start a parallel sync.
+        busy = true
         scope.launch {
-            busy = true
             statusText = null
             val result = syncManager.syncNow(preferences, pendingResetChoice, accountChangeApproved)
             busy = false
@@ -584,6 +586,17 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
             scope.launch { onAuthorization(syncManager.completeAuthorization(result.data)) }
         } else {
             onAuthorization(DriveAuthorization.Failed)
+        }
+    }
+
+    // A reset made before Drive was connected blocks every background sync until the
+    // user picks Apply Reset or Keep Backup; ask again whenever Settings is opened.
+    LaunchedEffect(syncEnabled, account) {
+        if (syncEnabled && account.isNotBlank() &&
+            preferences.driveSyncResetPending.first() &&
+            preferences.driveSyncResetAccount.first().isBlank()
+        ) {
+            startSync()
         }
     }
 
@@ -703,7 +716,9 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
 
     if (showResetConfirmation) {
         AlertDialog(
-            onDismissRequest = { showResetConfirmation = false },
+            // A choice is required: dismissing without one would leave every background
+            // sync blocked on RESET_CONFIRMATION_REQUIRED.
+            onDismissRequest = {},
             title = { Text(xs.driveSyncResetTitle) },
             text = { Text(xs.driveSyncResetMessage) },
             confirmButton = {
