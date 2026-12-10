@@ -40,6 +40,7 @@ import com.historytracers.common.HTSource
 import com.historytracers.common.SMGameContent
 import com.historytracers.common.SMGameFile
 import com.historytracers.app.ui.components.safeOpenUri
+import com.historytracers.app.ui.components.HtmlRenderer
 import com.historytracers.app.ui.components.ScreenAudioButton
 
 private const val SMARTPHONE_GAME_FILE = "ab80ffd7-1940-482d-981b-ab5872697523"
@@ -185,6 +186,9 @@ private fun sourceUrl(page: String): String =
 private fun isImgHtml(text: String?): Boolean =
     text?.startsWith("<img") == true
 
+private fun isSvgHtml(text: String?): Boolean =
+    text?.trimStart()?.startsWith("<svg") == true
+
 @Composable
 private fun FirstHandsGameContent(
     contentId: String,
@@ -294,6 +298,11 @@ private fun FirstHandsGameContent(
                                 html = text.text ?: "",
                                 imgDesc = text.imgdesc
                             )
+                        } else if (isSvgHtml(text.text)) {
+                            // Inline figures (e.g. the rock layers with a bone and a
+                            // stone tool) are drawn by the WebView, capped to half the
+                            // screen height so the navigation buttons stay reachable.
+                            HtmlRenderer(html = text.text ?: "")
                         } else {
                             TextRenderer(text = text, repo = repo)
                         }
