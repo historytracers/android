@@ -4,6 +4,7 @@ package com.historytracers.app.ui.screens
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
@@ -24,9 +25,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -42,13 +45,17 @@ import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.features.hubTitleStringsForLanguage
 import com.historytracers.app.ui.features.universeExpansionScreenStringsForLanguage
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.historytracers.app.ui.components.safeOpenUri
 
 private const val UNIVERSE_IMAGE_URL = "https://www.historytracers.org/images/ESA/Planck_history_of_Universe.jpg"
 private const val ORIGINAL_TEXT_URL = "https://www.historytracers.org/index.html?page=class_content&arg=57091b10-84a4-468c-b81a-56bccfa2cd4a"
 private const val UNIVERSE_SOURCE_WIDTH = 5305f
+// Pixel height of assets/ESA/planck_history_of_universe.jpg.
+private const val UNIVERSE_SOURCE_HEIGHT_PX = 1324
 
 // Smartphone lesson that publishes one narration per step: the seven eras, the
 // reflection question and the conclusion.
@@ -135,9 +142,21 @@ fun UniverseExpansionScreen(
     val eraEnd = eraRange.second / UNIVERSE_SOURCE_WIDTH
     val animatedCenter by animateFloatAsState(targetValue = (eraStart + eraEnd) / 2f)
     val animatedSpan by animateFloatAsState(targetValue = eraEnd - eraStart)
-    val universeImage = remember {
-        context.assets.open("ESA/planck_history_of_universe.jpg").use { input ->
-            BitmapFactory.decodeStream(input)?.asImageBitmap()
+    // The source JPEG is 3000x1324: decoded as ARGB_8888 it takes ~16 MB. It has no alpha,
+    // so RGB_565 halves that, and short screens (whose view is shorter than half the
+    // source height) also get a 2x downsample. Decoding runs off the main thread.
+    val viewHeightPx = with(LocalDensity.current) { viewHeight.roundToPx() }
+    val universeImage by produceState<ImageBitmap?>(initialValue = null, viewHeightPx) {
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                val options = BitmapFactory.Options().apply {
+                    inPreferredConfig = Bitmap.Config.RGB_565
+                    inSampleSize = if (viewHeightPx <= UNIVERSE_SOURCE_HEIGHT_PX / 2) 2 else 1
+                }
+                context.assets.open("ESA/planck_history_of_universe.jpg").use { input ->
+                    BitmapFactory.decodeStream(input, null, options)?.asImageBitmap()
+                }
+            }.getOrNull()
         }
     }
 
