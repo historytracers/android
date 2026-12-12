@@ -29,6 +29,16 @@ fun TextRenderer(text: HTText, repo: ContentRepository) {
 
     HtmlWithImages(displayText, text.imgdesc)
 
+    SourceCitations(text = text, repo = repo)
+}
+
+/**
+ * Renders the citations of the text's sources below its content. Sources that
+ * cannot be resolved by UUID are skipped. Shared so any renderer that bypasses
+ * [TextRenderer] (for example an inline SVG figure) still shows its citations.
+ */
+@Composable
+fun SourceCitations(text: HTText, repo: ContentRepository) {
     text.source?.forEach { source ->
         repo.getSource(source.uuid)?.let { elem ->
             Spacer(Modifier.height(4.dp))

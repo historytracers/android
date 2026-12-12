@@ -124,9 +124,20 @@ jobs:
           chmod +x ./gradlew
           # No daemon / no configuration cache / in-process Kotlin so CodeQL can
           # observe the Kotlin compiler during the build.
-          ./gradlew --no-daemon --no-configuration-cache \
-            -Pkotlin.compiler.execution.strategy=in-process \
-            clean :app:assembleDebug
+          build() {
+            ./gradlew --no-daemon --no-configuration-cache \
+              -Pkotlin.compiler.execution.strategy=in-process \
+              "$@"
+          }
+          # Plugin and dependency resolution hit Maven Central, Google and the
+          # Gradle Plugin Portal. Those repositories occasionally return
+          # transient errors to CI runner IPs, which Gradle surfaces as
+          # "Plugin ... was not found in any of the following sources" even
+          # though the artifact exists. Retry the build once: the artifacts the
+          # first attempt managed to download are reused, so a flaky registry
+          # does not turn the whole CodeQL run red.
+          build clean :app:assembleDebug ||
+            build :app:assembleDebug
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
