@@ -34,6 +34,10 @@ import androidx.navigation.compose.rememberNavController
 import com.historytracers.app.data.DriveSyncError
 import com.historytracers.app.data.DriveSyncManager
 import com.historytracers.app.data.DriveSyncResult
+import com.historytracers.app.data.DriveSyncWorker
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalAppCalendar
@@ -909,12 +913,35 @@ fun AppNavigation() {
         }
     }
 
+    // Revision last uploaded by the foreground sync below; null when unknown.
+    val lastSyncedRevisionHolder = remember { mutableStateOf<Int?>(null) }
+    var lastSyncedRevision by lastSyncedRevisionHolder
+
+    // When the app goes to the background, upload any progress the debounced sync below
+    // has not uploaded yet, so a lesson finished right before closing (or uninstalling)
+    // the app is not lost. WorkManager keeps the upload alive after the process dies.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val backgroundSyncScope = rememberCoroutineScope()
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event != Lifecycle.Event.ON_STOP) return@LifecycleEventObserver
+            backgroundSyncScope.launch {
+                if (!preferences.driveSyncEnabled.first()) return@launch
+                if (preferences.driveSyncAccount.first().isBlank()) return@launch
+                if (preferences.syncRevision.first() == lastSyncedRevision) return@launch
+                DriveSyncWorker.enqueue(context.applicationContext)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     // Drive sync: merge once when it becomes enabled, then debounce changes to any
     // backed-up preference (not only the score) into another merge+upload.
     LaunchedEffect(Unit) {
         preferences.driveSyncEnabled.collectLatest { enabled ->
             if (!enabled) return@collectLatest
-            var lastSyncedRevision: Int? = null
+            lastSyncedRevision = null
             // Background syncs cannot show the reset dialog; tell the user once per
             // session that the backup waits for their choice in Settings.
             var resetChoiceNoticeShown = false
