@@ -110,13 +110,13 @@
 
 ## Subject Home (Initial Screen)
 
-- The initial screen is `SubjectsScreen.kt` (route `Screen.Subjects`). It currently shows only the **Fundamentals** circular subject button (emoji icons inside and a localized tagline below). The Physics, Chemistry and Life buttons are intentionally hidden for now; `PhysicsScreen.kt`, `ChemistryScreen.kt`, their routes, the `onNavigateToPhysics`/`onNavigateToChemistry` parameters and their strings are kept so the buttons can be restored by adding their `SubjectItem`s back to the `subjects` list.
+- The initial screen is `SubjectsScreen.kt` (route `Screen.Subjects`). It currently shows the **Fundamentals** and **Physics** circular subject buttons (emoji icons inside and a localized tagline below). The Chemistry and Life buttons are intentionally hidden for now; `ChemistryScreen.kt`, its route, the `onNavigateToChemistry` parameter and the strings are kept so the buttons can be restored by adding their `SubjectItem`s back to the `subjects` list.
   - Fundamentals — ⭐ 🧬 ➕ — "Everything Has a Unique Language" (shown)
-  - Physics — ⚛️ ⭐ — "The Laws of the Universe" (hidden)
+  - Physics — ⚛️ ⭐ — "The Laws of the Universe" (shown)
   - Chemistry — 🧪 — "Matter and Us" (hidden)
   - Life — 🧬 — "What Is Life?" (hidden)
 - `Fundamentals` opens `IndexScreen.kt` (route `Screen.Index`), the Fundamentals hub with the class buttons. Its top bar title is the Fundamentals tagline (`ss.fundamentalsTagline`, for example "Everything Has a Unique Language"), not the word "Fundamentals". It keeps the back arrow to the subject home and the Reset Classes menu in its top bar.
-- When shown, Physics opens `PhysicsScreen.kt` (route `Screen.Physics`), a hub that currently contains only the **From Beginning to Now** placeholder button (universe icon `ic_universe_expansion`). It does not navigate yet: tapping it shows the localized coming-soon snackbar until its screen is created. Keep the back arrow and Reset Classes menu; the button keeps a static `ButtonYellow` color (no completion color until it leads to a real hub).
+- Physics opens `PhysicsScreen.kt` (route `Screen.Physics`), a hub that currently contains only the **From Beginning to Now** placeholder button (universe icon `ic_universe_expansion`). It does not navigate yet: tapping it shows the localized coming-soon snackbar until its screen is created. Keep the back arrow and Reset Classes menu; the button keeps a static `ButtonYellow` color (no completion color until it leads to a real hub).
 - When shown, Chemistry opens `ChemistryScreen.kt` (route `Screen.Chemistry`), a hub that currently contains only the **The Matter Decoupling** placeholder button (atom icon `ic_atom`). It does not navigate yet: tapping it shows the localized coming-soon snackbar until its screen is created. Keep the back arrow and Reset Classes menu; the button keeps a static `ButtonYellow` color.
 - Life has no hub yet; when shown, its button shows the localized "coming soon" snackbar. When a subject hub is added, wire its button in `SubjectsScreen` and remove the snackbar for that subject.
 - The drawer Home item, the post-onboarding destination and the fallback for the saved last route use `Screen.Subjects`; a saved `index` route also opens `Screen.Subjects`.

@@ -104,6 +104,12 @@ fun SubjectsScreen(
                     tagline = ss.fundamentalsTagline,
                     icons = listOf("\u2B50", "\uD83E\uDDEC", "\u2795"),
                     onClick = onNavigateToFundamentals
+                ),
+                SubjectItem(
+                    title = ss.physics,
+                    tagline = ss.physicsTagline,
+                    icons = listOf("⚛️", "⭐"),
+                    onClick = onNavigateToPhysics
                 )
             )
 
