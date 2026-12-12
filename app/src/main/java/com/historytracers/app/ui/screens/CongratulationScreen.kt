@@ -18,6 +18,7 @@ import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.features.congratulationScreenStringsForLanguage
 import com.historytracers.app.ui.features.hubTitleStringsForLanguage
 
 /**
@@ -33,6 +34,7 @@ fun CongratulationScreen(
 ) {
     val s = LocalUiStrings.current
     val hts = hubTitleStringsForLanguage(LocalAppLanguage.current)
+    val xs = congratulationScreenStringsForLanguage(LocalAppLanguage.current)
 
     Column(modifier = Modifier.fillMaxSize()) {
         Surface(
@@ -73,7 +75,7 @@ fun CongratulationScreen(
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = hts.congratulationMessage,
+                    text = xs.message,
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center
                 )
@@ -86,7 +88,7 @@ fun CongratulationScreen(
                     onClick = onNavigateBack,
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = Color(0xFF4CAF50),
-                        contentColor = Color.White
+                        contentColor = Color.Black
                     )
                 ) {
                     Icon(

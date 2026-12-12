@@ -42,6 +42,7 @@ import com.historytracers.common.SMGameFile
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.components.HtmlRenderer
 import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.SourceCitations
 
 private const val SMARTPHONE_GAME_FILE = "ab80ffd7-1940-482d-981b-ab5872697523"
 private const val HISTORYTRACERS_ORIGIN = "https://www.historytracers.org/"
@@ -303,6 +304,9 @@ private fun FirstHandsGameContent(
                             // stone tool) are drawn by the WebView, capped to half the
                             // screen height so the navigation buttons stay reachable.
                             HtmlRenderer(html = text.text ?: "")
+                            // HtmlRenderer only draws the figure, so the citations that
+                            // TextRenderer would print below it must be added here.
+                            SourceCitations(text = text, repo = repo)
                         } else {
                             TextRenderer(text = text, repo = repo)
                         }
