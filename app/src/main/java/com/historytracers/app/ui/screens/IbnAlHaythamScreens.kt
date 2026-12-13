@@ -1,0 +1,621 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package com.historytracers.app.ui.screens
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Book
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.SubcomposeAsyncImage
+import com.historytracers.app.data.ContentRepository
+import com.historytracers.app.data.ContentResult
+import com.historytracers.app.data.UserPreferences
+import com.historytracers.app.ui.LocalAppCalendar
+import com.historytracers.app.ui.LocalAppLanguage
+import com.historytracers.app.ui.LocalUiStrings
+import com.historytracers.app.ui.components.AutoSizeTitleText
+import com.historytracers.app.ui.components.DateUtils
+import com.historytracers.app.ui.components.HtmlRenderer
+import com.historytracers.app.ui.components.MarkdownText
+import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.resolveImageSource
+import com.historytracers.app.ui.components.safeOpenUri
+import com.historytracers.app.ui.features.scientificMethodScreenStringsForLanguage
+import com.historytracers.app.ui.features.ibnAlHaythamScreenStringsForLanguage
+import com.historytracers.common.HTDate
+import com.historytracers.common.HTSource
+import com.historytracers.common.SMGameContent
+import com.historytracers.common.SMGameFile
+
+/** Smartphone lesson JSON: common/src/smartphone/{lang}/<this id>.json. */
+private const val IAH_SMARTPHONE_FILE = "4c8e11a1-cb2a-45f9-807e-ca5eeae44361"
+private const val IAH_ORIGIN = "https://www.historytracers.org/"
+
+/** Section recorded in [UserPreferences.completedScientificMethodSections]. */
+const val IBN_AL_HAYTHAM_SECTION_ID = "view_of_ibn_al_haytham"
+
+private const val IAH_INTRO_ID = "72ed3cf3-f76a-4f58-9e65-e481da156d48"
+private const val IAH_HOW_WE_SEE_ID = "84a4dd27-4895-45ba-b692-9572eced23ba"
+private const val IAH_EVERY_STEP_ID = "35dbfd4d-d067-4739-8e5d-0630fe253a8c"
+private const val IAH_DARK_ROOM_ID = "7d595b29-3adc-4f32-a72c-a9e598f62873"
+private const val IAH_THINKING_ID = "55ff9406-1e68-412d-a6b8-d3bd58038679"
+private const val IAH_MEASURE_ID = "f37298a9-f934-499c-b1f6-1d7fc6001b64"
+private const val IAH_CONCLUSION_ID = "42a63e89-0eb7-4332-a48c-be78baaf7448"
+
+private val IAH_IMG_SRC_REGEX = Regex("""<img[^>]*src\s*=\s*"([^"]+)"""")
+
+@Composable
+fun IbnAlHaythamIntroScreen(
+    currentScore: Int = 0,
+    onScoreChanged: (Int) -> Unit = {},
+    onNavigateBack: () -> Unit = {},
+    onNavigateNext: () -> Unit = {}
+) {
+    IbnAlHaythamContent(IAH_INTRO_ID, currentScore, onScoreChanged, onNavigateBack, onNavigateNext = onNavigateNext)
+}
+
+@Composable
+fun IbnAlHaythamHowWeSeeScreen(
+    currentScore: Int = 0,
+    onScoreChanged: (Int) -> Unit = {},
+    onNavigateBack: () -> Unit = {},
+    onNavigatePrev: () -> Unit = {},
+    onNavigateNext: () -> Unit = {}
+) {
+    IbnAlHaythamContent(IAH_HOW_WE_SEE_ID, currentScore, onScoreChanged, onNavigateBack, onNavigatePrev, onNavigateNext)
+}
+
+@Composable
+fun IbnAlHaythamEveryStepScreen(
+    currentScore: Int = 0,
+    onScoreChanged: (Int) -> Unit = {},
+    onNavigateBack: () -> Unit = {},
+    onNavigatePrev: () -> Unit = {},
+    onNavigateNext: () -> Unit = {}
+) {
+    IbnAlHaythamContent(IAH_EVERY_STEP_ID, currentScore, onScoreChanged, onNavigateBack, onNavigatePrev, onNavigateNext)
+}
+
+@Composable
+fun IbnAlHaythamDarkRoomScreen(
+    currentScore: Int = 0,
+    onScoreChanged: (Int) -> Unit = {},
+    onNavigateBack: () -> Unit = {},
+    onNavigatePrev: () -> Unit = {},
+    onNavigateNext: () -> Unit = {}
+) {
+    IbnAlHaythamContent(IAH_DARK_ROOM_ID, currentScore, onScoreChanged, onNavigateBack, onNavigatePrev, onNavigateNext)
+}
+
+@Composable
+fun IbnAlHaythamThinkingScreen(
+    currentScore: Int = 0,
+    onScoreChanged: (Int) -> Unit = {},
+    onNavigateBack: () -> Unit = {},
+    onNavigatePrev: () -> Unit = {},
+    onNavigateNext: () -> Unit = {}
+) {
+    IbnAlHaythamContent(IAH_THINKING_ID, currentScore, onScoreChanged, onNavigateBack, onNavigatePrev, onNavigateNext)
+}
+
+@Composable
+fun IbnAlHaythamMeasureScreen(
+    currentScore: Int = 0,
+    onScoreChanged: (Int) -> Unit = {},
+    onNavigateBack: () -> Unit = {},
+    onNavigatePrev: () -> Unit = {},
+    onNavigateNext: () -> Unit = {}
+) {
+    IbnAlHaythamContent(IAH_MEASURE_ID, currentScore, onScoreChanged, onNavigateBack, onNavigatePrev, onNavigateNext)
+}
+
+@Composable
+fun IbnAlHaythamConclusionScreen(
+    currentScore: Int = 0,
+    onScoreChanged: (Int) -> Unit = {},
+    onNavigateBack: () -> Unit = {},
+    onNavigatePrev: () -> Unit = {},
+    onNavigateToScientificMethod: () -> Unit = {}
+) {
+    IbnAlHaythamContent(
+        IAH_CONCLUSION_ID,
+        currentScore,
+        onScoreChanged,
+        onNavigateBack,
+        onNavigatePrev,
+        onNavigateToScientificMethod = onNavigateToScientificMethod
+    )
+}
+
+@Composable
+private fun IbnAlHaythamContent(
+    contentId: String,
+    currentScore: Int,
+    onScoreChanged: (Int) -> Unit,
+    onNavigateBack: () -> Unit,
+    onNavigatePrev: (() -> Unit)? = null,
+    onNavigateNext: (() -> Unit)? = null,
+    onNavigateToScientificMethod: (() -> Unit)? = null
+) {
+    BackHandler { onNavigateBack() }
+    val s = LocalUiStrings.current
+    val language = LocalAppLanguage.current
+    val xs = ibnAlHaythamScreenStringsForLanguage(language)
+    val context = LocalContext.current
+    val repo = remember { ContentRepository(context) }
+    val preferences = remember { UserPreferences(context) }
+    var game by remember { mutableStateOf<SMGameFile?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(language) {
+        game = null
+        error = null
+        when (val result = repo.loadAndParse("$language/$IAH_SMARTPHONE_FILE")) {
+            is ContentResult.SMGame -> game = result.data
+            is ContentResult.Error -> error = result.message
+            else -> error = s.common.unsupportedContentType
+        }
+    }
+
+    val content = game?.content?.firstOrNull { it.id == contentId }
+
+    val initialScore = remember { currentScore }
+    val latestScore by rememberUpdatedState(currentScore)
+    var totalAwarded by remember { mutableIntStateOf(0) }
+
+    fun award(points: Int) {
+        if (points <= 0) return
+        val base = maxOf(latestScore, initialScore + totalAwarded)
+        totalAwarded += points
+        onScoreChanged(base + points)
+    }
+
+    // Local one-shot guard: a later visit awards the points again.
+    var arrivalHandled by remember(contentId) { mutableStateOf(false) }
+
+    LaunchedEffect(content) {
+        val node = content
+        if (node != null && !arrivalHandled) {
+            arrivalHandled = true
+            award(node.score)
+            if (onNavigateToScientificMethod != null) {
+                preferences.markScientificMethodSectionCompleted(IBN_AL_HAYTHAM_SECTION_ID)
+                preferences.recordLessonCompletion()
+            }
+        }
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        Surface(
+            tonalElevation = 3.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onNavigateBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = s.common.back)
+                }
+                AutoSizeTitleText(
+                    text = xs.title,
+                    modifier = Modifier.padding(start = 8.dp).weight(1f)
+                )
+                ScreenAudioButton(
+                    lessonId = IAH_SMARTPHONE_FILE,
+                    contentId = contentId
+                )
+            }
+        }
+
+        when {
+            game == null && error == null -> Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+            error != null -> Text(
+                text = "${s.common.error}: $error",
+                modifier = Modifier.padding(16.dp)
+            )
+            content == null -> Text(
+                text = "${s.common.error}: ${s.common.unsupportedContentType}",
+                modifier = Modifier.padding(16.dp)
+            )
+            else -> BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                // A very short window (landscape, split screen, huge font) cannot hold the
+                // text block next to the buttons: the whole page scrolls instead.
+                val shortWindow = maxHeight < 420.dp
+                Column(
+                    modifier = if (shortWindow) {
+                        Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                    } else {
+                        Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                    },
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    // Only the lesson text scrolls; the answer, the navigation buttons and
+                    // the bottom row always keep their own space.
+                    Column(
+                        modifier = if (shortWindow) {
+                            Modifier.fillMaxWidth()
+                        } else {
+                            Modifier
+                                .fillMaxWidth()
+                                .weight(1f, fill = true)
+                                .verticalScroll(rememberScrollState())
+                        }
+                    ) {
+                        IbnAlHaythamTexts(content)
+                    }
+
+                    if (content.answer != null) {
+                        IbnAlHaythamAnswerSection(
+                            content = content,
+                            onAnswered = { points -> award(points) }
+                        )
+                    }
+
+                    Spacer(Modifier.height(12.dp))
+
+                    IbnAlHaythamNavigation(
+                        onNavigatePrev = onNavigatePrev,
+                        onNavigateNext = onNavigateNext,
+                        onNavigateToScientificMethod = onNavigateToScientificMethod
+                    )
+
+                    IbnAlHaythamBottomRow(content)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.IbnAlHaythamTexts(content: SMGameContent) {
+    content.text?.forEach { text ->
+        if (text == null) return@forEach
+        val value = iahResolveDates(text.text ?: "", text.fillDates)
+        val imageUrl = IAH_IMG_SRC_REGEX.find(value)?.groupValues?.get(1)
+        when {
+            text.format?.contains("markdown") == true -> MarkdownText(text = value)
+            imageUrl != null -> IbnAlHaythamImage(url = imageUrl, imgDesc = text.imgdesc)
+            text.format?.contains("html") == true -> HtmlRenderer(html = value)
+            else -> Text(text = value)
+        }
+        Spacer(Modifier.height(8.dp))
+    }
+}
+
+/** Replaces every `<htdateN>` with the date converted to the calendar selected in settings. */
+@Composable
+private fun iahResolveDates(text: String, dates: List<HTDate>?): String {
+    if (!text.contains("<htdate")) return text
+    val common = LocalUiStrings.current.common
+    val calendar = LocalAppCalendar.current
+    var result = text
+    DateUtils.formatDate(dates, calendar, common)?.forEachIndexed { index, formatted ->
+        result = result.replace("<htdate$index>", formatted)
+    }
+    return result
+}
+
+/** The image never takes more than 40% of the screen height, so the buttons stay visible. */
+@Composable
+private fun IbnAlHaythamImage(url: String, imgDesc: String?) {
+    val s = LocalUiStrings.current
+    val maxHeight = (LocalConfiguration.current.screenHeightDp * 0.4f).dp
+    SubcomposeAsyncImage(
+        model = resolveImageSource(url),
+        contentDescription = imgDesc?.trim('*'),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = maxHeight)
+            .padding(vertical = 8.dp),
+        contentScale = ContentScale.Fit,
+        loading = {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 96.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        },
+        error = {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 96.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = s.common.imageOfflineMessage,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun IbnAlHaythamNavigation(
+    onNavigatePrev: (() -> Unit)?,
+    onNavigateNext: (() -> Unit)?,
+    onNavigateToScientificMethod: (() -> Unit)?
+) {
+    val s = LocalUiStrings.current
+    val hub = scientificMethodScreenStringsForLanguage(LocalAppLanguage.current)
+    val green = ButtonDefaults.filledTonalButtonColors(
+        containerColor = Color(0xFF4CAF50),
+        contentColor = Color.White
+    )
+    // FlowRow wraps the buttons onto a second line on narrow phones or large fonts.
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        if (onNavigatePrev != null) {
+            FilledTonalButton(onClick = onNavigatePrev, colors = green) {
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(s.common.previous, fontWeight = FontWeight.Bold)
+            }
+        }
+        if (onNavigateNext != null) {
+            FilledTonalButton(onClick = onNavigateNext, colors = green) {
+                Text(s.common.next, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.width(8.dp))
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+        }
+    }
+    if (onNavigateToScientificMethod != null) {
+        Spacer(Modifier.height(12.dp))
+        FilledTonalButton(onClick = onNavigateToScientificMethod, colors = green) {
+            Text(hub.title, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+/** Sources menu on the left and the smile on the right, below the buttons. */
+@Composable
+private fun IbnAlHaythamBottomRow(content: SMGameContent) {
+    Box(modifier = Modifier.fillMaxWidth()) {
+        content.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
+            IbnAlHaythamSourcesMenu(
+                sources = sources,
+                modifier = Modifier.align(Alignment.BottomStart)
+            )
+        }
+        if (content.smile.isNotEmpty()) {
+            Text(
+                text = iahSmileEmoji(content.smile),
+                fontSize = 40.sp,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(bottom = 4.dp, end = 4.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun IbnAlHaythamAnswerSection(
+    content: SMGameContent,
+    onAnswered: (Int) -> Unit
+) {
+    val s = LocalUiStrings.current
+    val xs = ibnAlHaythamScreenStringsForLanguage(LocalAppLanguage.current)
+    var selected by remember { mutableStateOf<String?>(null) }
+    var awarded by remember { mutableStateOf(false) }
+    val correctAnswer = content.answer?.toString()?.lowercase()
+
+    fun submit(answer: String) {
+        if (awarded) return
+        selected = answer
+        awarded = true
+        onAnswered(if (answer == correctAnswer) content.score else content.score / 2)
+    }
+
+    Spacer(Modifier.height(12.dp))
+
+    val answer = selected
+    if (answer == null) {
+        val green = ButtonDefaults.buttonColors(
+            containerColor = Color(0xFF4CAF50),
+            contentColor = Color.White
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Button(onClick = { submit("yes") }, colors = green) { Text(s.common.yes) }
+            Button(onClick = { submit("no") }, colors = green) { Text(s.common.no) }
+        }
+    } else {
+        val isCorrect = answer == correctAnswer
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        ) {
+            Text(
+                text = if (isCorrect) "🎉 ${s.common.correct} 🎉" else xs.wrongAnswerMessage,
+                color = if (isCorrect) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
+            if (isCorrect) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = xs.scoreDoubledMessage,
+                    color = Color(0xFF2E7D32),
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+    }
+}
+
+private fun iahSmileEmoji(smile: String): String = when (smile) {
+    "thinking", "think" -> "🤔"
+    "happy" -> "😊"
+    "nerd" -> "🤓"
+    "shocking", "surprise" -> "😲"
+    "party" -> "🥳"
+    "inlove", "loving" -> "😍"
+    else -> "😊"
+}
+
+private fun iahSourceUrl(page: String): String =
+    if (page.startsWith("index.html")) IAH_ORIGIN + page else page
+
+@Composable
+private fun IbnAlHaythamSourcesMenu(sources: List<HTSource>, modifier: Modifier = Modifier) {
+    val s = LocalUiStrings.current
+    val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
+    var showSourcesMenu by remember { mutableStateOf(false) }
+    var activeSource by remember { mutableStateOf<HTSource?>(null) }
+
+    Box(modifier = modifier) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .clickable { showSourcesMenu = true }
+                .padding(4.dp)
+        ) {
+            Icon(
+                Icons.Filled.Book,
+                contentDescription = null,
+                modifier = Modifier.size(32.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = s.common.sources,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        DropdownMenu(
+            expanded = showSourcesMenu && activeSource == null,
+            onDismissRequest = { showSourcesMenu = false }
+        ) {
+            sources.forEach { source ->
+                DropdownMenuItem(
+                    text = { Text(source.text) },
+                    trailingIcon = {
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                    },
+                    onClick = { activeSource = source }
+                )
+            }
+        }
+
+        DropdownMenu(
+            expanded = showSourcesMenu && activeSource != null,
+            onDismissRequest = {
+                activeSource = null
+                showSourcesMenu = false
+            }
+        ) {
+            activeSource?.let { source ->
+                val url = iahSourceUrl(source.page)
+                DropdownMenuItem(
+                    text = { Text(s.common.copyUrl) },
+                    onClick = {
+                        showSourcesMenu = false
+                        activeSource = null
+                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(ClipData.newPlainText("URL", url))
+                        Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text(s.common.goToUrl) },
+                    onClick = {
+                        showSourcesMenu = false
+                        activeSource = null
+                        safeOpenUri(uriHandler, url)
+                    }
+                )
+            }
+        }
+    }
+}

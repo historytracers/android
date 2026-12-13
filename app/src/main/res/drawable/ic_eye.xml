@@ -1,0 +1,36 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The View of Ibn al-Haytham: a human eye with a light ray entering it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- white of the eye -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#2E4A62"
+        android:strokeWidth="5"
+        android:strokeLineJoin="round"
+        android:pathData="M10,60 Q60,14 110,60 Q60,106 10,60Z" />
+    <!-- iris -->
+    <path
+        android:fillColor="#3F8FBF"
+        android:strokeColor="#2E4A62"
+        android:strokeWidth="3"
+        android:pathData="M38,60 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0Z" />
+    <!-- pupil -->
+    <path
+        android:fillColor="#1B2A38"
+        android:pathData="M50,60 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0Z" />
+    <!-- light reflection -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M64,52 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0Z" />
+    <!-- eyelashes -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#2E4A62"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M60,37 L60,24 M42,41 L36,30 M78,41 L84,30 M26,49 L18,41 M94,49 L102,41" />
+</vector>

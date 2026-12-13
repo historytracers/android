@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,16 +42,20 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.historytracers.app.R
 import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
@@ -65,7 +70,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun ScientificMethodScreen(
     onNavigateBack: () -> Unit = {},
-    onNavigateToWhichMethod: () -> Unit = {}
+    onNavigateToWhichMethod: () -> Unit = {},
+    onNavigateToIbnAlHaytham: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = scientificMethodScreenStringsForLanguage(LocalAppLanguage.current)
@@ -77,6 +83,7 @@ fun ScientificMethodScreen(
     var showResetDialog by remember { mutableStateOf(false) }
     val completedSections by preferences.completedScientificMethodSections.collectAsState(initial = emptySet())
     val whichMethodDone = WHICH_METHOD_SECTION_ID in completedSections
+    val ibnAlHaythamDone = IBN_AL_HAYTHAM_SECTION_ID in completedSections
 
     Box(modifier = Modifier.fillMaxSize()) {
         BoxWithConstraints(
@@ -85,25 +92,29 @@ fun ScientificMethodScreen(
                 .padding(top = 64.dp),
             contentAlignment = Alignment.Center
         ) {
-            // The circle follows the window size, so it fits small phones and landscape.
-            val circleSize = minOf(maxWidth * 0.45f, maxHeight * 0.45f).coerceIn(96.dp, 156.dp)
+            // The buttons are always stacked vertically, one per line. The circles share the
+            // height left after the labels and gaps, so both fit without scrolling; very
+            // short windows fall back to scrolling at the minimum size.
+            val itemCount = 2
+            val itemGap = 24.dp
+            val labelAllowance = 72.dp
+            val circleSize = ((maxHeight - 32.dp - itemGap * (itemCount - 1)) / itemCount - labelAllowance)
+                .coerceAtMost(maxWidth - 48.dp)
+                .coerceIn(80.dp, 156.dp)
 
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 24.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(itemGap),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(circleSize)
-                        .shadow(4.dp, CircleShape)
-                        .clip(CircleShape)
-                        .background(if (whichMethodDone) ButtonYellowDark else ButtonYellow)
-                        .clickable(role = Role.Button, onClick = onNavigateToWhichMethod)
-                        .semantics { contentDescription = xs.whichMethod },
-                    contentAlignment = Alignment.Center
+                ScientificMethodCircleButton(
+                    label = xs.whichMethod,
+                    circleSize = circleSize,
+                    containerColor = if (whichMethodDone) ButtonYellowDark else ButtonYellow,
+                    onClick = onNavigateToWhichMethod
                 ) {
                     Text(
                         text = "?",
@@ -113,15 +124,19 @@ fun ScientificMethodScreen(
                     )
                 }
 
-                Spacer(Modifier.height(12.dp))
-
-                Text(
-                    text = xs.whichMethod,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.widthIn(max = circleSize + 48.dp)
-                )
+                // Turns dark once the class conclusion is reached.
+                ScientificMethodCircleButton(
+                    label = xs.viewOfIbnAlHaytham,
+                    circleSize = circleSize,
+                    containerColor = if (ibnAlHaythamDone) ButtonYellowDark else ButtonYellow,
+                    onClick = onNavigateToIbnAlHaytham
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_eye),
+                        contentDescription = null,
+                        modifier = Modifier.size(circleSize * 0.7f)
+                    )
+                }
             }
         }
 
@@ -197,6 +212,40 @@ fun ScientificMethodScreen(
                     Text(s.common.cancel)
                 }
             }
+        )
+    }
+}
+
+@Composable
+private fun ScientificMethodCircleButton(
+    label: String,
+    circleSize: Dp,
+    containerColor: Color,
+    onClick: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            modifier = Modifier
+                .size(circleSize)
+                .shadow(4.dp, CircleShape)
+                .clip(CircleShape)
+                .background(containerColor)
+                .clickable(role = Role.Button, onClick = onClick)
+                .semantics { contentDescription = label },
+            contentAlignment = Alignment.Center
+        ) {
+            content()
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.widthIn(max = 280.dp)
         )
     }
 }

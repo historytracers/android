@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -12,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -20,6 +22,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.historytracers.app.data.UserPreferences
+import com.historytracers.app.R
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
@@ -29,7 +32,6 @@ import com.historytracers.app.ui.features.expandingScreenStringsForLanguage
 import com.historytracers.app.ui.features.latestAdditionScreenStringsForLanguage
 import com.historytracers.app.ui.features.oddOrEvenClassScreenStringsForLanguage
 import com.historytracers.app.ui.features.practicingMultiplicationWithChosenNumbersStringsForLanguage
-import com.historytracers.app.ui.features.practicingMultiplicationWithTypedValuesStringsForLanguage
 import com.historytracers.app.ui.features.matterAndEnergyScreenStringsForLanguage
 import com.historytracers.app.ui.features.returningWithAbacusScreenStringsForLanguage
 import com.historytracers.app.ui.features.runningAmongNumbersScreenStringsForLanguage
@@ -37,6 +39,7 @@ import com.historytracers.app.ui.features.sharedOriginScreenStringsForLanguage
 import com.historytracers.app.ui.features.sharingWithWhomScreenStringsForLanguage
 import com.historytracers.app.ui.features.universeExpansionScreenStringsForLanguage
 import com.historytracers.app.ui.features.whichMethodScreenStringsForLanguage
+import com.historytracers.app.ui.features.ibnAlHaythamScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.ButtonYellowDark
 import com.historytracers.app.ui.theme.OnButtonYellow
@@ -131,7 +134,8 @@ fun LatestAdditionScreen(
     onNavigateToChosenNumbers: () -> Unit = {},
     onNavigateToMyFirstCube: () -> Unit = {},
     onNavigateToReturningWithAbacus: () -> Unit = {},
-    onNavigateToWhichMethod: () -> Unit = {}
+    onNavigateToWhichMethod: () -> Unit = {},
+    onNavigateToIbnAlHaytham: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = latestAdditionScreenStringsForLanguage(LocalAppLanguage.current)
@@ -143,11 +147,11 @@ fun LatestAdditionScreen(
     val swws = sharingWithWhomScreenStringsForLanguage(LocalAppLanguage.current)
     val ues = universeExpansionScreenStringsForLanguage(LocalAppLanguage.current)
     val exs = expandingScreenStringsForLanguage(LocalAppLanguage.current)
-    val tvs = practicingMultiplicationWithTypedValuesStringsForLanguage(LocalAppLanguage.current)
     val cns = practicingMultiplicationWithChosenNumbersStringsForLanguage(LocalAppLanguage.current)
     val rwas = returningWithAbacusScreenStringsForLanguage(LocalAppLanguage.current)
     val ooes = oddOrEvenClassScreenStringsForLanguage(LocalAppLanguage.current)
     val wms = whichMethodScreenStringsForLanguage(LocalAppLanguage.current)
+    val iahs = ibnAlHaythamScreenStringsForLanguage(LocalAppLanguage.current)
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
     val completedAbacus by preferences.completedAbacusSections.collectAsState(initial = emptySet())
@@ -158,6 +162,19 @@ fun LatestAdditionScreen(
     val completedScientificMethod by preferences.completedScientificMethodSections.collectAsState(initial = emptySet())
 
     val entries = listOf(
+        LatestAdditionEntry(
+            sectionId = IBN_AL_HAYTHAM_SECTION_ID,
+            label = iahs.title,
+            icon = {
+                Image(
+                    painter = painterResource(R.drawable.ic_eye),
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp)
+                )
+            },
+            isCompleted = { IBN_AL_HAYTHAM_SECTION_ID in completedScientificMethod },
+            onNavigate = onNavigateToIbnAlHaytham
+        ),
         LatestAdditionEntry(
             sectionId = WHICH_METHOD_SECTION_ID,
             label = wms.title,
@@ -215,22 +232,6 @@ fun LatestAdditionScreen(
                 "practicing_multiplication_with_chosen_numbers" in completedMultiplicationTable
             },
             onNavigate = onNavigateToChosenNumbers
-        ),
-        LatestAdditionEntry(
-            sectionId = "practicing_multiplication_with_typed_values",
-            label = tvs.rulesTitle,
-            icon = {
-                Text(
-                    text = "4\n\u00D7 4",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-            },
-            isCompleted = {
-                "practicing_multiplication_with_typed_values" in completedMultiplicationTable
-            },
-            onNavigate = onNavigateToTypedValues
         ),
     )
 

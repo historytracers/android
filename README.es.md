@@ -25,7 +25,7 @@ En Windows (PowerShell):
 .\build-android.ps1
 ```
 
-Cada compilación también genera el AAB release y, cuando las credenciales de firma están configuradas, lo copia a `app/release/` para su envío. Para generar también el APK release:
+Con `build-android.sh`, el AAB release para Google Play solo se genera, y se copia a `app/release/` cuando las credenciales de firma están configuradas, si pasas `--do-release` (`./build-android.sh --do-release`); sin él, la compilación omite ese paso lento. El script de PowerShell todavía genera el AAB release en cada compilación. Para generar también el APK release:
 
 ```sh
 ./build-android.sh --release      # Linux, macOS, Git Bash / MSYS2
@@ -55,7 +55,7 @@ app/build/outputs/bundle/debug/historytracers-debug.aab
 
 La compilación release genera `app/build/outputs/apk/release/historytracers-release.apk` y `app/build/outputs/bundle/release/historytracers-release.aab`. Suba el AAB a Google Play; siga usando el APK para instalaciones directas en dispositivos, ya que los archivos AAB no se pueden instalar directamente con `adb install`.
 
-Después de una compilación exitosa, el AAB release y el archivo de mapeo de R8 también se copian a `app/release/` (`historytracers-release.aab` y `mapping.txt`), listos para el envío en Play Console. Esta copia solo ocurre cuando la firma release está configurada, mediante `keystore.properties` en la raíz del proyecto (claves `ht.store.file`, `ht.store.password`, `ht.key.alias`, `ht.key.password`) o las variables de entorno `HT_*` equivalentes; de lo contrario, el bundle queda sin firmar y solo se muestra la ruta generada por Gradle.
+Después de una compilación exitosa con `--do-release`, el AAB release y el archivo de mapeo de R8 también se copian a `app/release/` (`historytracers-release.aab` y `mapping.txt`), listos para el envío en Play Console. Esta copia solo ocurre cuando la firma release está configurada, mediante `keystore.properties` en la raíz del proyecto (claves `ht.store.file`, `ht.store.password`, `ht.key.alias`, `ht.key.password`) o las variables de entorno `HT_*` equivalentes; de lo contrario, el bundle queda sin firmar y solo se muestra la ruta generada por Gradle.
 
 Instálelo en un dispositivo o emulador conectado:
 
