@@ -1,0 +1,45 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Scientific Method: a lab flask being observed through a magnifying glass. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- background -->
+    <path
+        android:fillColor="#E8F4F8"
+        android:pathData="M4,60 a56,56 0 1,0 112,0 a56,56 0 1,0 -112,0Z" />
+    <!-- flask glass -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#2E4A62"
+        android:strokeWidth="4"
+        android:strokeLineJoin="round"
+        android:pathData="M48,22 L68,22 M52,22 L52,48 L30,90 Q28,96 34,96 L86,96 Q92,96 90,90 L68,48 L68,22" />
+    <!-- liquid -->
+    <path
+        android:fillColor="#3FBFA8"
+        android:pathData="M41,70 L79,70 L88,89 Q89,93 85,93 L35,93 Q31,93 32,89Z" />
+    <!-- bubbles -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50,82 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M64,77 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0Z" />
+    <path
+        android:fillColor="#3FBFA8"
+        android:pathData="M57,58 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0Z" />
+    <!-- magnifying glass -->
+    <path
+        android:fillColor="#CFE8FF"
+        android:strokeColor="#F29B3B"
+        android:strokeWidth="4"
+        android:pathData="M75,36 a12,12 0 1,0 24,0 a12,12 0 1,0 -24,0Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F29B3B"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:pathData="M96,45 L106,55" />
+</vector>

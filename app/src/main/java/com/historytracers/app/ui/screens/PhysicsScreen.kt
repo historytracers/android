@@ -3,6 +3,7 @@ package com.historytracers.app.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,6 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.annotation.DrawableRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
@@ -69,27 +73,29 @@ fun PhysicsScreen(
                 .padding(top = 64.dp),
             contentAlignment = Alignment.Center
         ) {
-            FilledTonalButton(
-                onClick = {
-                    scope.launch { snackbarHostState.showSnackbar(ps.comingSoon) }
-                },
-                modifier = Modifier.padding(horizontal = 32.dp),
-                colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = ButtonYellow,
-                    contentColor = OnButtonYellow
-                )
+            // Scrolls only when a very short window or a large font scale cannot hold
+            // every button.
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 32.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(
-                    painterResource(R.drawable.ic_universe_expansion),
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp),
-                    tint = Color.Unspecified
+                PhysicsHubButton(
+                    iconRes = R.drawable.ic_scientific_method,
+                    label = ps.scientificMethod,
+                    onClick = {
+                        scope.launch { snackbarHostState.showSnackbar(ps.comingSoon) }
+                    }
                 )
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    text = ps.fromBeginningToNow,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                PhysicsHubButton(
+                    iconRes = R.drawable.ic_universe_expansion,
+                    label = ps.fromBeginningToNow,
+                    onClick = {
+                        scope.launch { snackbarHostState.showSnackbar(ps.comingSoon) }
+                    }
                 )
             }
         }
@@ -166,6 +172,35 @@ fun PhysicsScreen(
                     Text(s.common.cancel)
                 }
             }
+        )
+    }
+}
+
+@Composable
+private fun PhysicsHubButton(
+    @DrawableRes iconRes: Int,
+    label: String,
+    onClick: () -> Unit
+) {
+    FilledTonalButton(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        colors = ButtonDefaults.filledTonalButtonColors(
+            containerColor = ButtonYellow,
+            contentColor = OnButtonYellow
+        )
+    ) {
+        Icon(
+            painterResource(iconRes),
+            contentDescription = null,
+            modifier = Modifier.size(32.dp),
+            tint = Color.Unspecified
+        )
+        Spacer(Modifier.width(12.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
         )
     }
 }
