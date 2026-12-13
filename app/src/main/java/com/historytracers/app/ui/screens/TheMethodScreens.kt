@@ -97,9 +97,11 @@ const val THE_METHOD_SECTION_ID = "the_method"
 private const val TM_INTRO_ID = "428541af-c37b-4cbd-85c8-249f4fd17412"
 private const val TM_THREE_STEPS_ID = "a43fd9a9-846b-44f9-b40f-719274306aec"
 private const val TM_DESCRIBE_ID = "617f44da-f527-4b7b-aafb-7b4199e8974d"
+private const val TM_PREDICT_ID = "5066a4a8-373b-4d99-aaf6-65c892eb9907"
 private const val TM_ORGANIZE_ID = "b93bf8d7-0210-4875-a091-fb74ac66e753"
 private const val TM_KEEP_OR_REJECT_ID = "7a83a063-8928-4aec-99fb-31805a847a21"
 private const val TM_LIGHT_ROOM_ID = "346fd104-797f-4121-a0bb-09cfb4044062"
+private const val TM_ROOM_KEEP_ID = "cafd0fe6-412b-4915-b09f-1f11fbb6cd42"
 private const val TM_THINKING_ID = "10d3bf4a-238b-409c-a4a7-df8e1a960416"
 private const val TM_CONCLUSION_ID = "ee9aa31e-fa1e-41a6-95cf-b60410b5f50d"
 
@@ -138,6 +140,17 @@ fun TheMethodDescribeScreen(
 }
 
 @Composable
+fun TheMethodPredictScreen(
+    currentScore: Int,
+    onScoreChanged: (Int) -> Unit,
+    onNavigateBack: () -> Unit,
+    onNavigatePrev: () -> Unit,
+    onNavigateNext: () -> Unit
+) {
+    TheMethodContent(TM_PREDICT_ID, currentScore, onScoreChanged, onNavigateBack, onNavigatePrev, onNavigateNext)
+}
+
+@Composable
 fun TheMethodOrganizeScreen(
     currentScore: Int = 0,
     onScoreChanged: (Int) -> Unit = {},
@@ -168,6 +181,17 @@ fun TheMethodLightRoomScreen(
     onNavigateNext: () -> Unit = {}
 ) {
     TheMethodContent(TM_LIGHT_ROOM_ID, currentScore, onScoreChanged, onNavigateBack, onNavigatePrev, onNavigateNext)
+}
+
+@Composable
+fun TheMethodRoomKeepScreen(
+    currentScore: Int,
+    onScoreChanged: (Int) -> Unit,
+    onNavigateBack: () -> Unit,
+    onNavigatePrev: () -> Unit,
+    onNavigateNext: () -> Unit
+) {
+    TheMethodContent(TM_ROOM_KEEP_ID, currentScore, onScoreChanged, onNavigateBack, onNavigatePrev, onNavigateNext)
 }
 
 @Composable
