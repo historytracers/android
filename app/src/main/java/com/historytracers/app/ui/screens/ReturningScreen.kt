@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.historytracers.app.ui.components.HubPreviousButton
 import com.historytracers.app.R
 import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
@@ -354,6 +355,11 @@ fun ReturningScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 32.dp)
                 )
+
+                Spacer(Modifier.height(32.dp))
+
+                // Returns to the parent screen, up to the Knowledge (subject home) screen.
+                HubPreviousButton(onClick = onNavigateBack)
 
                 Spacer(Modifier.height(48.dp))
             }

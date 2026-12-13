@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.historytracers.app.ui.components.HubPreviousButton
 import com.historytracers.app.R
 import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
@@ -96,6 +97,9 @@ fun PhysicsScreen(
                         scope.launch { snackbarHostState.showSnackbar(ps.comingSoon) }
                     }
                 )
+
+                // Returns to the parent screen, up to the Knowledge (subject home) screen.
+                HubPreviousButton(onClick = onNavigateBack)
             }
         }
 

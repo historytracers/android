@@ -297,8 +297,10 @@ private fun IbnAlHaythamContent(
                     },
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // Only the lesson text scrolls; the answer, the navigation buttons and
-                    // the bottom row always keep their own space.
+                    // The text area takes all the free space, so the text is never cut. The
+                    // Yes/No buttons live inside it, right below the question (same pattern as
+                    // every other lesson); the navigation buttons and the bottom row stay at the
+                    // bottom of the screen.
                     Column(
                         modifier = if (shortWindow) {
                             Modifier.fillMaxWidth()
@@ -310,13 +312,17 @@ private fun IbnAlHaythamContent(
                         }
                     ) {
                         IbnAlHaythamTexts(content)
-                    }
-
-                    if (content.answer != null) {
-                        IbnAlHaythamAnswerSection(
-                            content = content,
-                            onAnswered = { points -> award(points) }
-                        )
+                        if (content.answer != null) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                IbnAlHaythamAnswerSection(
+                                    content = content,
+                                    onAnswered = { points -> award(points) }
+                                )
+                            }
+                        }
                     }
 
                     Spacer(Modifier.height(12.dp))
