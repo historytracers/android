@@ -78,7 +78,8 @@ fun ScientificMethodScreen(
     onNavigateBack: () -> Unit = {},
     onNavigateToWhichMethod: () -> Unit = {},
     onNavigateToIbnAlHaytham: () -> Unit = {},
-    onNavigateToTheMethod: () -> Unit = {}
+    onNavigateToTheMethod: () -> Unit = {},
+    onNavigateToPracticingMethod: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = scientificMethodScreenStringsForLanguage(LocalAppLanguage.current)
@@ -92,6 +93,7 @@ fun ScientificMethodScreen(
     val whichMethodDone = WHICH_METHOD_SECTION_ID in completedSections
     val ibnAlHaythamDone = IBN_AL_HAYTHAM_SECTION_ID in completedSections
     val theMethodDone = THE_METHOD_SECTION_ID in completedSections
+    val practicingMethodDone = PRACTICING_METHOD_SECTION_ID in completedSections
 
     Box(modifier = Modifier.fillMaxSize()) {
         Box(
@@ -150,6 +152,20 @@ fun ScientificMethodScreen(
                 ) {
                     Image(
                         painter = painterResource(R.drawable.ic_the_method),
+                        contentDescription = null,
+                        modifier = Modifier.size(HUB_CIRCLE_CONTENT_SIZE)
+                    )
+                }
+
+                // Turns dark once the class conclusion is reached.
+                ScientificMethodCircleButton(
+                    label = xs.practicingMethod,
+                    circleSize = circleSize,
+                    containerColor = if (practicingMethodDone) ButtonYellowDark else ButtonYellow,
+                    onClick = onNavigateToPracticingMethod
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_practicing_method),
                         contentDescription = null,
                         modifier = Modifier.size(HUB_CIRCLE_CONTENT_SIZE)
                     )

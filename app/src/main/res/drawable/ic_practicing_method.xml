@@ -1,0 +1,21 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Practicing Method: a circle and a square, side by side. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- circle -->
+    <path
+        android:fillColor="#4A90C8"
+        android:strokeColor="#2E4A62"
+        android:strokeWidth="4"
+        android:pathData="M8,60 A25,25 0 1,1 58,60 A25,25 0 1,1 8,60 Z" />
+    <!-- square -->
+    <path
+        android:fillColor="#E8604C"
+        android:strokeColor="#2E4A62"
+        android:strokeWidth="4"
+        android:strokeLineJoin="round"
+        android:pathData="M66,36 L112,36 L112,82 L66,82 Z" />
+</vector>

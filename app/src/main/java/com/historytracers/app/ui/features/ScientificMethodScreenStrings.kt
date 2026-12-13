@@ -8,6 +8,7 @@ data class ScientificMethodScreenStrings(
     val whichMethod: String,
     val viewOfIbnAlHaytham: String,
     val theMethod: String,
+    val practicingMethod: String,
     val comingSoon: String,
 )
 
@@ -16,6 +17,7 @@ val EnScientificMethodScreenStrings = ScientificMethodScreenStrings(
     whichMethod = "Which Method?",
     viewOfIbnAlHaytham = "The View of Ibn al-Haytham",
     theMethod = "The Method",
+    practicingMethod = "Practicing Method",
     comingSoon = "New classes are coming soon.",
 )
 
@@ -24,6 +26,7 @@ val PtScientificMethodScreenStrings = ScientificMethodScreenStrings(
     whichMethod = "Qual método?",
     viewOfIbnAlHaytham = "A visão de Ibn al-Haytham",
     theMethod = "O método",
+    practicingMethod = "Praticando o método",
     comingSoon = "Novas aulas estão chegando em breve.",
 )
 
@@ -32,6 +35,7 @@ val EsScientificMethodScreenStrings = ScientificMethodScreenStrings(
     whichMethod = "¿Qué método?",
     viewOfIbnAlHaytham = "La visión de Ibn al-Haytham",
     theMethod = "El método",
+    practicingMethod = "Practicando el método",
     comingSoon = "Pronto habrá nuevas clases.",
 )
 

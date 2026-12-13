@@ -30,7 +30,6 @@ import com.historytracers.app.ui.features.carryingInAdditionScreenStringsForLang
 import com.historytracers.app.ui.features.countingWithBonesScreenStringsForLanguage
 import com.historytracers.app.ui.features.expandingScreenStringsForLanguage
 import com.historytracers.app.ui.features.latestAdditionScreenStringsForLanguage
-import com.historytracers.app.ui.features.oddOrEvenClassScreenStringsForLanguage
 import com.historytracers.app.ui.features.matterAndEnergyScreenStringsForLanguage
 import com.historytracers.app.ui.features.returningWithAbacusScreenStringsForLanguage
 import com.historytracers.app.ui.features.runningAmongNumbersScreenStringsForLanguage
@@ -40,6 +39,7 @@ import com.historytracers.app.ui.features.universeExpansionScreenStringsForLangu
 import com.historytracers.app.ui.features.whichMethodScreenStringsForLanguage
 import com.historytracers.app.ui.features.ibnAlHaythamScreenStringsForLanguage
 import com.historytracers.app.ui.features.theMethodScreenStringsForLanguage
+import com.historytracers.app.ui.features.practicingMethodScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.ButtonYellowDark
 import com.historytracers.app.ui.theme.OnButtonYellow
@@ -136,7 +136,8 @@ fun LatestAdditionScreen(
     onNavigateToReturningWithAbacus: () -> Unit = {},
     onNavigateToWhichMethod: () -> Unit = {},
     onNavigateToIbnAlHaytham: () -> Unit = {},
-    onNavigateToTheMethod: () -> Unit = {}
+    onNavigateToTheMethod: () -> Unit = {},
+    onNavigateToPracticingMethod: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = latestAdditionScreenStringsForLanguage(LocalAppLanguage.current)
@@ -149,19 +150,31 @@ fun LatestAdditionScreen(
     val ues = universeExpansionScreenStringsForLanguage(LocalAppLanguage.current)
     val exs = expandingScreenStringsForLanguage(LocalAppLanguage.current)
     val rwas = returningWithAbacusScreenStringsForLanguage(LocalAppLanguage.current)
-    val ooes = oddOrEvenClassScreenStringsForLanguage(LocalAppLanguage.current)
     val wms = whichMethodScreenStringsForLanguage(LocalAppLanguage.current)
     val iahs = ibnAlHaythamScreenStringsForLanguage(LocalAppLanguage.current)
     val tms = theMethodScreenStringsForLanguage(LocalAppLanguage.current)
+    val pms = practicingMethodScreenStringsForLanguage(LocalAppLanguage.current)
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
     val completedAbacus by preferences.completedAbacusSections.collectAsState(initial = emptySet())
     val completedReturning by preferences.completedReturningSections.collectAsState(initial = emptySet())
     val completedLongDivision by preferences.completedLongDivisionSections.collectAsState(initial = emptySet())
-    val completedWhereAreWeFrom by preferences.completedWhereAreWeFromSections.collectAsState(initial = emptySet())
     val completedScientificMethod by preferences.completedScientificMethodSections.collectAsState(initial = emptySet())
 
     val entries = listOf(
+        LatestAdditionEntry(
+            sectionId = PRACTICING_METHOD_SECTION_ID,
+            label = pms.title,
+            icon = {
+                Image(
+                    painter = painterResource(R.drawable.ic_practicing_method),
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp)
+                )
+            },
+            isCompleted = { PRACTICING_METHOD_SECTION_ID in completedScientificMethod },
+            onNavigate = onNavigateToPracticingMethod
+        ),
         LatestAdditionEntry(
             sectionId = THE_METHOD_SECTION_ID,
             label = tms.title,
@@ -215,20 +228,6 @@ fun LatestAdditionScreen(
             },
             isCompleted = { "returning_with_abacus" in completedAbacus },
             onNavigate = onNavigateToReturningWithAbacus
-        ),
-        LatestAdditionEntry(
-            sectionId = "odd_or_even",
-            label = ooes.title,
-            icon = {
-                Text(
-                    text = "20?",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-            },
-            isCompleted = { "odd_or_even" in completedWhereAreWeFrom },
-            onNavigate = onNavigateToOddOrEvenClass
         ),
     )
 
