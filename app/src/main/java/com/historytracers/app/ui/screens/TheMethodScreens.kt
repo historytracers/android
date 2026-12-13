@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -496,9 +497,11 @@ private fun TheMethodNavigation(
 /** Sources menu on the left and the smile on the right, below the buttons. */
 @Composable
 private fun TheMethodBottomRow(content: SMGameContent, modifier: Modifier = Modifier) {
+    // Opaque like the page, so text scrolling under the fixed Sources/smile row never mixes with it.
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background)
             .padding(start = 4.dp, end = 4.dp, bottom = 4.dp)
     ) {
         content.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->

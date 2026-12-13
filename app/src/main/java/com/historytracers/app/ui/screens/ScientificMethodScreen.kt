@@ -24,6 +24,8 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,11 +35,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,7 +60,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.historytracers.app.ui.components.HubPreviousButton
 import com.historytracers.app.R
+import com.historytracers.app.data.LevelGroupController
 import com.historytracers.app.data.UserPreferences
+import com.historytracers.app.ui.components.observeAllCompleted
+import com.historytracers.app.ui.theme.FlagBlueDark
+import com.historytracers.app.ui.theme.FlagBlueLight
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
@@ -64,7 +72,9 @@ import com.historytracers.app.ui.features.scientificMethodScreenStringsForLangua
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.ButtonYellowDark
 import com.historytracers.app.ui.theme.OnButtonYellow
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Circle size shared with the other hubs (e.g. Who Am I?). */
 private val HUB_CIRCLE_SIZE = 96.dp
@@ -72,14 +82,35 @@ private val HUB_CIRCLE_SIZE = 96.dp
 /** Size of the drawing or symbol inside each circle, as in Who Am I?. */
 private val HUB_CIRCLE_CONTENT_SIZE = 52.dp
 
+/** Level claimed by the Scientific Method "Next Level" flag. */
+private const val SCIENTIFIC_METHOD_LEVEL_ID = "scientific_method"
+
+/** Bonus awarded once when the Scientific Method level is claimed, as in the other hubs. */
+private const val SCIENTIFIC_METHOD_LEVEL_BONUS = 10
+
+/**
+ * Classes the "Next Level" flag waits for: every class of the hub that records completion.
+ */
+private val SCIENTIFIC_METHOD_LEVEL_SECTION_IDS = listOf(
+    WHICH_METHOD_SECTION_ID,
+    IBN_AL_HAYTHAM_SECTION_ID,
+    THE_METHOD_SECTION_ID,
+    PRACTICING_METHOD_SECTION_ID,
+    NOTHING_IS_FOREVER_SECTION_ID
+)
+
 /** Hub of the Scientific Method classes, opened from the Physics screen. */
 @Composable
 fun ScientificMethodScreen(
+    currentScore: Int = 0,
+    onScoreChanged: (Int) -> Unit = {},
+    onNavigateToCongratulation: () -> Unit = {},
     onNavigateBack: () -> Unit = {},
     onNavigateToWhichMethod: () -> Unit = {},
     onNavigateToIbnAlHaytham: () -> Unit = {},
     onNavigateToTheMethod: () -> Unit = {},
-    onNavigateToPracticingMethod: () -> Unit = {}
+    onNavigateToPracticingMethod: () -> Unit = {},
+    onNavigateToNothingIsForever: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = scientificMethodScreenStringsForLanguage(LocalAppLanguage.current)
@@ -94,6 +125,34 @@ fun ScientificMethodScreen(
     val ibnAlHaythamDone = IBN_AL_HAYTHAM_SECTION_ID in completedSections
     val theMethodDone = THE_METHOD_SECTION_ID in completedSections
     val practicingMethodDone = PRACTICING_METHOD_SECTION_ID in completedSections
+    val nothingIsForeverDone = NOTHING_IS_FOREVER_SECTION_ID in completedSections
+
+    // "Next Level" flag: enabled once every class above is completed.
+    val levelController = remember {
+        LevelGroupController(SCIENTIFIC_METHOD_LEVEL_SECTION_IDS, completedSections)
+    }
+    LaunchedEffect(completedSections) {
+        levelController.syncFromPersisted(completedSections)
+    }
+    val levelUnlocked = levelController.observeAllCompleted()
+    val claimedLevels by preferences.claimedLevels.collectAsState(initial = emptySet())
+    val levelClaimed = SCIENTIFIC_METHOD_LEVEL_ID in claimedLevels
+    var claiming by remember { mutableStateOf(false) }
+    val latestCurrentScore by rememberUpdatedState(currentScore)
+
+    fun claimScientificMethodLevel() {
+        if (claiming || levelClaimed) return
+        claiming = true
+        scope.launch {
+            val committed = withContext(NonCancellable) {
+                preferences.claimLevel(SCIENTIFIC_METHOD_LEVEL_ID, SCIENTIFIC_METHOD_LEVEL_BONUS, recordCompletion = true)
+            }
+            claiming = false
+            if (committed != null) {
+                onScoreChanged(maxOf(committed, latestCurrentScore))
+            }
+        }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Box(
@@ -168,6 +227,54 @@ fun ScientificMethodScreen(
                         painter = painterResource(R.drawable.ic_practicing_method),
                         contentDescription = null,
                         modifier = Modifier.size(HUB_CIRCLE_CONTENT_SIZE)
+                    )
+                }
+
+                // Turns dark once the class conclusion is reached.
+                ScientificMethodCircleButton(
+                    label = xs.nothingIsForever,
+                    circleSize = circleSize,
+                    containerColor = if (nothingIsForeverDone) ButtonYellowDark else ButtonYellow,
+                    onClick = onNavigateToNothingIsForever
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_nothing_is_forever),
+                        contentDescription = null,
+                        modifier = Modifier.size(HUB_CIRCLE_CONTENT_SIZE)
+                    )
+                }
+
+                // Next Level: unlocked once all the classes above are completed.
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    FilledIconButton(
+                        onClick = {
+                            claimScientificMethodLevel()
+                            onNavigateToCongratulation()
+                        },
+                        enabled = levelUnlocked,
+                        modifier = Modifier.size(circleSize),
+                        shape = CircleShape,
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = if (levelClaimed) FlagBlueDark else FlagBlueLight,
+                            disabledContainerColor = FlagBlueLight
+                        )
+                    ) {
+                        Icon(
+                            painterResource(R.drawable.ic_flag),
+                            contentDescription = s.common.nextLevel,
+                            modifier = Modifier.size(HUB_CIRCLE_CONTENT_SIZE),
+                            tint = Color.Unspecified
+                        )
+                    }
+
+                    Spacer(Modifier.height(12.dp))
+
+                    Text(
+                        text = s.common.nextLevel,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.widthIn(max = 280.dp)
                     )
                 }
 

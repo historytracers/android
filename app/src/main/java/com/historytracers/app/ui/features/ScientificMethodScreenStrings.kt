@@ -9,6 +9,7 @@ data class ScientificMethodScreenStrings(
     val viewOfIbnAlHaytham: String,
     val theMethod: String,
     val practicingMethod: String,
+    val nothingIsForever: String,
     val comingSoon: String,
 )
 
@@ -18,6 +19,7 @@ val EnScientificMethodScreenStrings = ScientificMethodScreenStrings(
     viewOfIbnAlHaytham = "The View of Ibn al-Haytham",
     theMethod = "The Method",
     practicingMethod = "Practicing Method",
+    nothingIsForever = "Nothing Is Forever",
     comingSoon = "New classes are coming soon.",
 )
 
@@ -27,6 +29,7 @@ val PtScientificMethodScreenStrings = ScientificMethodScreenStrings(
     viewOfIbnAlHaytham = "A visão de Ibn al-Haytham",
     theMethod = "O método",
     practicingMethod = "Praticando o método",
+    nothingIsForever = "Nada é para sempre",
     comingSoon = "Novas aulas estão chegando em breve.",
 )
 
@@ -36,6 +39,7 @@ val EsScientificMethodScreenStrings = ScientificMethodScreenStrings(
     viewOfIbnAlHaytham = "La visión de Ibn al-Haytham",
     theMethod = "El método",
     practicingMethod = "Practicando el método",
+    nothingIsForever = "Nada es para siempre",
     comingSoon = "Pronto habrá nuevas clases.",
 )
 
