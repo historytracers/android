@@ -90,13 +90,9 @@ fun PhysicsScreen(
                     label = ps.scientificMethod,
                     onClick = onNavigateToScientificMethod
                 )
-                PhysicsHubButton(
-                    iconRes = R.drawable.ic_universe_expansion,
-                    label = ps.fromBeginningToNow,
-                    onClick = {
-                        scope.launch { snackbarHostState.showSnackbar(ps.comingSoon) }
-                    }
-                )
+                // "From Beginning to Now" (ic_universe_expansion, ps.fromBeginningToNow) is
+                // hidden for now; its strings and icon are kept so it can be restored by adding
+                // its PhysicsHubButton back here.
 
                 // Returns to the parent screen, up to the Knowledge (subject home) screen.
                 HubPreviousButton(onClick = onNavigateBack)
