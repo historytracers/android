@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -75,6 +76,9 @@ import com.historytracers.common.SMGameFile
 
 /** Smartphone lesson JSON: common/src/smartphone/{lang}/<this id>.json. */
 private const val WM_SMARTPHONE_FILE = "0f579ca4-58e8-4a03-acd3-13175e4ba6ca"
+
+/** Height kept free at the end of the page for the fixed Sources menu and smile. */
+private val LESSON_BOTTOM_ROW_SPACE = 80.dp
 private const val WM_ORIGIN = "https://www.historytracers.org/"
 
 /** Section recorded in [UserPreferences.completedScientificMethodSections]. */
@@ -258,52 +262,37 @@ private fun WhichMethodContent(
                 text = "${s.common.error}: ${s.common.unsupportedContentType}",
                 modifier = Modifier.padding(16.dp)
             )
+            // Same layout as the other lessons: the text, the answer and the buttons share one
+            // scrolling body (the buttons always come after the text and never cover it), and
+            // the Sources menu and the smile stay fixed at the bottom corners. Previous/Next sit
+            // just above the Sources menu.
             else -> BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                // A very short window (landscape, split screen, huge font) cannot hold the
-                // text block next to the buttons: the whole page scrolls instead.
-                val shortWindow = maxHeight < 420.dp
+                val viewportHeight = maxHeight
                 Column(
-                    modifier = if (shortWindow) {
-                        Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
-                    } else {
-                        Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
-                    },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .heightIn(min = viewportHeight)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // The text area takes all the free space, so the text is never cut. The
-                    // Yes/No buttons live inside it, right below the question (same pattern as
-                    // every other lesson); the navigation buttons and the bottom row stay at the
-                    // bottom of the screen.
-                    Column(
-                        modifier = if (shortWindow) {
-                            Modifier.fillMaxWidth()
-                        } else {
-                            Modifier
-                                .fillMaxWidth()
-                                .weight(1f, fill = true)
-                                .verticalScroll(rememberScrollState())
-                        }
-                    ) {
-                        WhichMethodTexts(content)
-                        if (content.answer != null) {
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                WhichMethodAnswerSection(
-                                    content = content,
-                                    onAnswered = { points -> award(points) }
-                                )
-                            }
+                    WhichMethodTexts(content)
+                    if (content.answer != null) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            WhichMethodAnswerSection(
+                                content = content,
+                                onAnswered = { points -> award(points) }
+                            )
                         }
                     }
 
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(24.dp))
+                    // Short screens: the free space goes above the buttons, so Previous/Next always
+                    // sit right above the Sources menu at the bottom, as in the other lessons.
+                    Spacer(Modifier.weight(1f))
 
                     WhichMethodNavigation(
                         onNavigatePrev = onNavigatePrev,
@@ -311,8 +300,15 @@ private fun WhichMethodContent(
                         onNavigateToScientificMethod = onNavigateToScientificMethod
                     )
 
-                    WhichMethodBottomRow(content)
+                    // Room for the Sources menu and the smile, so the end of the page is never
+                    // covered by them.
+                    Spacer(Modifier.height(LESSON_BOTTOM_ROW_SPACE))
                 }
+
+                WhichMethodBottomRow(
+                    content = content,
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                )
             }
         }
     }
@@ -384,8 +380,12 @@ private fun WhichMethodNavigation(
 
 /** Sources menu on the left and the smile on the right, below the buttons. */
 @Composable
-private fun WhichMethodBottomRow(content: SMGameContent) {
-    Box(modifier = Modifier.fillMaxWidth()) {
+private fun WhichMethodBottomRow(content: SMGameContent, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = 4.dp, end = 4.dp, bottom = 4.dp)
+    ) {
         content.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
             WhichMethodSourcesMenu(
                 sources = sources,

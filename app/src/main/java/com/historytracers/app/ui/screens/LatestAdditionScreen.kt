@@ -31,7 +31,6 @@ import com.historytracers.app.ui.features.countingWithBonesScreenStringsForLangu
 import com.historytracers.app.ui.features.expandingScreenStringsForLanguage
 import com.historytracers.app.ui.features.latestAdditionScreenStringsForLanguage
 import com.historytracers.app.ui.features.oddOrEvenClassScreenStringsForLanguage
-import com.historytracers.app.ui.features.practicingMultiplicationWithChosenNumbersStringsForLanguage
 import com.historytracers.app.ui.features.matterAndEnergyScreenStringsForLanguage
 import com.historytracers.app.ui.features.returningWithAbacusScreenStringsForLanguage
 import com.historytracers.app.ui.features.runningAmongNumbersScreenStringsForLanguage
@@ -40,6 +39,7 @@ import com.historytracers.app.ui.features.sharingWithWhomScreenStringsForLanguag
 import com.historytracers.app.ui.features.universeExpansionScreenStringsForLanguage
 import com.historytracers.app.ui.features.whichMethodScreenStringsForLanguage
 import com.historytracers.app.ui.features.ibnAlHaythamScreenStringsForLanguage
+import com.historytracers.app.ui.features.theMethodScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.ButtonYellowDark
 import com.historytracers.app.ui.theme.OnButtonYellow
@@ -135,7 +135,8 @@ fun LatestAdditionScreen(
     onNavigateToMyFirstCube: () -> Unit = {},
     onNavigateToReturningWithAbacus: () -> Unit = {},
     onNavigateToWhichMethod: () -> Unit = {},
-    onNavigateToIbnAlHaytham: () -> Unit = {}
+    onNavigateToIbnAlHaytham: () -> Unit = {},
+    onNavigateToTheMethod: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = latestAdditionScreenStringsForLanguage(LocalAppLanguage.current)
@@ -147,21 +148,33 @@ fun LatestAdditionScreen(
     val swws = sharingWithWhomScreenStringsForLanguage(LocalAppLanguage.current)
     val ues = universeExpansionScreenStringsForLanguage(LocalAppLanguage.current)
     val exs = expandingScreenStringsForLanguage(LocalAppLanguage.current)
-    val cns = practicingMultiplicationWithChosenNumbersStringsForLanguage(LocalAppLanguage.current)
     val rwas = returningWithAbacusScreenStringsForLanguage(LocalAppLanguage.current)
     val ooes = oddOrEvenClassScreenStringsForLanguage(LocalAppLanguage.current)
     val wms = whichMethodScreenStringsForLanguage(LocalAppLanguage.current)
     val iahs = ibnAlHaythamScreenStringsForLanguage(LocalAppLanguage.current)
+    val tms = theMethodScreenStringsForLanguage(LocalAppLanguage.current)
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
     val completedAbacus by preferences.completedAbacusSections.collectAsState(initial = emptySet())
     val completedReturning by preferences.completedReturningSections.collectAsState(initial = emptySet())
     val completedLongDivision by preferences.completedLongDivisionSections.collectAsState(initial = emptySet())
-    val completedMultiplicationTable by preferences.completedMultiplicationTableSections.collectAsState(initial = emptySet())
     val completedWhereAreWeFrom by preferences.completedWhereAreWeFromSections.collectAsState(initial = emptySet())
     val completedScientificMethod by preferences.completedScientificMethodSections.collectAsState(initial = emptySet())
 
     val entries = listOf(
+        LatestAdditionEntry(
+            sectionId = THE_METHOD_SECTION_ID,
+            label = tms.title,
+            icon = {
+                Image(
+                    painter = painterResource(R.drawable.ic_the_method),
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp)
+                )
+            },
+            isCompleted = { THE_METHOD_SECTION_ID in completedScientificMethod },
+            onNavigate = onNavigateToTheMethod
+        ),
         LatestAdditionEntry(
             sectionId = IBN_AL_HAYTHAM_SECTION_ID,
             label = iahs.title,
@@ -216,22 +229,6 @@ fun LatestAdditionScreen(
             },
             isCompleted = { "odd_or_even" in completedWhereAreWeFrom },
             onNavigate = onNavigateToOddOrEvenClass
-        ),
-        LatestAdditionEntry(
-            sectionId = "practicing_multiplication_with_chosen_numbers",
-            label = cns.rulesTitle,
-            icon = {
-                Text(
-                    text = "?\n\u00D7 ?",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-            },
-            isCompleted = {
-                "practicing_multiplication_with_chosen_numbers" in completedMultiplicationTable
-            },
-            onNavigate = onNavigateToChosenNumbers
         ),
     )
 
