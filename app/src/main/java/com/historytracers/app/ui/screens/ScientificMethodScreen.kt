@@ -6,7 +6,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -66,6 +65,12 @@ import com.historytracers.app.ui.theme.ButtonYellowDark
 import com.historytracers.app.ui.theme.OnButtonYellow
 import kotlinx.coroutines.launch
 
+/** Circle size shared with the other hubs (e.g. Who Am I?). */
+private val HUB_CIRCLE_SIZE = 96.dp
+
+/** Size of the drawing or symbol inside each circle, as in Who Am I?. */
+private val HUB_CIRCLE_CONTENT_SIZE = 52.dp
+
 /** Hub of the Scientific Method classes, opened from the Physics screen. */
 @Composable
 fun ScientificMethodScreen(
@@ -86,21 +91,16 @@ fun ScientificMethodScreen(
     val ibnAlHaythamDone = IBN_AL_HAYTHAM_SECTION_ID in completedSections
 
     Box(modifier = Modifier.fillMaxSize()) {
-        BoxWithConstraints(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(top = 64.dp),
             contentAlignment = Alignment.Center
         ) {
-            // The buttons are always stacked vertically, one per line. The circles share the
-            // height left after the labels and gaps, so both fit without scrolling; very
-            // short windows fall back to scrolling at the minimum size.
-            val itemCount = 2
+            // Same circle size as the other hubs (e.g. Who Am I?): 96 dp circles with 52 dp
+            // content, stacked vertically; the page scrolls only on very short windows.
+            val circleSize = HUB_CIRCLE_SIZE
             val itemGap = 24.dp
-            val labelAllowance = 72.dp
-            val circleSize = ((maxHeight - 32.dp - itemGap * (itemCount - 1)) / itemCount - labelAllowance)
-                .coerceAtMost(maxWidth - 48.dp)
-                .coerceIn(80.dp, 156.dp)
 
             Column(
                 modifier = Modifier
@@ -120,7 +120,7 @@ fun ScientificMethodScreen(
                         text = "?",
                         color = OnButtonYellow,
                         fontWeight = FontWeight.Bold,
-                        fontSize = with(LocalDensity.current) { (circleSize * 0.55f).toSp() }
+                        fontSize = with(LocalDensity.current) { HUB_CIRCLE_CONTENT_SIZE.toSp() }
                     )
                 }
 
@@ -134,7 +134,7 @@ fun ScientificMethodScreen(
                     Image(
                         painter = painterResource(R.drawable.ic_eye),
                         contentDescription = null,
-                        modifier = Modifier.size(circleSize * 0.7f)
+                        modifier = Modifier.size(HUB_CIRCLE_CONTENT_SIZE)
                     )
                 }
             }

@@ -83,6 +83,12 @@
   Confirm with `adb shell uiautomator dump` that the navigation buttons and the main interactive element are inside the visible bounds without scrolling.
 - **Whenever a screen's content is added, changed or ported, re-check its responsiveness** — the rule applies to new and existing screens alike, in all three languages.
 
+## Circular Hub Buttons
+
+- **Every circular hub button must use the size already defined in the other hubs (e.g. Who Am I?, First Steps, Abacus): a 96 dp circle (`Modifier.size(96.dp)`, `CircleShape`) with its icon, drawing or symbol at 52 dp inside it.** Never compute the circle size from the screen width or height, and never make one hub's circles bigger or smaller than the others.
+- The icon/drawing must stay inside the circle: size it to 52 dp (e.g. `Icon(..., modifier = Modifier.size(52.dp))`, `Image(painterResource(...), modifier = Modifier.size(52.dp))`, or a 52 sp symbol), not to a fraction of the circle.
+- Stack the buttons vertically, one per line, with the label below each circle; responsiveness comes from the scrolling column on very short windows, not from resizing the circles.
+
 ## Sources Menu
 
 - Every exercise screen (Clap, FeetAndHands, ExercisingAddition, ExercisingMultiplication, etc.) can have a Sources menu in the bottom-left corner.
