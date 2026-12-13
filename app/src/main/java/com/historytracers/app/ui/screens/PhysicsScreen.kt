@@ -55,7 +55,8 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun PhysicsScreen(
-    onNavigateBack: () -> Unit = {}
+    onNavigateBack: () -> Unit = {},
+    onNavigateToScientificMethod: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val ps = physicsScreenStringsForLanguage(LocalAppLanguage.current)
@@ -86,9 +87,7 @@ fun PhysicsScreen(
                 PhysicsHubButton(
                     iconRes = R.drawable.ic_scientific_method,
                     label = ps.scientificMethod,
-                    onClick = {
-                        scope.launch { snackbarHostState.showSnackbar(ps.comingSoon) }
-                    }
+                    onClick = onNavigateToScientificMethod
                 )
                 PhysicsHubButton(
                     iconRes = R.drawable.ic_universe_expansion,

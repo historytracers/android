@@ -151,6 +151,7 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         private val AROUND_THE_WORLD_ADDITION_SECTIONS_KEY = stringSetPreferencesKey("around_the_world_addition_sections")
         private val LONG_DIVISION_SECTIONS_KEY = stringSetPreferencesKey("long_division_sections")
         private val MULTIPLICATION_TABLE_SECTIONS_KEY = stringSetPreferencesKey("multiplication_table_sections")
+        private val SCIENTIFIC_METHOD_SECTIONS_KEY = stringSetPreferencesKey("scientific_method_sections")
         private val CLAIMED_LEVELS_KEY = stringSetPreferencesKey("claimed_levels")
         private val ONBOARDING_COMPLETED_KEY = booleanPreferencesKey("onboarding_completed")
         private val NOTIFICATION_PERMISSION_REQUESTED_KEY =
@@ -248,7 +249,8 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
             MEASURING_SECTIONS_KEY.name, RUNNING_AND_GROWING_SECTIONS_KEY.name,
             WHERE_ARE_WE_FROM_SECTIONS_KEY.name, ANOTHER_WAY_TO_COUNT_SECTIONS_KEY.name,
             AROUND_THE_WORLD_SECTIONS_KEY.name, AROUND_THE_WORLD_ADDITION_SECTIONS_KEY.name,
-            LONG_DIVISION_SECTIONS_KEY.name, MULTIPLICATION_TABLE_SECTIONS_KEY.name, CLAIMED_LEVELS_KEY.name,
+            LONG_DIVISION_SECTIONS_KEY.name, MULTIPLICATION_TABLE_SECTIONS_KEY.name,
+            SCIENTIFIC_METHOD_SECTIONS_KEY.name, CLAIMED_LEVELS_KEY.name,
             SEEN_NEW_HUBS_KEY.name, AWARDED_SCREENS_KEY.name, ARRIVAL_AWARDED_SCREENS_KEY.name,
             SEEN_UI_HINTS_KEY.name
         )
@@ -740,6 +742,18 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         context.dataStore.edit { preferences ->
             preferences[MULTIPLICATION_TABLE_SECTIONS_KEY] =
                 (preferences[MULTIPLICATION_TABLE_SECTIONS_KEY] ?: emptySet()) + section
+        }
+    }
+
+    /** Classes completed inside the Scientific Method hub (Physics subject). */
+    val completedScientificMethodSections: Flow<Set<String>> = context.dataStore.data.map { preferences ->
+        preferences[SCIENTIFIC_METHOD_SECTIONS_KEY] ?: emptySet()
+    }
+
+    suspend fun markScientificMethodSectionCompleted(section: String) {
+        context.dataStore.edit { preferences ->
+            preferences[SCIENTIFIC_METHOD_SECTIONS_KEY] =
+                (preferences[SCIENTIFIC_METHOD_SECTIONS_KEY] ?: emptySet()) + section
         }
     }
 
@@ -1392,6 +1406,7 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         preferences[AROUND_THE_WORLD_ADDITION_SECTIONS_KEY] = emptySet()
         preferences[LONG_DIVISION_SECTIONS_KEY] = emptySet()
         preferences[MULTIPLICATION_TABLE_SECTIONS_KEY] = emptySet()
+        preferences[SCIENTIFIC_METHOD_SECTIONS_KEY] = emptySet()
         preferences[CLAIMED_LEVELS_KEY] = emptySet()
         preferences[AWARDED_SCREENS_KEY] = emptySet()
         preferences[ARRIVAL_AWARDED_SCREENS_KEY] = emptySet()

@@ -4,6 +4,13 @@ package com.historytracers.app.navigation
 sealed class Screen(val route: String) {
     data object Subjects : Screen("subjects")
     data object Physics : Screen("physics")
+    data object ScientificMethod : Screen("scientific_method")
+    data object WhichMethodIntro : Screen("which_method_intro")
+    data object WhichMethodWritten : Screen("which_method_written")
+    data object WhichMethodThinking : Screen("which_method_thinking")
+    data object WhichMethodRecipe : Screen("which_method_recipe")
+    data object WhichMethodAnyoneCanCheck : Screen("which_method_anyone_can_check")
+    data object WhichMethodConclusion : Screen("which_method_conclusion")
     data object Chemistry : Screen("chemistry")
     data object Index : Screen("index")
     data object WhoAmI : Screen("who_am_i")

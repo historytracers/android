@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package com.historytracers.app.ui.features
+
+import androidx.compose.runtime.staticCompositionLocalOf
+
+data class ScientificMethodScreenStrings(
+    val title: String,
+    val whichMethod: String,
+    val comingSoon: String,
+)
+
+val EnScientificMethodScreenStrings = ScientificMethodScreenStrings(
+    title = "Scientific Method",
+    whichMethod = "Which Method?",
+    comingSoon = "New classes are coming soon.",
+)
+
+val PtScientificMethodScreenStrings = ScientificMethodScreenStrings(
+    title = "Método científico",
+    whichMethod = "Qual método?",
+    comingSoon = "Novas aulas estão chegando em breve.",
+)
+
+val EsScientificMethodScreenStrings = ScientificMethodScreenStrings(
+    title = "Método científico",
+    whichMethod = "¿Qué método?",
+    comingSoon = "Pronto habrá nuevas clases.",
+)
+
+val LocalScientificMethodScreenStrings = staticCompositionLocalOf { EnScientificMethodScreenStrings }
+
+fun scientificMethodScreenStringsForLanguage(language: String): ScientificMethodScreenStrings =
+    when (language) {
+        "pt-BR" -> PtScientificMethodScreenStrings
+        "es-ES" -> EsScientificMethodScreenStrings
+        else -> EnScientificMethodScreenStrings
+    }
