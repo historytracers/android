@@ -34,6 +34,8 @@ data class AppCommonStrings(
     val audioErrorMessage: String,
     // One-time explanation shown next to the speaker button the first time it appears.
     val audioHint: String,
+    // One-time explanation shown below the top-bar back arrow the first time it appears.
+    val backHint: String,
     val gotIt: String,
     val resetClasses: String,
     val resetClassesMessage: String,

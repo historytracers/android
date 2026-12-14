@@ -267,7 +267,10 @@ fun ScreenAudioButton(
             )
         }
 
-        if (showHint) {
+        // The back-arrow tip comes first: wait while it is still pending on this screen.
+        val backArrowTipPending = BackArrowHintState.mounted > 0 &&
+            seenHints?.contains(BACK_ARROW_HINT_ID) != true
+        if (showHint && !backArrowTipPending) {
             DropdownMenu(
                 expanded = true,
                 onDismissRequest = { dismissHint() }

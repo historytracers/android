@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.BackArrowIcon
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -302,7 +303,7 @@ fun PracticingMultiplicationYupanaScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             Surface(tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), horizontalArrangement = Arrangement.Start, verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onNavigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = s.common.back) }
+                    IconButton(onClick = onNavigateBack) { BackArrowIcon() }
                     Text(text = ys.multiplyingWithYupana, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 8.dp).weight(1f))
                     ScreenAudioButton(
                         lessonId = MULTIPLYING_YUPANA_SMARTPHONE_FILE,
