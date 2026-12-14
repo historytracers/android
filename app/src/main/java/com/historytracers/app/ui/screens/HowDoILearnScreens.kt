@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.BackArrowIcon
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -345,7 +346,7 @@ private fun HowDoILearnGameContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onNavigateBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = s.common.back)
+                    BackArrowIcon()
                 }
                 AutoSizeTitleText(
                     text = xs.title,

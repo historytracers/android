@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.BackArrowIcon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -160,7 +161,7 @@ fun PracticingMultiplicationWithChosenNumbersRulesScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onNavigateBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = s.common.back)
+                    BackArrowIcon()
                 }
                 AutoSizeTitleText(
                     text = cs.rulesTitle,
@@ -448,7 +449,7 @@ fun PracticingMultiplicationWithChosenNumbersGameScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onNavigateBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = s.common.back)
+                    BackArrowIcon()
                 }
                 AutoSizeTitleText(
                     text = cs.gameTitle,
