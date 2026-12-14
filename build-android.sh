@@ -282,6 +282,18 @@ MAPPING_FILE="app/build/outputs/mapping/release/mapping.txt"
 RELEASE_DIR="app/release"
 RELEASE_AAB="$RELEASE_DIR/historytracers-release.aab"
 RELEASE_MAPPING="$RELEASE_DIR/mapping.txt"
+RELEASE_INFO="$RELEASE_DIR/BUILD-INFO.txt"
+if [ "$DO_RELEASE" -eq 1 ]; then
+    # Never leave an older bundle where it could be uploaded by mistake: remove it
+    # before building, so app/release/ only ever holds the bundle of this run.
+    rm -f "$RELEASE_AAB" "$RELEASE_MAPPING" "$RELEASE_INFO"
+    # The Gradle guard (verifyReleaseSource) compares HEAD with origin/main, so refresh it.
+    echo "=== Fetching origin/main to verify the release is the merged code... ==="
+    if ! git fetch --quiet origin main; then
+        echo "ERROR: git fetch origin main failed; cannot verify the release source." >&2
+        exit 1
+    fi
+fi
 # shellcheck disable=SC2086
 echo "=== Building Android app ($BUILD_TASKS)... ==="
 "$SCRIPT_DIR/gradlew" $BUILD_TASKS
@@ -301,6 +313,13 @@ elif has_release_signing; then
     mkdir -p "$RELEASE_DIR"
     cp -f "$GRADLE_AAB" "$RELEASE_AAB"
     echo "AAB staged (Play Store upload): $RELEASE_AAB"
+    {
+        echo "built: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        echo "commit: $(git rev-parse HEAD)"
+        echo "common: $(git -C common rev-parse HEAD)"
+        grep -E '^[[:space:]]*version(Code|Name)[[:space:]]*=' app/build.gradle.kts | sed -E 's/^[[:space:]]+//'
+    } > "$RELEASE_INFO"
+    echo "Build info (what this bundle contains): $RELEASE_INFO"
     if [ -f "$MAPPING_FILE" ]; then
         cp -f "$MAPPING_FILE" "$RELEASE_MAPPING"
         echo "R8 mapping staged (deobfuscation file): $RELEASE_MAPPING"

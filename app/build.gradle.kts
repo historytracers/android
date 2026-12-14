@@ -39,8 +39,10 @@ android {
         applicationId = "com.historytracers.premath"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.0.5-RC"
+        // Google Play only installs a bundle whose versionCode is higher than the one users
+        // already have: bump it for every upload.
+        versionCode = 10
+        versionName = "1.0.6-RC"
     }
 
     signingConfigs {
@@ -80,6 +82,86 @@ android {
     buildFeatures {
         compose = true
     }
+}
+
+// --- Play release guard ---
+// The release AAB is what Google Play ships to users, so it must be built from exactly
+// the merged code: a clean working tree (no uncommitted or untracked files), the
+// `common` submodule (lessons JSON) at the commit recorded in the repo, and HEAD equal
+// to origin/main. A bundle built from a branch, a stale checkout or an old submodule
+// shows users missing classes and old layouts that the emulator build no longer has.
+// Run `git fetch origin main` first (the build scripts do it with --do-release / -DoRelease).
+// For a local test bundle only, pass "-Pht.allowUnmergedRelease=true" (quoted in PowerShell).
+val allowUnmergedRelease = providers.gradleProperty("ht.allowUnmergedRelease")
+    .map { it.toBoolean() }
+    .orElse(false)
+val repoDir: File = rootProject.projectDir
+val verifyReleaseSource = tasks.register("verifyReleaseSource") {
+    description = "Fails unless the release bundle is built from a clean origin/main checkout."
+    group = "verification"
+    // Always run: the git state is not a declared input, so never reuse an earlier result.
+    outputs.upToDateWhen { false }
+    doNotTrackState("Checks the live git state on every release build.")
+    val allow = allowUnmergedRelease
+    val dir = repoDir
+    doLast {
+        fun git(vararg args: String): Pair<Int, String> {
+            val process = ProcessBuilder(listOf("git") + args)
+                .directory(dir)
+                .redirectErrorStream(true)
+                .start()
+            // trimEnd only: a leading space is meaningful in `git submodule status`.
+            val out = process.inputStream.bufferedReader().readText().trimEnd()
+            return process.waitFor() to out
+        }
+        val problems = mutableListOf<String>()
+        val (statusCode, status) = git("status", "--porcelain", "--ignore-submodules=none")
+        if (statusCode != 0) {
+            problems += "git status failed: $status"
+        } else if (status.isNotEmpty()) {
+            problems += "the working tree has uncommitted or untracked changes:\n$status"
+        }
+        val (subCode, submodules) = git("submodule", "status", "--recursive")
+        if (subCode != 0) {
+            problems += "git submodule status failed: $submodules"
+        } else {
+            submodules.lines().filter { it.isNotBlank() && it[0] != ' ' }.forEach {
+                problems += "submodule not at the commit recorded in the repo " +
+                    "(run `git submodule update --init --recursive`): $it"
+            }
+        }
+        val (headCode, head) = git("rev-parse", "HEAD")
+        val (mainCode, main) = git("rev-parse", "--verify", "--quiet", "origin/main")
+        if (headCode != 0 || mainCode != 0) {
+            problems += "cannot resolve HEAD or origin/main (run `git fetch origin main`)"
+        } else if (head != main) {
+            problems += "HEAD ($head) is not origin/main ($main): check out main, " +
+                "pull the merged code (`git fetch origin main` + `git checkout main` + " +
+                "`git merge --ff-only origin/main`) and build again"
+        }
+        if (problems.isNotEmpty()) {
+            val message = "The release bundle must be built from the merged code " +
+                "(origin/main), so users get exactly what was merged:\n- " +
+                problems.joinToString("\n- ")
+            if (allow.get()) {
+                logger.warn("WARNING (ht.allowUnmergedRelease=true, do NOT upload this bundle): $message")
+            } else {
+                throw GradleException(
+                    "$message\n(For a local test bundle that will not be uploaded, pass " +
+                        "-Pht.allowUnmergedRelease=true.)"
+                )
+            }
+        } else {
+            logger.lifecycle("Release source verified: clean origin/main at $head")
+        }
+    }
+}
+tasks.matching { it.name == "bundleRelease" }.configureEach {
+    dependsOn(verifyReleaseSource)
+}
+// Check first, so a wrong checkout fails in seconds instead of after the R8 build.
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    mustRunAfter(verifyReleaseSource)
 }
 
 dependencies {

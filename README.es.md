@@ -25,7 +25,7 @@ En Windows (PowerShell):
 .\build-android.ps1
 ```
 
-Con `build-android.sh`, el AAB release para Google Play solo se genera, y se copia a `app/release/` cuando las credenciales de firma están configuradas, si pasas `--do-release` (`./build-android.sh --do-release`); sin él, la compilación omite ese paso lento. El script de PowerShell todavía genera el AAB release en cada compilación. Para generar también el APK release, pase las dos opciones (`--release` solo genera únicamente el APK release, sin ningún AAB):
+Con `build-android.sh`, el AAB release para Google Play solo se genera, y se copia a `app/release/` cuando las credenciales de firma están configuradas, si pasas `--do-release` (`./build-android.sh --do-release`, o `.\build-android.ps1 -DoRelease` en PowerShell); sin él, la compilación omite ese paso lento. Para generar también el APK release, pase las dos opciones (`--release` solo genera únicamente el APK release, sin ningún AAB):
 
 ```sh
 ./build-android.sh --release --do-release      # Linux, macOS, Git Bash / MSYS2
@@ -34,7 +34,7 @@ Con `build-android.sh`, el AAB release para Google Play solo se genera, y se cop
 En Windows (PowerShell):
 
 ```powershell
-.\build-android.ps1 -Release
+.\build-android.ps1 -Release -DoRelease
 ```
 
 O abra el proyecto en Android Studio y sincronice Gradle.
@@ -53,9 +53,11 @@ La misma compilación también genera el App Bundle (AAB) en:
 app/build/outputs/bundle/debug/historytracers-debug.aab
 ```
 
-Una compilación release con las dos opciones (`./build-android.sh --release --do-release`, o `.\build-android.ps1 -Release`) genera los dos artefactos release: `app/build/outputs/apk/release/historytracers-release.apk` y `app/build/outputs/bundle/release/historytracers-release.aab`. `--release` solo genera únicamente el APK release; `--do-release` solo genera el APK y el AAB de debug más el AAB release. Suba el AAB a Google Play; siga usando el APK para instalaciones directas en dispositivos, ya que los archivos AAB no se pueden instalar directamente con `adb install`.
+Una compilación release con las dos opciones (`./build-android.sh --release --do-release`, o `.\build-android.ps1 -Release -DoRelease`) genera los dos artefactos release: `app/build/outputs/apk/release/historytracers-release.apk` y `app/build/outputs/bundle/release/historytracers-release.aab`. `--release` (`-Release`) solo genera únicamente el APK release; `--do-release` (`-DoRelease`) solo genera el APK y el AAB de debug más el AAB release. Suba el AAB a Google Play; siga usando el APK para instalaciones directas en dispositivos, ya que los archivos AAB no se pueden instalar directamente con `adb install`.
 
-Después de una compilación exitosa con `--do-release`, el AAB release y el archivo de mapeo de R8 también se copian a `app/release/` (`historytracers-release.aab` y `mapping.txt`), listos para el envío en Play Console. Esta copia solo ocurre cuando la firma release está configurada, mediante `keystore.properties` en la raíz del proyecto (claves `ht.store.file`, `ht.store.password`, `ht.key.alias`, `ht.key.password`) o las variables de entorno `HT_*` equivalentes; de lo contrario, el bundle queda sin firmar y solo se muestra la ruta generada por Gradle.
+Después de una compilación exitosa con `--do-release` (`-DoRelease`), el AAB release y el archivo de mapeo de R8 también se copian a `app/release/` (`historytracers-release.aab` y `mapping.txt`), listos para el envío en Play Console. Esta copia solo ocurre cuando la firma release está configurada, mediante `keystore.properties` en la raíz del proyecto (claves `ht.store.file`, `ht.store.password`, `ht.key.alias`, `ht.key.password`) o las variables de entorno `HT_*` equivalentes; de lo contrario, el bundle queda sin firmar y solo se muestra la ruta generada por Gradle.
+
+El AAB release es lo que Google Play entrega a los usuarios, por eso solo se puede generar a partir del código fusionado: `bundleRelease` ejecuta la verificación Gradle `verifyReleaseSource`, que falla a menos que el árbol de trabajo esté limpio (sin archivos sin commit o sin seguimiento), el submódulo `common` esté en el commit registrado en el repositorio y `HEAD` sea `origin/main` (los scripts ejecutan `git fetch origin main` antes). Antes de compilar, los scripts borran los archivos copiados anteriormente, para que `app/release/` nunca contenga un bundle antiguo, y escriben `app/release/BUILD-INFO.txt` con el commit, el commit de `common` y el `versionCode`/`versionName` del bundle copiado. Aumente el `versionCode` en `app/build.gradle.kts` antes de cada envío: Google Play solo actualiza los dispositivos a un `versionCode` mayor. Para un bundle de prueba local que no se enviará, pase `"-Pht.allowUnmergedRelease=true"` a Gradle (entre comillas, para que PowerShell no divida el argumento).
 
 Instálelo en un dispositivo o emulador conectado:
 
