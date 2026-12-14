@@ -90,7 +90,7 @@ android {
 // `common` submodule (lessons JSON) at the commit recorded in the repo, and HEAD equal
 // to origin/main. A bundle built from a branch, a stale checkout or an old submodule
 // shows users missing classes and old layouts that the emulator build no longer has.
-// Run `git fetch origin main` first (the build scripts do it with --do-release / -DoRelease).
+// Run `git fetch origin main` first (the build scripts do it with --release / -DoRelease).
 // For a local test bundle only, pass "-Pht.allowUnmergedRelease=true" (quoted in PowerShell).
 val allowUnmergedRelease = providers.gradleProperty("ht.allowUnmergedRelease")
     .map { it.toBoolean() }

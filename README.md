@@ -25,10 +25,10 @@ On Windows (PowerShell):
 .\build-android.ps1
 ```
 
-With `build-android.sh`, the release AAB for Google Play is built, and staged in `app/release/` when release signing credentials are configured, only when you pass `--do-release` (`./build-android.sh --do-release`, or `.\build-android.ps1 -DoRelease` in PowerShell); without it the build skips that slow step. For the release APK as well, pass both options (`--release` alone builds only the release APK, without any AAB):
+By default `build-android.sh` builds only the debug APK, used to install and debug the app on a device or emulator. Pass `--release` to build only the release sent to Google Play: the release AAB, staged in `app/release/` when release signing credentials are configured (in PowerShell, pass `-DoRelease` to `build-android.ps1`):
 
 ```sh
-./build-android.sh --release --do-release      # Linux, macOS, Git Bash / MSYS2
+./build-android.sh --release      # Linux, macOS, Git Bash / MSYS2
 ```
 
 On Windows (PowerShell):
@@ -47,15 +47,15 @@ After a successful build, the APK is produced at:
 app/build/outputs/apk/debug/historytracers-debug.apk
 ```
 
-The same build also produces the App Bundle (AAB) at:
+The default PowerShell build also produces the debug App Bundle (AAB) at:
 
 ```sh
 app/build/outputs/bundle/debug/historytracers-debug.aab
 ```
 
-A release build with both options (`./build-android.sh --release --do-release`, or `.\build-android.ps1 -Release -DoRelease`) produces both release artifacts: `app/build/outputs/apk/release/historytracers-release.apk` and `app/build/outputs/bundle/release/historytracers-release.aab`. `--release` (`-Release`) alone produces only the release APK; `--do-release` (`-DoRelease`) alone produces the debug APK and AAB plus the release AAB. Upload the AAB to Google Play; keep using the APK for direct device installs, since AAB files cannot be installed with `adb install` directly.
+`./build-android.sh --release` produces only the Google Play release: `app/build/outputs/bundle/release/historytracers-release.aab`. `.\build-android.ps1 -Release -DoRelease` produces both release artifacts: `app/build/outputs/apk/release/historytracers-release.apk` and `app/build/outputs/bundle/release/historytracers-release.aab`. In PowerShell, `-Release` alone produces only the release APK, and `-DoRelease` alone produces the debug APK and AAB plus the release AAB. At the end of every run, `build-android.sh` prints the version it generated (`versionName` and `versionCode` from `app/build.gradle.kts`). Upload the AAB to Google Play; keep using the APK for direct device installs, since AAB files cannot be installed with `adb install` directly.
 
-After a successful build with `--do-release` (`-DoRelease`), the release AAB and the R8 mapping file are also copied to `app/release/` (`historytracers-release.aab` and `mapping.txt`), ready for the Play Console upload. This staging only happens when release signing is configured, through `keystore.properties` in the project root (keys `ht.store.file`, `ht.store.password`, `ht.key.alias`, `ht.key.password`) or the equivalent `HT_*` environment variables; otherwise the bundle is unsigned and only the Gradle output path is reported.
+After a successful build with `--release` (`-DoRelease` in PowerShell), the release AAB and the R8 mapping file are also copied to `app/release/` (`historytracers-release.aab` and `mapping.txt`), ready for the Play Console upload. This staging only happens when release signing is configured, through `keystore.properties` in the project root (keys `ht.store.file`, `ht.store.password`, `ht.key.alias`, `ht.key.password`) or the equivalent `HT_*` environment variables; otherwise the bundle is unsigned and only the Gradle output path is reported.
 
 The release AAB is what Google Play ships to users, so it can only be built from the merged code: `bundleRelease` runs the `verifyReleaseSource` Gradle check, which fails unless the working tree is clean (no uncommitted or untracked files), the `common` submodule is at the commit recorded in the repository, and `HEAD` is `origin/main` (the scripts run `git fetch origin main` first). Before building, the scripts delete the previously staged files, so `app/release/` never holds an old bundle, and they write `app/release/BUILD-INFO.txt` with the commit, the `common` commit and the `versionCode`/`versionName` of the staged bundle. Raise `versionCode` in `app/build.gradle.kts` before every upload: Google Play only updates devices to a higher `versionCode`. For a local test bundle that will not be uploaded, pass `"-Pht.allowUnmergedRelease=true"` to Gradle (quoted, so PowerShell keeps it whole).
 
