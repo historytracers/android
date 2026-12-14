@@ -31,6 +31,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.historytracers.app.ui.components.GameWithReturnButton
+import com.historytracers.app.ui.components.ReturnHub
 import com.historytracers.app.data.DriveSyncError
 import com.historytracers.app.data.DriveSyncManager
 import com.historytracers.app.data.DriveSyncResult
@@ -2514,11 +2516,13 @@ fun AppNavigation() {
                         )
                     }
                     composable(Screen.GreaterOrSmallerGame.route) {
-                        GreaterOrSmallerGameScreen(
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore },
-                            onNavigateBack = { navController.popBackToOrigin(Screen.LatestAddition.route, Screen.Measuring.route, fallback = Screen.Measuring.route) }
-                        )
+                        GameReturn(navController, ReturnHub.Measuring, Screen.Measuring.route) {
+                            GreaterOrSmallerGameScreen(
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore },
+                                onNavigateBack = { navController.popBackToOrigin(Screen.LatestAddition.route, Screen.Measuring.route, fallback = Screen.Measuring.route) }
+                            )
+                        }
                     }
                     composable(Screen.MeasuringOneDirectionIntro.route) {
                         MeasuringOneDirectionIntroScreen(
@@ -2998,43 +3002,49 @@ fun AppNavigation() {
                         )
                     }
                     composable(Screen.PracticingSubtraction.route) {
-                        PracticingSubtractionScreen(
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore },
-                            onNavigateBack = {
-                                navController.popBackToOrigin(
-                                    Screen.LatestAddition.route,
-                                    Screen.Returning.route,
-                                    fallback = Screen.Returning.route
-                                )
-                            }
-                        )
+                        GameReturn(navController, ReturnHub.Returning, Screen.Returning.route) {
+                            PracticingSubtractionScreen(
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore },
+                                onNavigateBack = {
+                                    navController.popBackToOrigin(
+                                        Screen.LatestAddition.route,
+                                        Screen.Returning.route,
+                                        fallback = Screen.Returning.route
+                                    )
+                                }
+                            )
+                        }
                     }
                     composable(Screen.PracticingSubtractionTyped.route) {
-                        PracticingSubtractionTypedScreen(
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore },
-                            onNavigateBack = {
-                                navController.popBackToOrigin(
-                                    Screen.LatestAddition.route,
-                                    Screen.Returning.route,
-                                    fallback = Screen.Returning.route
-                                )
-                            }
-                        )
+                        GameReturn(navController, ReturnHub.Returning, Screen.Returning.route) {
+                            PracticingSubtractionTypedScreen(
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore },
+                                onNavigateBack = {
+                                    navController.popBackToOrigin(
+                                        Screen.LatestAddition.route,
+                                        Screen.Returning.route,
+                                        fallback = Screen.Returning.route
+                                    )
+                                }
+                            )
+                        }
                     }
                     composable(Screen.PracticingSubtractionChosen.route) {
-                        PracticingSubtractionChosenScreen(
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore },
-                            onNavigateBack = {
-                                navController.popBackToOrigin(
-                                    Screen.LatestAddition.route,
-                                    Screen.Returning.route,
-                                    fallback = Screen.Returning.route
-                                )
-                            }
-                        )
+                        GameReturn(navController, ReturnHub.Returning, Screen.Returning.route) {
+                            PracticingSubtractionChosenScreen(
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore },
+                                onNavigateBack = {
+                                    navController.popBackToOrigin(
+                                        Screen.LatestAddition.route,
+                                        Screen.Returning.route,
+                                        fallback = Screen.Returning.route
+                                    )
+                                }
+                            )
+                        }
                     }
                     composable(Screen.WalkingBackwardsIntro.route) {
                         WalkingBackwardsIntroScreen(
@@ -6206,18 +6216,20 @@ fun AppNavigation() {
                         )
                     }
                     composable(Screen.TheResultIs.route) {
-                        TheResultIsScreen(
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore },
-                            onNavigateBack = {
-                                if (!navController.popBackStack(Screen.RunningAndGrowing.route, false)) {
-                                    navController.navigate(Screen.RunningAndGrowing.route) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
+                        GameReturn(navController, ReturnHub.RunningAndGrowing, Screen.RunningAndGrowing.route) {
+                            TheResultIsScreen(
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore },
+                                onNavigateBack = {
+                                    if (!navController.popBackStack(Screen.RunningAndGrowing.route, false)) {
+                                        navController.navigate(Screen.RunningAndGrowing.route) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     }
                                 }
-                            }
-                        )
+                            )
+                        }
                     }
                     composable(Screen.InversionIntro.route) {
                         InversionIntroScreen(
@@ -7541,60 +7553,68 @@ fun AppNavigation() {
                         )
                     }
                     composable(Screen.SequenceGameOrders.route) {
-                        SequenceGameOrdersScreen(
-                            onNavigateBack = {
-                                if (!navController.popBackStack(Screen.FirstSteps.route, false)) {
-                                    navController.navigate(Screen.FirstSteps.route) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
+                        GameReturn(navController, ReturnHub.FirstSteps, Screen.FirstSteps.route) {
+                            SequenceGameOrdersScreen(
+                                onNavigateBack = {
+                                    if (!navController.popBackStack(Screen.FirstSteps.route, false)) {
+                                        navController.navigate(Screen.FirstSteps.route) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     }
-                                }
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.SequenceGame.route) {
-                        SequenceGameScreen(
-                            onNavigateBack = {
-                                if (!navController.popBackStack(Screen.FirstSteps.route, false)) {
-                                    navController.navigate(Screen.FirstSteps.route) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
+                        GameReturn(navController, ReturnHub.FirstSteps, Screen.FirstSteps.route) {
+                            SequenceGameScreen(
+                                onNavigateBack = {
+                                    if (!navController.popBackStack(Screen.FirstSteps.route, false)) {
+                                        navController.navigate(Screen.FirstSteps.route) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     }
-                                }
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.SequenceGameFamilies.route) {
-                        SequenceGameFamiliesScreen(
-                            onNavigateBack = {
-                                if (!navController.popBackStack(Screen.FirstSteps.route, false)) {
-                                    navController.navigate(Screen.FirstSteps.route) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
+                        GameReturn(navController, ReturnHub.FirstSteps, Screen.FirstSteps.route) {
+                            SequenceGameFamiliesScreen(
+                                onNavigateBack = {
+                                    if (!navController.popBackStack(Screen.FirstSteps.route, false)) {
+                                        navController.navigate(Screen.FirstSteps.route) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     }
-                                }
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.BuildingGame.route) {
-                        BuildingGameScreen(
-                            onNavigateBack = {
-                                if (!navController.popBackStack(Screen.FirstSteps.route, false)) {
-                                    navController.navigate(Screen.FirstSteps.route) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
+                        GameReturn(navController, ReturnHub.FirstSteps, Screen.FirstSteps.route) {
+                            BuildingGameScreen(
+                                onNavigateBack = {
+                                    if (!navController.popBackStack(Screen.FirstSteps.route, false)) {
+                                        navController.navigate(Screen.FirstSteps.route) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     }
-                                }
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.Socrates.route) {
                         SocratesPhilosophyScreen(
@@ -9497,18 +9517,20 @@ fun AppNavigation() {
                         )
                     }
                     composable(Screen.PracticingAdditionYupana.route) {
-                        PracticingAdditionYupanaScreen(
-                            onNavigateBack = {
-                                if (!navController.popBackStack(Screen.Yupana.route, false)) {
-                                    navController.navigate(Screen.Yupana.route) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
+                        GameReturn(navController, ReturnHub.Yupana, Screen.Yupana.route) {
+                            PracticingAdditionYupanaScreen(
+                                onNavigateBack = {
+                                    if (!navController.popBackStack(Screen.Yupana.route, false)) {
+                                        navController.navigate(Screen.Yupana.route) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     }
-                                }
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.QuipuOnTheYupanaIntro.route) {
                         QuipuOnTheYupanaIntroScreen(
@@ -10193,72 +10215,82 @@ fun AppNavigation() {
                         )
                     }
                     composable(Screen.PracticingMultiplicationYupana.route) {
-                        PracticingMultiplicationYupanaScreen(
-                            onNavigateBack = {
-                                navController.popBackToOrigin(
-                                    Screen.LatestAddition.route,
-                                    Screen.Yupana.route,
-                                    fallback = Screen.Yupana.route
-                                )
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                        GameReturn(navController, ReturnHub.Yupana, Screen.Yupana.route) {
+                            PracticingMultiplicationYupanaScreen(
+                                onNavigateBack = {
+                                    navController.popBackToOrigin(
+                                        Screen.LatestAddition.route,
+                                        Screen.Yupana.route,
+                                        fallback = Screen.Yupana.route
+                                    )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.PracticingSubtractionYupana.route) {
-                        PracticingSubtractionYupanaScreen(
-                            onNavigateBack = {
-                                navController.popBackToOrigin(
-                                    Screen.LatestAddition.route,
-                                    Screen.Yupana.route,
-                                    fallback = Screen.Yupana.route
-                                )
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                        GameReturn(navController, ReturnHub.Yupana, Screen.Yupana.route) {
+                            PracticingSubtractionYupanaScreen(
+                                onNavigateBack = {
+                                    navController.popBackToOrigin(
+                                        Screen.LatestAddition.route,
+                                        Screen.Yupana.route,
+                                        fallback = Screen.Yupana.route
+                                    )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.SorobanWriting.route) {
-                        SorobanWritingScreen(
-                            onNavigateBack = {
-                                if (!navController.popBackStack(Screen.AnotherWayToCount.route, false)) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
+                        GameReturn(navController, ReturnHub.AnotherWayToCount, Screen.AnotherWayToCount.route) {
+                            SorobanWritingScreen(
+                                onNavigateBack = {
+                                    if (!navController.popBackStack(Screen.AnotherWayToCount.route, false)) {
+                                        navController.navigate(Screen.AnotherWayToCount.route) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     }
-                                }
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.SuanpanWriting.route) {
-                        SuanpanWritingScreen(
-                            onNavigateBack = {
-                                if (!navController.popBackStack(Screen.AnotherWayToCount.route, false)) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
+                        GameReturn(navController, ReturnHub.AnotherWayToCount, Screen.AnotherWayToCount.route) {
+                            SuanpanWritingScreen(
+                                onNavigateBack = {
+                                    if (!navController.popBackStack(Screen.AnotherWayToCount.route, false)) {
+                                        navController.navigate(Screen.AnotherWayToCount.route) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     }
-                                }
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.SchyotyWriting.route) {
-                        SchyotyWritingScreen(
-                            onNavigateBack = {
-                                if (!navController.popBackStack(Screen.AnotherWayToCount.route, false)) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
+                        GameReturn(navController, ReturnHub.AnotherWayToCount, Screen.AnotherWayToCount.route) {
+                            SchyotyWritingScreen(
+                                onNavigateBack = {
+                                    if (!navController.popBackStack(Screen.AnotherWayToCount.route, false)) {
+                                        navController.navigate(Screen.AnotherWayToCount.route) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     }
-                                }
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.LargeNumbersWritingIntro.route) {
                         LargeNumbersWritingIntroScreen(
@@ -10431,17 +10463,19 @@ fun AppNavigation() {
                         )
                     }
                     composable(Screen.Calculi.route) {
-                        CalculiScreen(
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore },
-                            onNavigateBack = {
-                                navController.popBackToOrigin(
-                                    Screen.LatestAddition.route,
-                                    Screen.AnotherWayToCount.route,
-                                    fallback = Screen.AnotherWayToCount.route
-                                )
-                            }
-                        )
+                        GameReturn(navController, ReturnHub.AnotherWayToCount, Screen.AnotherWayToCount.route) {
+                            CalculiScreen(
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore },
+                                onNavigateBack = {
+                                    navController.popBackToOrigin(
+                                        Screen.LatestAddition.route,
+                                        Screen.AnotherWayToCount.route,
+                                        fallback = Screen.AnotherWayToCount.route
+                                    )
+                                }
+                            )
+                        }
                     }
                     composable(Screen.AroundTheWorldIntro.route) {
                         AroundTheWorldIntroScreen(
@@ -10984,106 +11018,120 @@ fun AppNavigation() {
                         )
                     }
                     composable(Screen.Clap.route) {
-                        ClapScreen(
-                            skinColor = skinColor,
-                            onNavigateBack = {
-                                if (!navController.popBackStack(Screen.Workout.route, false)) {
-                                    navController.navigate(Screen.Workout.route) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
+                        GameReturn(navController, ReturnHub.Workout, Screen.Workout.route) {
+                            ClapScreen(
+                                skinColor = skinColor,
+                                onNavigateBack = {
+                                    if (!navController.popBackStack(Screen.Workout.route, false)) {
+                                        navController.navigate(Screen.Workout.route) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     }
-                                }
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.FeetAndHands.route) {
-                        FeetAndHandsScreen(
-                            skinColor = skinColor,
-                            onNavigateBack = {
-                                if (!navController.popBackStack(Screen.Workout.route, false)) {
-                                    navController.navigate(Screen.Workout.route) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
+                        GameReturn(navController, ReturnHub.Workout, Screen.Workout.route) {
+                            FeetAndHandsScreen(
+                                skinColor = skinColor,
+                                onNavigateBack = {
+                                    if (!navController.popBackStack(Screen.Workout.route, false)) {
+                                        navController.navigate(Screen.Workout.route) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     }
-                                }
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.ExercisingAddition.route) {
-                        ExercisingAdditionScreen(
-                            skinColor = skinColor,
-                            onNavigateBack = {
-                                if (!navController.popBackStack(Screen.Workout.route, false)) {
-                                    navController.navigate(Screen.Workout.route) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
+                        GameReturn(navController, ReturnHub.Workout, Screen.Workout.route) {
+                            ExercisingAdditionScreen(
+                                skinColor = skinColor,
+                                onNavigateBack = {
+                                    if (!navController.popBackStack(Screen.Workout.route, false)) {
+                                        navController.navigate(Screen.Workout.route) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     }
-                                }
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.Relationship.route) {
-                        RelationshipScreen(
-                            skinColor = skinColor,
-                            onNavigateBack = {
-                                if (!navController.popBackStack(Screen.Workout.route, false)) {
-                                    navController.navigate(Screen.Workout.route) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
+                        GameReturn(navController, ReturnHub.Workout, Screen.Workout.route) {
+                            RelationshipScreen(
+                                skinColor = skinColor,
+                                onNavigateBack = {
+                                    if (!navController.popBackStack(Screen.Workout.route, false)) {
+                                        navController.navigate(Screen.Workout.route) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     }
-                                }
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.ExercisingMultiplicationL2.route) {
-                        ExercisingMultiplicationL2Screen(
-                            skinColor = skinColor,
-                            onNavigateBack = {
-                                if (!navController.popBackStack(Screen.Workout.route, false)) {
-                                    navController.navigate(Screen.Workout.route) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
+                        GameReturn(navController, ReturnHub.Workout, Screen.Workout.route) {
+                            ExercisingMultiplicationL2Screen(
+                                skinColor = skinColor,
+                                onNavigateBack = {
+                                    if (!navController.popBackStack(Screen.Workout.route, false)) {
+                                        navController.navigate(Screen.Workout.route) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     }
-                                }
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.PracticingAddition.route) {
-                        PracticingAdditionScreen(
-                            onNavigateBack = {
-                                if (!navController.popBackStack(Screen.Abacus.route, false)) {
-                                    navController.navigate(Screen.Abacus.route) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
+                        GameReturn(navController, ReturnHub.Abacus, Screen.Abacus.route) {
+                            PracticingAdditionScreen(
+                                onNavigateBack = {
+                                    if (!navController.popBackStack(Screen.Abacus.route, false)) {
+                                        navController.navigate(Screen.Abacus.route) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     }
-                                }
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.MultiplicationTableWithAbacus.route) {
-                        MultiplicationTableWithAbacusScreen(
-                            onNavigateBack = {
-                                navController.popBackToOrigin(
-                                    Screen.Abacus.route,
-                                    Screen.Index.route,
-                                    fallback = Screen.Index.route
-                                )
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                        GameReturn(navController, ReturnHub.Abacus, Screen.Abacus.route) {
+                            MultiplicationTableWithAbacusScreen(
+                                onNavigateBack = {
+                                    navController.popBackToOrigin(
+                                        Screen.Abacus.route,
+                                        Screen.Index.route,
+                                        fallback = Screen.Index.route
+                                    )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.MultiplicationTableHub.route) {
                         MultiplicationTableHubScreen(
@@ -12820,74 +12868,84 @@ fun AppNavigation() {
                         )
                     }
                     composable(Screen.MultiplyingWithAbacus.route) {
-                        MultiplyingWithAbacusScreen(
-                            onNavigateBack = {
-                                if (!navController.popBackStack(Screen.Abacus.route, false)) {
-                                    navController.navigate(Screen.Abacus.route) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
+                        GameReturn(navController, ReturnHub.Abacus, Screen.Abacus.route) {
+                            MultiplyingWithAbacusScreen(
+                                onNavigateBack = {
+                                    if (!navController.popBackStack(Screen.Abacus.route, false)) {
+                                        navController.navigate(Screen.Abacus.route) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     }
-                                }
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.MultiplyingWithAbacusLevel2.route) {
-                        MultiplyingWithAbacusLevel2Screen(
-                            onNavigateBack = {
-                                if (!navController.popBackStack(Screen.Abacus.route, false)) {
-                                    navController.navigate(Screen.Abacus.route) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
+                        GameReturn(navController, ReturnHub.Abacus, Screen.Abacus.route) {
+                            MultiplyingWithAbacusLevel2Screen(
+                                onNavigateBack = {
+                                    if (!navController.popBackStack(Screen.Abacus.route, false)) {
+                                        navController.navigate(Screen.Abacus.route) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     }
-                                }
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.MultiplyingWithoutLimits.route) {
-                        MultiplyingWithoutLimitsScreen(
-                            onNavigateBack = {
-                                if (!navController.popBackStack(Screen.Abacus.route, false)) {
-                                    navController.navigate(Screen.Abacus.route) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
+                        GameReturn(navController, ReturnHub.Abacus, Screen.Abacus.route) {
+                            MultiplyingWithoutLimitsScreen(
+                                onNavigateBack = {
+                                    if (!navController.popBackStack(Screen.Abacus.route, false)) {
+                                        navController.navigate(Screen.Abacus.route) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     }
-                                }
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.Carrying.route) {
-                        CarryingScreen(
-                            onNavigateBack = {
-                                if (!navController.popBackStack(Screen.Abacus.route, false)) {
-                                    navController.navigate(Screen.Abacus.route) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
+                        GameReturn(navController, ReturnHub.Abacus, Screen.Abacus.route) {
+                            CarryingScreen(
+                                onNavigateBack = {
+                                    if (!navController.popBackStack(Screen.Abacus.route, false)) {
+                                        navController.navigate(Screen.Abacus.route) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     }
-                                }
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.SubtractingWithAbacus.route) {
-                        SubtractingWithAbacusScreen(
-                            onNavigateBack = {
-                                if (!navController.popBackStack(Screen.Abacus.route, false)) {
-                                    navController.navigate(Screen.Abacus.route) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
+                        GameReturn(navController, ReturnHub.Abacus, Screen.Abacus.route) {
+                            SubtractingWithAbacusScreen(
+                                onNavigateBack = {
+                                    if (!navController.popBackStack(Screen.Abacus.route, false)) {
+                                        navController.navigate(Screen.Abacus.route) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     }
-                                }
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.ReturningWithAbacusIntro.route) {
                         ReturningWithAbacusIntroScreen(
@@ -13032,46 +13090,52 @@ fun AppNavigation() {
                         )
                     }
                     composable(Screen.AddingWithAbacus.route) {
-                        AddingWithAbacusScreen(
-                            onNavigateBack = {
-                                if (!navController.popBackStack(Screen.Abacus.route, false)) {
-                                    navController.navigate(Screen.Abacus.route) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
+                        GameReturn(navController, ReturnHub.Abacus, Screen.Abacus.route) {
+                            AddingWithAbacusScreen(
+                                onNavigateBack = {
+                                    if (!navController.popBackStack(Screen.Abacus.route, false)) {
+                                        navController.navigate(Screen.Abacus.route) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     }
-                                }
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.ComplementToTen.route) {
-                        ComplementToTenScreen(
-                            onNavigateBack = {
-                                if (!navController.popBackStack(Screen.Abacus.route, false)) {
-                                    navController.navigate(Screen.Abacus.route) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
+                        GameReturn(navController, ReturnHub.Abacus, Screen.Abacus.route) {
+                            ComplementToTenScreen(
+                                onNavigateBack = {
+                                    if (!navController.popBackStack(Screen.Abacus.route, false)) {
+                                        navController.navigate(Screen.Abacus.route) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     }
-                                }
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.AddingLargeNumbers.route) {
-                        AddingLargeNumbersScreen(
-                            onNavigateBack = {
-                                if (!navController.popBackStack(Screen.Abacus.route, false)) {
-                                    navController.navigate(Screen.Abacus.route) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
+                        GameReturn(navController, ReturnHub.Abacus, Screen.Abacus.route) {
+                            AddingLargeNumbersScreen(
+                                onNavigateBack = {
+                                    if (!navController.popBackStack(Screen.Abacus.route, false)) {
+                                        navController.navigate(Screen.Abacus.route) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
                                     }
-                                }
-                            },
-                            currentScore = counter,
-                            onScoreChanged = { newScore -> counter = newScore }
-                        )
+                                },
+                                currentScore = counter,
+                                onScoreChanged = { newScore -> counter = newScore }
+                            )
+                        }
                     }
                     composable(Screen.Congratulation.route) {
                         CongratulationScreen(
@@ -13120,4 +13184,41 @@ private fun NavController.popOrNavigateTo(route: String) {
     if (!popBackStack(route, false)) {
         navigate(route) { launchSingleTop = true }
     }
+}
+
+/** Screens a single-screen game can be opened from, with the label of their return button. */
+private val gameOriginHubs = mapOf(
+    Screen.FirstSteps.route to ReturnHub.FirstSteps,
+    Screen.Workout.route to ReturnHub.Workout,
+    Screen.Abacus.route to ReturnHub.Abacus,
+    Screen.Yupana.route to ReturnHub.Yupana,
+    Screen.Returning.route to ReturnHub.Returning,
+    Screen.Measuring.route to ReturnHub.Measuring,
+    Screen.RunningAndGrowing.route to ReturnHub.RunningAndGrowing,
+    Screen.AnotherWayToCount.route to ReturnHub.AnotherWayToCount,
+    Screen.MultiplicationTableHub.route to ReturnHub.MultiplicationTable,
+    Screen.LatestAddition.route to ReturnHub.LatestAddition,
+)
+
+/**
+ * Adds the green return button below a single-screen game. It goes back to the
+ * screen the user tapped to open the game (its hub or Latest Addition) and is
+ * labeled with that screen's title; when the game is the restored start screen
+ * and nothing is below it, it opens [defaultRoute] instead.
+ */
+@Composable
+private fun GameReturn(
+    navController: NavController,
+    defaultHub: ReturnHub,
+    defaultRoute: String,
+    content: @Composable () -> Unit
+) {
+    val originRoute = remember { navController.previousBackStackEntry?.destination?.route }
+    val originHub = originRoute?.let { gameOriginHubs[it] }
+    val targetRoute = if (originHub != null) originRoute else defaultRoute
+    GameWithReturnButton(
+        hub = originHub ?: defaultHub,
+        onReturn = { navController.popBackToOrigin(targetRoute, fallback = targetRoute) },
+        content = content
+    )
 }
