@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.historytracers.app.ui.components.HubPreviousButton
 import com.historytracers.app.R
 import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
@@ -682,6 +683,11 @@ fun IndexScreen(
                 }
                 if (abacusNew) NewHubSunBadge()
             }
+
+            Spacer(Modifier.height(32.dp))
+
+            // Returns to the parent screen, up to the Knowledge (subject home) screen.
+            HubPreviousButton(onClick = onNavigateBack)
         }
 
         Surface(

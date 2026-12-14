@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.HubPreviousButton
 import com.historytracers.app.ui.components.observeAllCompleted
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.*
@@ -444,6 +445,11 @@ fun YupanaScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 32.dp)
                 )
+
+                Spacer(Modifier.height(32.dp))
+
+                // Returns to the parent screen, up to the Knowledge (subject home) screen.
+                HubPreviousButton(onClick = onNavigateBack)
             }
         }
     }

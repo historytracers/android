@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -12,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -20,6 +22,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.historytracers.app.data.UserPreferences
+import com.historytracers.app.R
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
@@ -27,16 +30,16 @@ import com.historytracers.app.ui.features.carryingInAdditionScreenStringsForLang
 import com.historytracers.app.ui.features.countingWithBonesScreenStringsForLanguage
 import com.historytracers.app.ui.features.expandingScreenStringsForLanguage
 import com.historytracers.app.ui.features.latestAdditionScreenStringsForLanguage
-import com.historytracers.app.ui.features.oddOrEvenClassScreenStringsForLanguage
-import com.historytracers.app.ui.features.practicingMultiplicationByOneDigitNumbersStringsForLanguage
-import com.historytracers.app.ui.features.practicingMultiplicationWithChosenNumbersStringsForLanguage
-import com.historytracers.app.ui.features.practicingMultiplicationWithTypedValuesStringsForLanguage
 import com.historytracers.app.ui.features.matterAndEnergyScreenStringsForLanguage
-import com.historytracers.app.ui.features.returningWithAbacusScreenStringsForLanguage
 import com.historytracers.app.ui.features.runningAmongNumbersScreenStringsForLanguage
 import com.historytracers.app.ui.features.sharedOriginScreenStringsForLanguage
 import com.historytracers.app.ui.features.sharingWithWhomScreenStringsForLanguage
 import com.historytracers.app.ui.features.universeExpansionScreenStringsForLanguage
+import com.historytracers.app.ui.features.whichMethodScreenStringsForLanguage
+import com.historytracers.app.ui.features.ibnAlHaythamScreenStringsForLanguage
+import com.historytracers.app.ui.features.theMethodScreenStringsForLanguage
+import com.historytracers.app.ui.features.practicingMethodScreenStringsForLanguage
+import com.historytracers.app.ui.features.nothingIsForeverScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.ButtonYellowDark
 import com.historytracers.app.ui.theme.OnButtonYellow
@@ -130,7 +133,12 @@ fun LatestAdditionScreen(
     onNavigateToTypedValues: () -> Unit = {},
     onNavigateToChosenNumbers: () -> Unit = {},
     onNavigateToMyFirstCube: () -> Unit = {},
-    onNavigateToReturningWithAbacus: () -> Unit = {}
+    onNavigateToReturningWithAbacus: () -> Unit = {},
+    onNavigateToWhichMethod: () -> Unit = {},
+    onNavigateToIbnAlHaytham: () -> Unit = {},
+    onNavigateToTheMethod: () -> Unit = {},
+    onNavigateToPracticingMethod: () -> Unit = {},
+    onNavigateToNothingIsForever: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = latestAdditionScreenStringsForLanguage(LocalAppLanguage.current)
@@ -142,96 +150,85 @@ fun LatestAdditionScreen(
     val swws = sharingWithWhomScreenStringsForLanguage(LocalAppLanguage.current)
     val ues = universeExpansionScreenStringsForLanguage(LocalAppLanguage.current)
     val exs = expandingScreenStringsForLanguage(LocalAppLanguage.current)
-    val pms = practicingMultiplicationByOneDigitNumbersStringsForLanguage(LocalAppLanguage.current)
-    val tvs = practicingMultiplicationWithTypedValuesStringsForLanguage(LocalAppLanguage.current)
-    val cns = practicingMultiplicationWithChosenNumbersStringsForLanguage(LocalAppLanguage.current)
-    val rwas = returningWithAbacusScreenStringsForLanguage(LocalAppLanguage.current)
-    val ooes = oddOrEvenClassScreenStringsForLanguage(LocalAppLanguage.current)
+    val wms = whichMethodScreenStringsForLanguage(LocalAppLanguage.current)
+    val iahs = ibnAlHaythamScreenStringsForLanguage(LocalAppLanguage.current)
+    val tms = theMethodScreenStringsForLanguage(LocalAppLanguage.current)
+    val pms = practicingMethodScreenStringsForLanguage(LocalAppLanguage.current)
+    val nifs = nothingIsForeverScreenStringsForLanguage(LocalAppLanguage.current)
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
     val completedAbacus by preferences.completedAbacusSections.collectAsState(initial = emptySet())
     val completedReturning by preferences.completedReturningSections.collectAsState(initial = emptySet())
     val completedLongDivision by preferences.completedLongDivisionSections.collectAsState(initial = emptySet())
-    val completedMultiplicationTable by preferences.completedMultiplicationTableSections.collectAsState(initial = emptySet())
-    val completedWhereAreWeFrom by preferences.completedWhereAreWeFromSections.collectAsState(initial = emptySet())
+    val completedScientificMethod by preferences.completedScientificMethodSections.collectAsState(initial = emptySet())
 
     val entries = listOf(
         LatestAdditionEntry(
-            sectionId = "returning_with_abacus",
-            label = rwas.title,
+            sectionId = NOTHING_IS_FOREVER_SECTION_ID,
+            label = nifs.title,
             icon = {
-                Text(
-                    text = "\u21A9",
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
+                Image(
+                    painter = painterResource(R.drawable.ic_nothing_is_forever),
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp)
                 )
             },
-            isCompleted = { "returning_with_abacus" in completedAbacus },
-            onNavigate = onNavigateToReturningWithAbacus
+            isCompleted = { NOTHING_IS_FOREVER_SECTION_ID in completedScientificMethod },
+            onNavigate = onNavigateToNothingIsForever
         ),
         LatestAdditionEntry(
-            sectionId = "odd_or_even",
-            label = ooes.title,
+            sectionId = PRACTICING_METHOD_SECTION_ID,
+            label = pms.title,
             icon = {
-                Text(
-                    text = "20?",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
+                Image(
+                    painter = painterResource(R.drawable.ic_practicing_method),
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp)
                 )
             },
-            isCompleted = { "odd_or_even" in completedWhereAreWeFrom },
-            onNavigate = onNavigateToOddOrEvenClass
+            isCompleted = { PRACTICING_METHOD_SECTION_ID in completedScientificMethod },
+            onNavigate = onNavigateToPracticingMethod
         ),
         LatestAdditionEntry(
-            sectionId = "practicing_multiplication_with_chosen_numbers",
-            label = cns.rulesTitle,
+            sectionId = THE_METHOD_SECTION_ID,
+            label = tms.title,
             icon = {
-                Text(
-                    text = "?\n\u00D7 ?",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
+                Image(
+                    painter = painterResource(R.drawable.ic_the_method),
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp)
                 )
             },
-            isCompleted = {
-                "practicing_multiplication_with_chosen_numbers" in completedMultiplicationTable
-            },
-            onNavigate = onNavigateToChosenNumbers
+            isCompleted = { THE_METHOD_SECTION_ID in completedScientificMethod },
+            onNavigate = onNavigateToTheMethod
         ),
         LatestAdditionEntry(
-            sectionId = "practicing_multiplication_with_typed_values",
-            label = tvs.rulesTitle,
+            sectionId = IBN_AL_HAYTHAM_SECTION_ID,
+            label = iahs.title,
             icon = {
-                Text(
-                    text = "4\n\u00D7 4",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
+                Image(
+                    painter = painterResource(R.drawable.ic_eye),
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp)
                 )
             },
-            isCompleted = {
-                "practicing_multiplication_with_typed_values" in completedMultiplicationTable
-            },
-            onNavigate = onNavigateToTypedValues
+            isCompleted = { IBN_AL_HAYTHAM_SECTION_ID in completedScientificMethod },
+            onNavigate = onNavigateToIbnAlHaytham
         ),
         LatestAdditionEntry(
-            sectionId = "practicing_multiplication_by_one_digit_numbers",
-            label = pms.rulesTitle,
+            sectionId = WHICH_METHOD_SECTION_ID,
+            label = wms.title,
             icon = {
                 Text(
-                    text = "2\n\u00D7 9",
-                    fontSize = 16.sp,
+                    text = "?",
+                    fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
                 )
             },
-            isCompleted = {
-                "practicing_multiplication_by_one_digit_numbers" in completedMultiplicationTable
-            },
-            onNavigate = onNavigateToPracticingMultiplicationByOneDigitNumbers
-        )
+            isCompleted = { WHICH_METHOD_SECTION_ID in completedScientificMethod },
+            onNavigate = onNavigateToWhichMethod
+        ),
     )
 
     Column(modifier = Modifier.fillMaxSize()) {

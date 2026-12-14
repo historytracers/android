@@ -3,6 +3,7 @@ package com.historytracers.app.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,6 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.annotation.DrawableRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
@@ -27,6 +31,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.historytracers.app.ui.components.HubPreviousButton
 import com.historytracers.app.R
 import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
@@ -46,12 +52,14 @@ import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.features.physicsScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
+import com.historytracers.app.ui.theme.ButtonYellowDark
 import com.historytracers.app.ui.theme.OnButtonYellow
 import kotlinx.coroutines.launch
 
 @Composable
 fun PhysicsScreen(
-    onNavigateBack: () -> Unit = {}
+    onNavigateBack: () -> Unit = {},
+    onNavigateToScientificMethod: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val ps = physicsScreenStringsForLanguage(LocalAppLanguage.current)
@@ -61,6 +69,11 @@ fun PhysicsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     var showResetMenu by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
+    // Turns dark once every Scientific Method class is completed, like the hub buttons of
+    // the Fundamentals screen (derived from the collected set, so it refreshes on load).
+    val completedScientificMethod by preferences.completedScientificMethodSections
+        .collectAsState(initial = emptySet())
+    val scientificMethodDone = SCIENTIFIC_METHOD_LEVEL_SECTION_IDS.all { it in completedScientificMethod }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Box(
@@ -69,28 +82,28 @@ fun PhysicsScreen(
                 .padding(top = 64.dp),
             contentAlignment = Alignment.Center
         ) {
-            FilledTonalButton(
-                onClick = {
-                    scope.launch { snackbarHostState.showSnackbar(ps.comingSoon) }
-                },
-                modifier = Modifier.padding(horizontal = 32.dp),
-                colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = ButtonYellow,
-                    contentColor = OnButtonYellow
-                )
+            // Scrolls only when a very short window or a large font scale cannot hold
+            // every button.
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 32.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(
-                    painterResource(R.drawable.ic_universe_expansion),
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp),
-                    tint = Color.Unspecified
+                PhysicsHubButton(
+                    iconRes = R.drawable.ic_scientific_method,
+                    label = ps.scientificMethod,
+                    containerColor = if (scientificMethodDone) ButtonYellowDark else ButtonYellow,
+                    onClick = onNavigateToScientificMethod
                 )
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    text = ps.fromBeginningToNow,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
+                // "From Beginning to Now" (ic_universe_expansion, ps.fromBeginningToNow) is
+                // hidden for now; its strings and icon are kept so it can be restored by adding
+                // its PhysicsHubButton back here.
+
+                // Returns to the parent screen, up to the Knowledge (subject home) screen.
+                HubPreviousButton(onClick = onNavigateBack)
             }
         }
 
@@ -166,6 +179,36 @@ fun PhysicsScreen(
                     Text(s.common.cancel)
                 }
             }
+        )
+    }
+}
+
+@Composable
+private fun PhysicsHubButton(
+    @DrawableRes iconRes: Int,
+    label: String,
+    containerColor: Color = ButtonYellow,
+    onClick: () -> Unit
+) {
+    FilledTonalButton(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        colors = ButtonDefaults.filledTonalButtonColors(
+            containerColor = containerColor,
+            contentColor = OnButtonYellow
+        )
+    ) {
+        Icon(
+            painterResource(iconRes),
+            contentDescription = null,
+            modifier = Modifier.size(32.dp),
+            tint = Color.Unspecified
+        )
+        Spacer(Modifier.width(12.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
         )
     }
 }

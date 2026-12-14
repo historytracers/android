@@ -1,0 +1,65 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The Method: a written paper (the steps) next to a microscope. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- paper sheet with a folded corner -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#2E4A62"
+        android:strokeWidth="4"
+        android:strokeLineJoin="round"
+        android:pathData="M10,12 L50,12 L64,26 L64,104 L10,104Z" />
+    <path
+        android:fillColor="#DCE6EE"
+        android:strokeColor="#2E4A62"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round"
+        android:pathData="M50,12 L50,26 L64,26Z" />
+    <!-- numbered steps written on the paper -->
+    <path
+        android:fillColor="#3F8FBF"
+        android:pathData="M17,38 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0Z M17,54 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0Z M17,70 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0Z M17,86 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#2E4A62"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M29,38 L46,38 M29,54 L52,54 M29,70 L50,70 M29,86 L44,86" />
+    <!-- microscope arm -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F29B3B"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:pathData="M100,102 Q108,64 90,42" />
+    <!-- microscope base -->
+    <path
+        android:fillColor="#F29B3B"
+        android:strokeColor="#2E4A62"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round"
+        android:pathData="M66,100 L112,100 Q114,100 114,103 L114,108 L64,108 L64,103 Q64,100 66,100Z" />
+    <!-- stage with a sample slide -->
+    <path
+        android:fillColor="#2E4A62"
+        android:pathData="M68,78 L102,78 L102,83 L68,83Z" />
+    <path
+        android:fillColor="#3FBFA8"
+        android:pathData="M74,75 L92,75 L92,78 L74,78Z" />
+    <!-- tube, eyepiece and objective lens -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#2E4A62"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round"
+        android:pathData="M76,30 L90,30 L90,62 L76,62Z" />
+    <path
+        android:fillColor="#2E4A62"
+        android:pathData="M73,20 L93,20 L93,30 L73,30Z" />
+    <path
+        android:fillColor="#2E4A62"
+        android:pathData="M79,62 L87,62 L86,71 L80,71Z" />
+</vector>

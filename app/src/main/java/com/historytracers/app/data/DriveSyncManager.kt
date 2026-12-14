@@ -173,10 +173,26 @@ class DriveSyncManager(private val context: Context) {
     suspend fun syncNow(
         preferences: UserPreferences,
         pendingResetChoice: PendingResetChoice? = null,
-        allowAccountChange: Boolean = false
+        allowAccountChange: Boolean = false,
+        background: Boolean = false
     ): DriveSyncResult =
         SYNC_MUTEX.withLock {
             withContext(Dispatchers.IO) {
+                // A background upload may have waited for the lock while the user turned
+                // sync off, or while another upload sent the same revision: re-check now,
+                // before any network work. Explicit foreground syncs always run.
+                if (background) {
+                    val skip = !preferences.driveSyncEnabled.first() ||
+                        preferences.driveSyncAccount.first().isBlank() ||
+                        preferences.syncRevision.first() ==
+                        preferences.driveSyncUploadedRevision.first()
+                    if (skip) {
+                        return@withContext DriveSyncResult(
+                            success = true,
+                            lastSync = preferences.driveSyncLastSync.first()
+                        )
+                    }
+                }
                 runSyncLocked(preferences, pendingResetChoice, allowAccountChange)
             }
         }
@@ -190,6 +206,7 @@ class DriveSyncManager(private val context: Context) {
             preferences.setDriveSyncEnabled(false)
             preferences.setDriveSyncAccount("")
             preferences.setDriveSyncLastSync(0L)
+            preferences.setDriveSyncUploadedRevision(null)
         }
     }
 
@@ -293,6 +310,9 @@ class DriveSyncManager(private val context: Context) {
             }
 
             val resetVersionBefore = preferences.driveSyncResetVersion.first()
+            // Read before the export: a change made after this point gets a newer
+            // revision, so the follow-up upload still sends it.
+            val uploadedRevision = preferences.syncRevision.first()
             // A reset bound to another account must not travel with this account's
             // backup: upload the epoch already stored there (if any) instead.
             val resetForOtherAccount = resetPending && !resetApplies
@@ -314,6 +334,7 @@ class DriveSyncManager(private val context: Context) {
             val now = System.currentTimeMillis()
             preferences.setDriveSyncAccount(currentEmail)
             preferences.setDriveSyncLastSync(now)
+            preferences.setDriveSyncUploadedRevision(uploadedRevision)
             if (resetApplies &&
                 resetVersionBefore == preferences.driveSyncResetVersion.first()
             ) {

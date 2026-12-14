@@ -34,6 +34,10 @@ import androidx.navigation.compose.rememberNavController
 import com.historytracers.app.data.DriveSyncError
 import com.historytracers.app.data.DriveSyncManager
 import com.historytracers.app.data.DriveSyncResult
+import com.historytracers.app.data.DriveSyncWorker
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalAppCalendar
@@ -74,6 +78,46 @@ import com.historytracers.app.ui.screens.HistoricalEqualityQuestionScreen
 import com.historytracers.app.ui.screens.IndexScreen
 import com.historytracers.app.ui.screens.SubjectsScreen
 import com.historytracers.app.ui.screens.PhysicsScreen
+import com.historytracers.app.ui.screens.ScientificMethodScreen
+import com.historytracers.app.ui.screens.WhichMethodConclusionScreen
+import com.historytracers.app.ui.screens.WhichMethodAnyoneCanCheckScreen
+import com.historytracers.app.ui.screens.WhichMethodIntroScreen
+import com.historytracers.app.ui.screens.WhichMethodRecipeScreen
+import com.historytracers.app.ui.screens.WhichMethodThinkingScreen
+import com.historytracers.app.ui.screens.WhichMethodWrittenScreen
+import com.historytracers.app.ui.screens.IbnAlHaythamConclusionScreen
+import com.historytracers.app.ui.screens.IbnAlHaythamDarkRoomScreen
+import com.historytracers.app.ui.screens.IbnAlHaythamEveryStepScreen
+import com.historytracers.app.ui.screens.IbnAlHaythamHowWeSeeScreen
+import com.historytracers.app.ui.screens.IbnAlHaythamIntroScreen
+import com.historytracers.app.ui.screens.IbnAlHaythamMeasureScreen
+import com.historytracers.app.ui.screens.IbnAlHaythamThinkingScreen
+import com.historytracers.app.ui.screens.TheMethodIntroScreen
+import com.historytracers.app.ui.screens.TheMethodThreeStepsScreen
+import com.historytracers.app.ui.screens.TheMethodDescribeScreen
+import com.historytracers.app.ui.screens.TheMethodPredictScreen
+import com.historytracers.app.ui.screens.TheMethodOrganizeScreen
+import com.historytracers.app.ui.screens.TheMethodKeepOrRejectScreen
+import com.historytracers.app.ui.screens.TheMethodLightRoomScreen
+import com.historytracers.app.ui.screens.TheMethodRoomKeepScreen
+import com.historytracers.app.ui.screens.TheMethodThinkingScreen
+import com.historytracers.app.ui.screens.TheMethodConclusionScreen
+import com.historytracers.app.ui.screens.PracticingMethodIntroScreen
+import com.historytracers.app.ui.screens.PracticingMethodDescribeScreen
+import com.historytracers.app.ui.screens.PracticingMethodCheckScreen
+import com.historytracers.app.ui.screens.PracticingMethodOrganizeScreen
+import com.historytracers.app.ui.screens.PracticingMethodReadTableScreen
+import com.historytracers.app.ui.screens.PracticingMethodKeepOrRejectScreen
+import com.historytracers.app.ui.screens.PracticingMethodRelatedScreen
+import com.historytracers.app.ui.screens.PracticingMethodConclusionScreen
+import com.historytracers.app.ui.screens.NothingIsForeverIntroScreen
+import com.historytracers.app.ui.screens.NothingIsForeverRememberScreen
+import com.historytracers.app.ui.screens.NothingIsForeverNewWayScreen
+import com.historytracers.app.ui.screens.NothingIsForeverTransformScreen
+import com.historytracers.app.ui.screens.NothingIsForeverHomeomorphismScreen
+import com.historytracers.app.ui.screens.NothingIsForeverThinkingScreen
+import com.historytracers.app.ui.screens.NothingIsForeverBothAreRightScreen
+import com.historytracers.app.ui.screens.NothingIsForeverConclusionScreen
 import com.historytracers.app.ui.screens.ChemistryScreen
 import com.historytracers.app.ui.screens.IAmNotLikeYouScreen
 import com.historytracers.app.ui.screens.IsItFreeScreen
@@ -722,7 +766,7 @@ fun AppNavigation() {
     val skinColor by preferences.skinColor.collectAsState(initial = "#A5672C")
     val calendar by preferences.calendar.collectAsState(initial = "gregorian")
     val scope = rememberCoroutineScope()
-    val simpleRoutes = setOf("subjects", "physics", "chemistry", "index", "multiplication_table_hub", "multiplication_table_with_abacus", "multiplication_table_zero_introduction", "multiplication_table_zero_where_is_my_food", "multiplication_table_zero_thinking", "multiplication_table_zero_visualizing", "multiplication_table_zero_rule", "multiplication_table_zero_reading_rule", "multiplication_table_zero_conclusion", "multiplication_table_equal_sides_introduction", "multiplication_table_equal_sides_like_you", "multiplication_table_equal_sides_thinking", "multiplication_table_equal_sides_visualizing", "multiplication_table_equal_sides_rule", "multiplication_table_equal_sides_reading_rule", "multiplication_table_equal_sides_conclusion", "multiplication_table_double_values_introduction", "multiplication_table_double_values_like_you", "multiplication_table_double_values_thinking", "multiplication_table_double_values_visualizing", "multiplication_table_double_values_rule", "multiplication_table_double_values_reading_rule", "multiplication_table_double_values_conclusion", "multiplication_table_triple_values_introduction", "multiplication_table_triple_values_like_you", "multiplication_table_triple_values_thinking", "multiplication_table_triple_values_common", "multiplication_table_triple_values_visualizing", "multiplication_table_triple_values_rule", "multiplication_table_triple_values_reading_rule", "multiplication_table_triple_values_conclusion", "multiplication_table_first_square_number_introduction", "multiplication_table_first_square_number_squares", "multiplication_table_first_square_number_thinking", "multiplication_table_first_square_number_times_two", "multiplication_table_first_square_number_visualizing", "multiplication_table_first_square_number_rule", "multiplication_table_first_square_number_reading_rule", "multiplication_table_first_square_number_conclusion", "multiplication_table_my_body_introduction", "multiplication_table_my_body", "multiplication_table_my_body_thinking", "multiplication_table_my_body_times_five", "multiplication_table_my_body_visualizing", "multiplication_table_my_body_rule", "multiplication_table_my_body_reading_rule", "multiplication_table_my_body_conclusion", "multiplication_table_multiplying_with_flowers_introduction", "multiplication_table_multiplying_with_flowers_flowers", "multiplication_table_multiplying_with_flowers_thinking", "multiplication_table_multiplying_with_flowers_times_two", "multiplication_table_multiplying_with_flowers_times_three", "multiplication_table_multiplying_with_flowers_visualizing", "multiplication_table_multiplying_with_flowers_rule", "multiplication_table_multiplying_with_flowers_reading_rule", "multiplication_table_multiplying_with_flowers_conclusion", "multiplication_table_matching_tables_rules", "multiplication_table_matching_tables_game", "multiplication_table_matching_tables_67_rules", "multiplication_table_matching_tables_67_game", "multiplication_table_matching_tables_24_rules", "multiplication_table_matching_tables_24_game", "multiplication_table_matching_tables_248_rules", "multiplication_table_matching_tables_248_game", "multiplication_table_matching_tables_39_rules", "multiplication_table_matching_tables_39_game", "multiplication_table_complete_rules", "multiplication_table_complete_game", "multiplication_table_practicing_one_digit_rules", "multiplication_table_practicing_one_digit_game", "multiplication_table_typed_values_rules", "multiplication_table_typed_values_game", "multiplication_table_chosen_numbers_rules", "multiplication_table_chosen_numbers_game", "the_last_introduction", "the_last_nonagon", "the_last_visualizing", "the_last_rule", "the_last_from_three", "the_last_reading_rule", "the_last_conclusion", "multiplication_table_weeks_of_life_introduction", "multiplication_table_weeks_of_life_weeks", "multiplication_table_weeks_of_life_visualizing", "multiplication_table_weeks_of_life_rule", "multiplication_table_weeks_of_life_from_six", "multiplication_table_weeks_of_life_reading_rule", "multiplication_table_weeks_of_life_conclusion", "my_first_cube_introduction", "my_first_cube_polygon", "my_first_cube_octagon", "my_first_cube_visualizing", "my_first_cube_rule", "my_first_cube_from_two", "my_first_cube_from_four", "my_first_cube_reading_rule", "my_first_cube_conclusion", "multiplying_with_groups_rules", "multiplying_with_groups_game", "multiplying_with_groups_level2_rules", "multiplying_with_groups_level2_game", "what_is_it_introduction","what_is_it_table_of_5", "what_is_it_thinking", "what_is_it_step_by_step", "what_is_it_step_1", "what_is_it_step_2", "what_is_it_conclusion", "who_am_i", "running_and_growing", "i_am_not_like_you", "equality_intro", "equality_question", "equality_equal", "equality_expanding", "equality_in_general", "equality_conclusion", "totally_equal_intro", "totally_equal_question", "totally_equal_sign", "totally_equal_exercise", "totally_equal_conclusion", "historical_equality_intro", "historical_equality_mapping", "historical_equality_objects", "historical_equality_question", "historical_equality_evidence", "historical_equality_conclusion", "historical_equality_pyramids_intro", "historical_equality_pyramids_definition", "historical_equality_pyramids_mesoamerica", "historical_equality_pyramids_question", "historical_equality_pyramids_look_alike", "historical_equality_pyramids_precision", "historical_equality_pyramids_conclusion", "equal_same_group_different_intro", "equal_same_group_different", "first_steps", "sequence_game", "sequence_game_orders", "sequence_game_families", "building_game", "socrates", "socrates_question", "socrates_motivation", "socrates_conclusion", "sun_tzu_learning_intro", "sun_tzu_learning_who_was", "sun_tzu_learning_morale", "sun_tzu_learning_heaven", "sun_tzu_learning_terrain", "sun_tzu_learning_commander", "sun_tzu_learning_method", "sun_tzu_learning_thinking", "sun_tzu_learning_conclusion", "learning_in_layers_intro", "learning_in_layers_toy", "learning_in_layers_stages", "learning_in_layers_question", "learning_in_layers_playing", "learning_in_layers_conclusion", "how_do_i_learn_intro", "how_do_i_learn_comparisons", "how_do_i_learn_question", "how_do_i_learn_horizon", "how_do_i_learn_chart", "how_do_i_learn_chart_understanding", "how_do_i_learn_decision", "my_hands", "my_hands_question", "my_hands_counting", "my_hands_fingers", "my_hands_conclusion", "my_body", "my_body_feet_question", "my_body_feet", "my_body_everything_question", "my_body_improvement", "my_body_conclusion", "first_hands", "first_hands_question", "first_hands_knowledge", "first_hands_habilis", "first_hands_reflection", "first_hands_counting", "first_hands_conclusion", "first_voice", "first_voice_voice", "first_voice_reflection", "first_voice_difference", "first_voice_conclusion", "drawing_and_couting_intro", "drawing_and_couting_circles", "drawing_and_couting_rectangles", "drawing_and_couting_mesoamericans", "drawing_and_couting_question", "drawing_and_couting_examples", "drawing_and_couting_conclusion", "numbers_intro", "numbers_origin", "numbers_question", "numbers_equal", "numbers_visualizing", "numbers_conclusion", "family_part1_intro", "family_part1_orders", "family_part1_order", "family_part1_altar", "family_part1_continuity", "family_part1_stages", "family_part1_rule", "family_part1_conclusion", "natural_families_part2_intro", "natural_families_part2_question", "natural_families_part2_logic", "natural_families_part2_orders_question", "natural_families_part2_copan", "natural_families_part2_naming", "natural_families_part2_billion_question", "natural_families_part2_conclusion", "the_zero_intro", "the_zero_what_is", "the_zero_intuitive", "the_zero_number", "the_zero_question", "the_zero_conclusion", "workout", "road_to_somewhere", "walk_among_numbers_intro", "walk_among_numbers_roads", "walk_among_numbers_inca_roads", "walk_among_numbers_axes", "walk_among_numbers_hands", "walk_among_numbers_question", "walk_among_numbers_conclusion", "carrying_in_addition_intro", "carrying_in_addition_adding", "carrying_in_addition_hidden_zero", "carrying_in_addition_question", "carrying_in_addition_identity", "carrying_in_addition_zero_in_hands", "carrying_in_addition_conclusion", "adding_same_numbers_intro", "adding_same_numbers_body", "adding_same_numbers_think", "adding_same_numbers_count_one", "adding_same_numbers_count_five", "adding_same_numbers_question", "adding_same_numbers_new_sign", "adding_same_numbers_conclusion", "the_result_is", "inversion_intro", "inversion_squares_going_up", "inversion_squares_lying_down", "inversion_question", "inversion_order", "inversion_conclusion", "order_of_addition_intro", "order_of_addition_where", "order_of_addition_commutative", "order_of_addition_question", "order_of_addition_conclusion", "playing_with_axioms_game", "running_among_numbers_intro", "running_among_numbers_temple", "running_among_numbers_reconstruction", "running_among_numbers_adding", "running_among_numbers_question", "running_among_numbers_conclusion", "abacus", "yupana", "settings", "about", "is_it_free", "streak", "clap", "feet_and_hands", "congratulation", "exercising_addition", "soroban_writing", "suanpan_writing", Screen.SchyotyWriting.route, "large_numbers_writing_intro", "large_numbers_writing", "abacus_history_intro", "abacus_history_suanpan", "abacus_history_soroban", "abacus_history_thinking", "abacus_history_similarities", "abacus_history_schyoty", "abacus_history_calculi", "abacus_history_conclusion", "practicing_addition", "practicing_addition_road", "carry_or_not_carry_intro", "carry_or_not_carry_game", "advancing_and_complementing_intro", "advancing_and_complementing_complement", "advancing_and_complementing_ourselves", "advancing_and_complementing_limit", "advancing_and_complementing_exercising", "advancing_and_complementing_thinking", "advancing_and_complementing_conclusion", "multiplying_with_abacus", "multiplying_with_abacus_level2", "multiplying_without_limits", "carrying", "subtracting_with_abacus", "returning_with_abacus_intro", "returning_with_abacus_visualizing", "returning_with_abacus_thinking", "returning_with_abacus_borrowing", "returning_with_abacus_on_abacus", "returning_with_abacus_play", "returning_with_abacus_conclusion", "adding_with_abacus", "complement_to_ten", "adding_large_numbers", "relationship", "exercising_multiplication_l2", "practicing_addition_yupana", "practicing_multiplication_yupana", "hands_on_yupana", "drawing_to_count", "iskay_movement", "kimsa_movement", "pisqa_movement", "pichana_movement", "kinkin_movement", "toward_infinity_maximum", "toward_infinity_law", "toward_infinity_without_limits", "toward_infinity_symbol", "toward_infinity_direction", "toward_infinity_conclusion", "limits_min_max_between_both", "limits_min_max_question", "limits_min_max_tending", "limits_min_max_hands", "limits_min_max_conclusion", "where_are_they_intro", "where_are_they_in_us", "where_are_they_in_texts", "where_are_they_ages", "where_are_they_question", "where_are_they_wrong", "where_are_they_species", "where_are_they_universe", "where_are_they_conclusion", "where_are_we_from", "odd_or_even_game", "odd_or_even_class_intro", "odd_or_even_class_perfect_division", "odd_or_even_class_remaining", "odd_or_even_class_division", "odd_or_even_class_thinking", "odd_or_even_class_odd_even", "odd_or_even_class_conclusion", "shared_origin_intro", "shared_origin_expanding", "shared_origin_think", "shared_origin_history", "shared_origin_cmb",            "shared_origin_contract", "shared_origin_conclusion", "matter_and_energy_intro",
+    val simpleRoutes = setOf("subjects", "physics", "scientific_method", "which_method_intro", "which_method_written", "which_method_thinking", "which_method_recipe", "which_method_anyone_can_check", "which_method_conclusion", "ibn_al_haytham_intro", "ibn_al_haytham_how_we_see", "ibn_al_haytham_every_step", "ibn_al_haytham_dark_room", "ibn_al_haytham_thinking", "ibn_al_haytham_measure", "ibn_al_haytham_conclusion", "the_method_intro", "the_method_three_steps", "the_method_describe", "the_method_predict", "the_method_organize", "the_method_keep_or_reject", "the_method_light_room", "the_method_room_keep", "the_method_thinking", "the_method_conclusion", "practicing_method_intro", "practicing_method_describe", "practicing_method_check", "practicing_method_organize", "practicing_method_read_table", "practicing_method_keep_or_reject", "practicing_method_related", "practicing_method_conclusion", "nothing_is_forever_intro", "nothing_is_forever_remember", "nothing_is_forever_new_way", "nothing_is_forever_transform", "nothing_is_forever_homeomorphism", "nothing_is_forever_thinking", "nothing_is_forever_both_are_right", "nothing_is_forever_conclusion", "chemistry", "index", "multiplication_table_hub", "multiplication_table_with_abacus", "multiplication_table_zero_introduction", "multiplication_table_zero_where_is_my_food", "multiplication_table_zero_thinking", "multiplication_table_zero_visualizing", "multiplication_table_zero_rule", "multiplication_table_zero_reading_rule", "multiplication_table_zero_conclusion", "multiplication_table_equal_sides_introduction", "multiplication_table_equal_sides_like_you", "multiplication_table_equal_sides_thinking", "multiplication_table_equal_sides_visualizing", "multiplication_table_equal_sides_rule", "multiplication_table_equal_sides_reading_rule", "multiplication_table_equal_sides_conclusion", "multiplication_table_double_values_introduction", "multiplication_table_double_values_like_you", "multiplication_table_double_values_thinking", "multiplication_table_double_values_visualizing", "multiplication_table_double_values_rule", "multiplication_table_double_values_reading_rule", "multiplication_table_double_values_conclusion", "multiplication_table_triple_values_introduction", "multiplication_table_triple_values_like_you", "multiplication_table_triple_values_thinking", "multiplication_table_triple_values_common", "multiplication_table_triple_values_visualizing", "multiplication_table_triple_values_rule", "multiplication_table_triple_values_reading_rule", "multiplication_table_triple_values_conclusion", "multiplication_table_first_square_number_introduction", "multiplication_table_first_square_number_squares", "multiplication_table_first_square_number_thinking", "multiplication_table_first_square_number_times_two", "multiplication_table_first_square_number_visualizing", "multiplication_table_first_square_number_rule", "multiplication_table_first_square_number_reading_rule", "multiplication_table_first_square_number_conclusion", "multiplication_table_my_body_introduction", "multiplication_table_my_body", "multiplication_table_my_body_thinking", "multiplication_table_my_body_times_five", "multiplication_table_my_body_visualizing", "multiplication_table_my_body_rule", "multiplication_table_my_body_reading_rule", "multiplication_table_my_body_conclusion", "multiplication_table_multiplying_with_flowers_introduction", "multiplication_table_multiplying_with_flowers_flowers", "multiplication_table_multiplying_with_flowers_thinking", "multiplication_table_multiplying_with_flowers_times_two", "multiplication_table_multiplying_with_flowers_times_three", "multiplication_table_multiplying_with_flowers_visualizing", "multiplication_table_multiplying_with_flowers_rule", "multiplication_table_multiplying_with_flowers_reading_rule", "multiplication_table_multiplying_with_flowers_conclusion", "multiplication_table_matching_tables_rules", "multiplication_table_matching_tables_game", "multiplication_table_matching_tables_67_rules", "multiplication_table_matching_tables_67_game", "multiplication_table_matching_tables_24_rules", "multiplication_table_matching_tables_24_game", "multiplication_table_matching_tables_248_rules", "multiplication_table_matching_tables_248_game", "multiplication_table_matching_tables_39_rules", "multiplication_table_matching_tables_39_game", "multiplication_table_complete_rules", "multiplication_table_complete_game", "multiplication_table_practicing_one_digit_rules", "multiplication_table_practicing_one_digit_game", "multiplication_table_typed_values_rules", "multiplication_table_typed_values_game", "multiplication_table_chosen_numbers_rules", "multiplication_table_chosen_numbers_game", "the_last_introduction", "the_last_nonagon", "the_last_visualizing", "the_last_rule", "the_last_from_three", "the_last_reading_rule", "the_last_conclusion", "multiplication_table_weeks_of_life_introduction", "multiplication_table_weeks_of_life_weeks", "multiplication_table_weeks_of_life_visualizing", "multiplication_table_weeks_of_life_rule", "multiplication_table_weeks_of_life_from_six", "multiplication_table_weeks_of_life_reading_rule", "multiplication_table_weeks_of_life_conclusion", "my_first_cube_introduction", "my_first_cube_polygon", "my_first_cube_octagon", "my_first_cube_visualizing", "my_first_cube_rule", "my_first_cube_from_two", "my_first_cube_from_four", "my_first_cube_reading_rule", "my_first_cube_conclusion", "multiplying_with_groups_rules", "multiplying_with_groups_game", "multiplying_with_groups_level2_rules", "multiplying_with_groups_level2_game", "what_is_it_introduction","what_is_it_table_of_5", "what_is_it_thinking", "what_is_it_step_by_step", "what_is_it_step_1", "what_is_it_step_2", "what_is_it_conclusion", "who_am_i", "running_and_growing", "i_am_not_like_you", "equality_intro", "equality_question", "equality_equal", "equality_expanding", "equality_in_general", "equality_conclusion", "totally_equal_intro", "totally_equal_question", "totally_equal_sign", "totally_equal_exercise", "totally_equal_conclusion", "historical_equality_intro", "historical_equality_mapping", "historical_equality_objects", "historical_equality_question", "historical_equality_evidence", "historical_equality_conclusion", "historical_equality_pyramids_intro", "historical_equality_pyramids_definition", "historical_equality_pyramids_mesoamerica", "historical_equality_pyramids_question", "historical_equality_pyramids_look_alike", "historical_equality_pyramids_precision", "historical_equality_pyramids_conclusion", "equal_same_group_different_intro", "equal_same_group_different", "first_steps", "sequence_game", "sequence_game_orders", "sequence_game_families", "building_game", "socrates", "socrates_question", "socrates_motivation", "socrates_conclusion", "sun_tzu_learning_intro", "sun_tzu_learning_who_was", "sun_tzu_learning_morale", "sun_tzu_learning_heaven", "sun_tzu_learning_terrain", "sun_tzu_learning_commander", "sun_tzu_learning_method", "sun_tzu_learning_thinking", "sun_tzu_learning_conclusion", "learning_in_layers_intro", "learning_in_layers_toy", "learning_in_layers_stages", "learning_in_layers_question", "learning_in_layers_playing", "learning_in_layers_conclusion", "how_do_i_learn_intro", "how_do_i_learn_comparisons", "how_do_i_learn_question", "how_do_i_learn_horizon", "how_do_i_learn_chart", "how_do_i_learn_chart_understanding", "how_do_i_learn_decision", "my_hands", "my_hands_question", "my_hands_counting", "my_hands_fingers", "my_hands_conclusion", "my_body", "my_body_feet_question", "my_body_feet", "my_body_everything_question", "my_body_improvement", "my_body_conclusion", "first_hands", "first_hands_question", "first_hands_knowledge", "first_hands_habilis", "first_hands_reflection", "first_hands_counting", "first_hands_conclusion", "first_voice", "first_voice_voice", "first_voice_reflection", "first_voice_difference", "first_voice_conclusion", "drawing_and_couting_intro", "drawing_and_couting_circles", "drawing_and_couting_rectangles", "drawing_and_couting_mesoamericans", "drawing_and_couting_question", "drawing_and_couting_examples", "drawing_and_couting_conclusion", "numbers_intro", "numbers_origin", "numbers_question", "numbers_equal", "numbers_visualizing", "numbers_conclusion", "family_part1_intro", "family_part1_orders", "family_part1_order", "family_part1_altar", "family_part1_continuity", "family_part1_stages", "family_part1_rule", "family_part1_conclusion", "natural_families_part2_intro", "natural_families_part2_question", "natural_families_part2_logic", "natural_families_part2_orders_question", "natural_families_part2_copan", "natural_families_part2_naming", "natural_families_part2_billion_question", "natural_families_part2_conclusion", "the_zero_intro", "the_zero_what_is", "the_zero_intuitive", "the_zero_number", "the_zero_question", "the_zero_conclusion", "workout", "road_to_somewhere", "walk_among_numbers_intro", "walk_among_numbers_roads", "walk_among_numbers_inca_roads", "walk_among_numbers_axes", "walk_among_numbers_hands", "walk_among_numbers_question", "walk_among_numbers_conclusion", "carrying_in_addition_intro", "carrying_in_addition_adding", "carrying_in_addition_hidden_zero", "carrying_in_addition_question", "carrying_in_addition_identity", "carrying_in_addition_zero_in_hands", "carrying_in_addition_conclusion", "adding_same_numbers_intro", "adding_same_numbers_body", "adding_same_numbers_think", "adding_same_numbers_count_one", "adding_same_numbers_count_five", "adding_same_numbers_question", "adding_same_numbers_new_sign", "adding_same_numbers_conclusion", "the_result_is", "inversion_intro", "inversion_squares_going_up", "inversion_squares_lying_down", "inversion_question", "inversion_order", "inversion_conclusion", "order_of_addition_intro", "order_of_addition_where", "order_of_addition_commutative", "order_of_addition_question", "order_of_addition_conclusion", "playing_with_axioms_game", "running_among_numbers_intro", "running_among_numbers_temple", "running_among_numbers_reconstruction", "running_among_numbers_adding", "running_among_numbers_question", "running_among_numbers_conclusion", "abacus", "yupana", "settings", "about", "is_it_free", "streak", "clap", "feet_and_hands", "congratulation", "exercising_addition", "soroban_writing", "suanpan_writing", Screen.SchyotyWriting.route, "large_numbers_writing_intro", "large_numbers_writing", "abacus_history_intro", "abacus_history_suanpan", "abacus_history_soroban", "abacus_history_thinking", "abacus_history_similarities", "abacus_history_schyoty", "abacus_history_calculi", "abacus_history_conclusion", "practicing_addition", "practicing_addition_road", "carry_or_not_carry_intro", "carry_or_not_carry_game", "advancing_and_complementing_intro", "advancing_and_complementing_complement", "advancing_and_complementing_ourselves", "advancing_and_complementing_limit", "advancing_and_complementing_exercising", "advancing_and_complementing_thinking", "advancing_and_complementing_conclusion", "multiplying_with_abacus", "multiplying_with_abacus_level2", "multiplying_without_limits", "carrying", "subtracting_with_abacus", "returning_with_abacus_intro", "returning_with_abacus_visualizing", "returning_with_abacus_thinking", "returning_with_abacus_borrowing", "returning_with_abacus_on_abacus", "returning_with_abacus_play", "returning_with_abacus_conclusion", "adding_with_abacus", "complement_to_ten", "adding_large_numbers", "relationship", "exercising_multiplication_l2", "practicing_addition_yupana", "practicing_multiplication_yupana", "hands_on_yupana", "drawing_to_count", "iskay_movement", "kimsa_movement", "pisqa_movement", "pichana_movement", "kinkin_movement", "toward_infinity_maximum", "toward_infinity_law", "toward_infinity_without_limits", "toward_infinity_symbol", "toward_infinity_direction", "toward_infinity_conclusion", "limits_min_max_between_both", "limits_min_max_question", "limits_min_max_tending", "limits_min_max_hands", "limits_min_max_conclusion", "where_are_they_intro", "where_are_they_in_us", "where_are_they_in_texts", "where_are_they_ages", "where_are_they_question", "where_are_they_wrong", "where_are_they_species", "where_are_they_universe", "where_are_they_conclusion", "where_are_we_from", "odd_or_even_game", "odd_or_even_class_intro", "odd_or_even_class_perfect_division", "odd_or_even_class_remaining", "odd_or_even_class_division", "odd_or_even_class_thinking", "odd_or_even_class_odd_even", "odd_or_even_class_conclusion", "shared_origin_intro", "shared_origin_expanding", "shared_origin_think", "shared_origin_history", "shared_origin_cmb",            "shared_origin_contract", "shared_origin_conclusion", "matter_and_energy_intro",
            "matter_and_energy_transformation", "matter_and_energy_law", "matter_and_energy_question",
            "matter_and_energy_energy", "matter_and_energy_together", "matter_and_energy_conclusion",
            "sharing_with_whom_intro", "sharing_with_whom_nobody", "sharing_with_whom_think",
@@ -909,12 +953,35 @@ fun AppNavigation() {
         }
     }
 
+    // Revision last uploaded by the foreground sync below; null when unknown.
+    val lastSyncedRevisionHolder = remember { mutableStateOf<Int?>(null) }
+    var lastSyncedRevision by lastSyncedRevisionHolder
+
+    // When the app goes to the background, upload any progress the debounced sync below
+    // has not uploaded yet, so a lesson finished right before closing (or uninstalling)
+    // the app is not lost. WorkManager keeps the upload alive after the process dies.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val backgroundSyncScope = rememberCoroutineScope()
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event != Lifecycle.Event.ON_STOP) return@LifecycleEventObserver
+            backgroundSyncScope.launch {
+                if (!preferences.driveSyncEnabled.first()) return@launch
+                if (preferences.driveSyncAccount.first().isBlank()) return@launch
+                if (preferences.syncRevision.first() == lastSyncedRevision) return@launch
+                DriveSyncWorker.enqueue(context.applicationContext)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     // Drive sync: merge once when it becomes enabled, then debounce changes to any
     // backed-up preference (not only the score) into another merge+upload.
     LaunchedEffect(Unit) {
         preferences.driveSyncEnabled.collectLatest { enabled ->
             if (!enabled) return@collectLatest
-            var lastSyncedRevision: Int? = null
+            lastSyncedRevision = null
             // Background syncs cannot show the reset dialog; tell the user once per
             // session that the backup waits for their choice in Settings.
             var resetChoiceNoticeShown = false
@@ -1311,6 +1378,435 @@ fun AppNavigation() {
                             onNavigateBack = {
                                 if (!navController.popBackStack(Screen.Subjects.route, false)) {
                                     navController.navigate(Screen.Subjects.route) {
+                                        popUpTo(0) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            },
+                            onNavigateToScientificMethod = {
+                                navController.navigate(Screen.ScientificMethod.route) { launchSingleTop = true }
+                            }
+                        )
+                    }
+                    composable(Screen.ScientificMethod.route) {
+                        ScientificMethodScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateToCongratulation = { navController.navigate(Screen.Congratulation.route) { launchSingleTop = true } },
+                            onNavigateBack = {
+                                if (!navController.popBackStack(Screen.Physics.route, false)) {
+                                    navController.navigate(Screen.Physics.route) {
+                                        popUpTo(0) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            },
+                            onNavigateToWhichMethod = {
+                                navController.navigate(Screen.WhichMethodIntro.route) { launchSingleTop = true }
+                            },
+                            onNavigateToIbnAlHaytham = {
+                                navController.navigate(Screen.IbnAlHaythamIntro.route) { launchSingleTop = true }
+                            },
+                            onNavigateToTheMethod = {
+                                navController.navigate(Screen.TheMethodIntro.route) { launchSingleTop = true }
+                            },
+                            onNavigateToPracticingMethod = {
+                                navController.navigate(Screen.PracticingMethodIntro.route) { launchSingleTop = true }
+                            },
+                            onNavigateToNothingIsForever = {
+                                navController.navigate(Screen.NothingIsForeverIntro.route) { launchSingleTop = true }
+                            }
+                        )
+                    }
+                    // Which Method? class (Physics > Scientific Method).
+                    val whichMethodBack: () -> Unit = {
+                        navController.popBackToOrigin(
+                            Screen.LatestAddition.route,
+                            Screen.ScientificMethod.route,
+                            fallback = Screen.ScientificMethod.route
+                        )
+                    }
+                    val whichMethodGo: (Screen) -> Unit = { target ->
+                        navController.navigate(target.route) { launchSingleTop = true }
+                    }
+                    composable(Screen.WhichMethodIntro.route) {
+                        WhichMethodIntroScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigateNext = { whichMethodGo(Screen.WhichMethodWritten) }
+                        )
+                    }
+                    composable(Screen.WhichMethodWritten.route) {
+                        WhichMethodWrittenScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.WhichMethodIntro.route) },
+                            onNavigateNext = { whichMethodGo(Screen.WhichMethodThinking) }
+                        )
+                    }
+                    composable(Screen.WhichMethodThinking.route) {
+                        WhichMethodThinkingScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.WhichMethodWritten.route) },
+                            onNavigateNext = { whichMethodGo(Screen.WhichMethodRecipe) }
+                        )
+                    }
+                    composable(Screen.WhichMethodRecipe.route) {
+                        WhichMethodRecipeScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.WhichMethodThinking.route) },
+                            onNavigateNext = { whichMethodGo(Screen.WhichMethodAnyoneCanCheck) }
+                        )
+                    }
+                    composable(Screen.WhichMethodAnyoneCanCheck.route) {
+                        WhichMethodAnyoneCanCheckScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.WhichMethodRecipe.route) },
+                            onNavigateNext = { whichMethodGo(Screen.WhichMethodConclusion) }
+                        )
+                    }
+                    composable(Screen.WhichMethodConclusion.route) {
+                        WhichMethodConclusionScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.WhichMethodAnyoneCanCheck.route) },
+                            onNavigateToScientificMethod = {
+                                if (!navController.popBackStack(Screen.ScientificMethod.route, false)) {
+                                    navController.navigate(Screen.ScientificMethod.route) {
+                                        popUpTo(0) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            }
+                        )
+                    }
+                    // The View of Ibn al-Haytham class (Physics > Scientific Method).
+                    composable(Screen.IbnAlHaythamIntro.route) {
+                        IbnAlHaythamIntroScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigateNext = { whichMethodGo(Screen.IbnAlHaythamHowWeSee) }
+                        )
+                    }
+                    composable(Screen.IbnAlHaythamHowWeSee.route) {
+                        IbnAlHaythamHowWeSeeScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.IbnAlHaythamIntro.route) },
+                            onNavigateNext = { whichMethodGo(Screen.IbnAlHaythamEveryStep) }
+                        )
+                    }
+                    composable(Screen.IbnAlHaythamEveryStep.route) {
+                        IbnAlHaythamEveryStepScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.IbnAlHaythamHowWeSee.route) },
+                            onNavigateNext = { whichMethodGo(Screen.IbnAlHaythamDarkRoom) }
+                        )
+                    }
+                    composable(Screen.IbnAlHaythamDarkRoom.route) {
+                        IbnAlHaythamDarkRoomScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.IbnAlHaythamEveryStep.route) },
+                            onNavigateNext = { whichMethodGo(Screen.IbnAlHaythamThinking) }
+                        )
+                    }
+                    composable(Screen.IbnAlHaythamThinking.route) {
+                        IbnAlHaythamThinkingScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.IbnAlHaythamDarkRoom.route) },
+                            onNavigateNext = { whichMethodGo(Screen.IbnAlHaythamMeasure) }
+                        )
+                    }
+                    composable(Screen.IbnAlHaythamMeasure.route) {
+                        IbnAlHaythamMeasureScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.IbnAlHaythamThinking.route) },
+                            onNavigateNext = { whichMethodGo(Screen.IbnAlHaythamConclusion) }
+                        )
+                    }
+                    composable(Screen.IbnAlHaythamConclusion.route) {
+                        IbnAlHaythamConclusionScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.IbnAlHaythamMeasure.route) },
+                            onNavigateToScientificMethod = {
+                                if (!navController.popBackStack(Screen.ScientificMethod.route, false)) {
+                                    navController.navigate(Screen.ScientificMethod.route) {
+                                        popUpTo(0) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            }
+                        )
+                    }
+                    // The Method class (Physics > Scientific Method).
+                    composable(Screen.TheMethodIntro.route) {
+                        TheMethodIntroScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigateNext = { whichMethodGo(Screen.TheMethodThreeSteps) }
+                        )
+                    }
+                    composable(Screen.TheMethodThreeSteps.route) {
+                        TheMethodThreeStepsScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.TheMethodIntro.route) },
+                            onNavigateNext = { whichMethodGo(Screen.TheMethodDescribe) }
+                        )
+                    }
+                    composable(Screen.TheMethodDescribe.route) {
+                        TheMethodDescribeScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.TheMethodThreeSteps.route) },
+                            onNavigateNext = { whichMethodGo(Screen.TheMethodPredict) }
+                        )
+                    }
+                    composable(Screen.TheMethodPredict.route) {
+                        TheMethodPredictScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.TheMethodDescribe.route) },
+                            onNavigateNext = { whichMethodGo(Screen.TheMethodOrganize) }
+                        )
+                    }
+                    composable(Screen.TheMethodOrganize.route) {
+                        TheMethodOrganizeScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.TheMethodPredict.route) },
+                            onNavigateNext = { whichMethodGo(Screen.TheMethodKeepOrReject) }
+                        )
+                    }
+                    composable(Screen.TheMethodKeepOrReject.route) {
+                        TheMethodKeepOrRejectScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.TheMethodOrganize.route) },
+                            onNavigateNext = { whichMethodGo(Screen.TheMethodLightRoom) }
+                        )
+                    }
+                    composable(Screen.TheMethodLightRoom.route) {
+                        TheMethodLightRoomScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.TheMethodKeepOrReject.route) },
+                            onNavigateNext = { whichMethodGo(Screen.TheMethodRoomKeep) }
+                        )
+                    }
+                    composable(Screen.TheMethodRoomKeep.route) {
+                        TheMethodRoomKeepScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.TheMethodLightRoom.route) },
+                            onNavigateNext = { whichMethodGo(Screen.TheMethodThinking) }
+                        )
+                    }
+                    composable(Screen.TheMethodThinking.route) {
+                        TheMethodThinkingScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.TheMethodRoomKeep.route) },
+                            onNavigateNext = { whichMethodGo(Screen.TheMethodConclusion) }
+                        )
+                    }
+                    composable(Screen.TheMethodConclusion.route) {
+                        TheMethodConclusionScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.TheMethodThinking.route) },
+                            onNavigateToScientificMethod = {
+                                if (!navController.popBackStack(Screen.ScientificMethod.route, false)) {
+                                    navController.navigate(Screen.ScientificMethod.route) {
+                                        popUpTo(0) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            }
+                        )
+                    }
+                    // Practicing Method class (Physics > Scientific Method).
+                    composable(Screen.PracticingMethodIntro.route) {
+                        PracticingMethodIntroScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigateNext = { whichMethodGo(Screen.PracticingMethodDescribe) }
+                        )
+                    }
+                    composable(Screen.PracticingMethodDescribe.route) {
+                        PracticingMethodDescribeScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.PracticingMethodIntro.route) },
+                            onNavigateNext = { whichMethodGo(Screen.PracticingMethodCheck) }
+                        )
+                    }
+                    composable(Screen.PracticingMethodCheck.route) {
+                        PracticingMethodCheckScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.PracticingMethodDescribe.route) },
+                            onNavigateNext = { whichMethodGo(Screen.PracticingMethodOrganize) }
+                        )
+                    }
+                    composable(Screen.PracticingMethodOrganize.route) {
+                        PracticingMethodOrganizeScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.PracticingMethodCheck.route) },
+                            onNavigateNext = { whichMethodGo(Screen.PracticingMethodReadTable) }
+                        )
+                    }
+                    composable(Screen.PracticingMethodReadTable.route) {
+                        PracticingMethodReadTableScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.PracticingMethodOrganize.route) },
+                            onNavigateNext = { whichMethodGo(Screen.PracticingMethodKeepOrReject) }
+                        )
+                    }
+                    composable(Screen.PracticingMethodKeepOrReject.route) {
+                        PracticingMethodKeepOrRejectScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.PracticingMethodReadTable.route) },
+                            onNavigateNext = { whichMethodGo(Screen.PracticingMethodRelated) }
+                        )
+                    }
+                    composable(Screen.PracticingMethodRelated.route) {
+                        PracticingMethodRelatedScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.PracticingMethodKeepOrReject.route) },
+                            onNavigateNext = { whichMethodGo(Screen.PracticingMethodConclusion) }
+                        )
+                    }
+                    composable(Screen.PracticingMethodConclusion.route) {
+                        PracticingMethodConclusionScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.PracticingMethodRelated.route) },
+                            onNavigateToScientificMethod = {
+                                if (!navController.popBackStack(Screen.ScientificMethod.route, false)) {
+                                    navController.navigate(Screen.ScientificMethod.route) {
+                                        popUpTo(0) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            }
+                        )
+                    }
+                    // Nothing Is Forever class (Physics > Scientific Method).
+                    composable(Screen.NothingIsForeverIntro.route) {
+                        NothingIsForeverIntroScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigateNext = { whichMethodGo(Screen.NothingIsForeverRemember) }
+                        )
+                    }
+                    composable(Screen.NothingIsForeverRemember.route) {
+                        NothingIsForeverRememberScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.NothingIsForeverIntro.route) },
+                            onNavigateNext = { whichMethodGo(Screen.NothingIsForeverNewWay) }
+                        )
+                    }
+                    composable(Screen.NothingIsForeverNewWay.route) {
+                        NothingIsForeverNewWayScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.NothingIsForeverRemember.route) },
+                            onNavigateNext = { whichMethodGo(Screen.NothingIsForeverTransform) }
+                        )
+                    }
+                    composable(Screen.NothingIsForeverTransform.route) {
+                        NothingIsForeverTransformScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.NothingIsForeverNewWay.route) },
+                            onNavigateNext = { whichMethodGo(Screen.NothingIsForeverHomeomorphism) }
+                        )
+                    }
+                    composable(Screen.NothingIsForeverHomeomorphism.route) {
+                        NothingIsForeverHomeomorphismScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.NothingIsForeverTransform.route) },
+                            onNavigateNext = { whichMethodGo(Screen.NothingIsForeverThinking) }
+                        )
+                    }
+                    composable(Screen.NothingIsForeverThinking.route) {
+                        NothingIsForeverThinkingScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.NothingIsForeverHomeomorphism.route) },
+                            onNavigateNext = { whichMethodGo(Screen.NothingIsForeverBothAreRight) }
+                        )
+                    }
+                    composable(Screen.NothingIsForeverBothAreRight.route) {
+                        NothingIsForeverBothAreRightScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.NothingIsForeverThinking.route) },
+                            onNavigateNext = { whichMethodGo(Screen.NothingIsForeverConclusion) }
+                        )
+                    }
+                    composable(Screen.NothingIsForeverConclusion.route) {
+                        NothingIsForeverConclusionScreen(
+                            currentScore = counter,
+                            onScoreChanged = { newScore -> counter = newScore },
+                            onNavigateBack = whichMethodBack,
+                            onNavigatePrev = { navigateBackToExisting(Screen.NothingIsForeverBothAreRight.route) },
+                            onNavigateToScientificMethod = {
+                                if (!navController.popBackStack(Screen.ScientificMethod.route, false)) {
+                                    navController.navigate(Screen.ScientificMethod.route) {
                                         popUpTo(0) { inclusive = true }
                                         launchSingleTop = true
                                     }
@@ -10365,6 +10861,11 @@ fun AppNavigation() {
                     composable(Screen.LatestAddition.route) {
                         LatestAdditionScreen(
                             onNavigateToReturningWithAbacus = { navController.navigate(Screen.ReturningWithAbacusIntro.route) { launchSingleTop = true } },
+                            onNavigateToWhichMethod = { navController.navigate(Screen.WhichMethodIntro.route) { launchSingleTop = true } },
+                            onNavigateToIbnAlHaytham = { navController.navigate(Screen.IbnAlHaythamIntro.route) { launchSingleTop = true } },
+                            onNavigateToTheMethod = { navController.navigate(Screen.TheMethodIntro.route) { launchSingleTop = true } },
+                            onNavigateToPracticingMethod = { navController.navigate(Screen.PracticingMethodIntro.route) { launchSingleTop = true } },
+                            onNavigateToNothingIsForever = { navController.navigate(Screen.NothingIsForeverIntro.route) { launchSingleTop = true } },
                             onNavigateBack = {
                                 if (!navController.popBackStack()) {
                                     navController.navigate(Screen.Index.route) {

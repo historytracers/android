@@ -9,6 +9,34 @@ set -eo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$SCRIPT_DIR"
 
+# --- Arguments ---
+# --release     build the release APK instead of the debug APK and AAB.
+# --do-release  also build the signed release AAB (Play Bundle format) and stage it,
+#               with the R8 mapping, in app/release/ for the Google Play upload.
+#               Without it the slow R8 release bundle is skipped to speed up builds.
+BUILD_RELEASE_APK=0
+DO_RELEASE=0
+for arg in "$@"; do
+    case "$arg" in
+        --release)
+            BUILD_RELEASE_APK=1
+            ;;
+        --do-release)
+            DO_RELEASE=1
+            ;;
+        -h|--help)
+            echo "Usage: $0 [--release] [--do-release]"
+            echo "  --release     build the release APK instead of the debug APK and AAB"
+            echo "  --do-release  also build and stage the signed release AAB for Google Play"
+            exit 0
+            ;;
+        *)
+            echo "ERROR: unknown argument: $arg (use --help)" >&2
+            exit 1
+            ;;
+    esac
+done
+
 # --- Platform detection ---
 case "$(uname -s)" in
     Linux)
@@ -236,16 +264,18 @@ has_release_signing() {
 }
 
 # --- Build ---
-# Every run compiles the app and the release AAB (Play Bundle format), then
-# stages the AAB plus the R8 mapping into app/release/ for upload. The default
-# run builds the debug APK (local install via install-apk.sh) and the debug
-# AAB; pass --release to build the release APK as well.
-BUILD_TASKS="assembleDebug bundleDebug bundleRelease"
+# The default run builds the debug APK (local install via install-apk.sh) and
+# the debug AAB. The release AAB for Google Play is built and staged only with
+# --do-release.
+BUILD_TASKS="assembleDebug bundleDebug"
 APK_DIR="app/build/outputs/apk/debug/"
 AAB_FILE="app/build/outputs/bundle/debug/historytracers-debug.aab"
-if [ "${1:-}" = "--release" ]; then
-    BUILD_TASKS="assembleRelease bundleRelease"
+if [ "$BUILD_RELEASE_APK" -eq 1 ]; then
+    BUILD_TASKS="assembleRelease"
     APK_DIR="app/build/outputs/apk/release/"
+fi
+if [ "$DO_RELEASE" -eq 1 ]; then
+    BUILD_TASKS="$BUILD_TASKS bundleRelease"
 fi
 GRADLE_AAB="app/build/outputs/bundle/release/historytracers-release.aab"
 MAPPING_FILE="app/build/outputs/mapping/release/mapping.txt"
@@ -257,7 +287,13 @@ echo "=== Building Android app ($BUILD_TASKS)... ==="
 "$SCRIPT_DIR/gradlew" $BUILD_TASKS
 echo "=== Build complete ==="
 echo "APK location (local install): $APK_DIR"
-echo "AAB location (debug): $AAB_FILE"
+if [ "$BUILD_RELEASE_APK" -eq 0 ]; then
+    echo "AAB location (debug): $AAB_FILE"
+fi
+if [ "$DO_RELEASE" -eq 0 ]; then
+    echo "Release AAB for Google Play skipped (pass --do-release to build and stage it)."
+    exit 0
+fi
 echo "AAB location (release, Gradle output): $GRADLE_AAB"
 if [ ! -f "$GRADLE_AAB" ]; then
     echo "WARNING: release AAB not found at $GRADLE_AAB; nothing staged in $RELEASE_DIR." >&2

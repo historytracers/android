@@ -25,10 +25,10 @@ On Windows (PowerShell):
 .\build-android.ps1
 ```
 
-Every build also compiles the release AAB and, when release signing credentials are configured, stages it in `app/release/` for upload. For the release APK as well:
+With `build-android.sh`, the release AAB for Google Play is built, and staged in `app/release/` when release signing credentials are configured, only when you pass `--do-release` (`./build-android.sh --do-release`); without it the build skips that slow step. The PowerShell script still builds the release AAB on every run. For the release APK as well, pass both options (`--release` alone builds only the release APK, without any AAB):
 
 ```sh
-./build-android.sh --release      # Linux, macOS, Git Bash / MSYS2
+./build-android.sh --release --do-release      # Linux, macOS, Git Bash / MSYS2
 ```
 
 On Windows (PowerShell):
@@ -53,9 +53,9 @@ The same build also produces the App Bundle (AAB) at:
 app/build/outputs/bundle/debug/historytracers-debug.aab
 ```
 
-The release build produces `app/build/outputs/apk/release/historytracers-release.apk` and `app/build/outputs/bundle/release/historytracers-release.aab`. Upload the AAB to Google Play; keep using the APK for direct device installs, since AAB files cannot be installed with `adb install` directly.
+A release build with both options (`./build-android.sh --release --do-release`, or `.\build-android.ps1 -Release`) produces both release artifacts: `app/build/outputs/apk/release/historytracers-release.apk` and `app/build/outputs/bundle/release/historytracers-release.aab`. `--release` alone produces only the release APK; `--do-release` alone produces the debug APK and AAB plus the release AAB. Upload the AAB to Google Play; keep using the APK for direct device installs, since AAB files cannot be installed with `adb install` directly.
 
-After a successful build, the release AAB and the R8 mapping file are also copied to `app/release/` (`historytracers-release.aab` and `mapping.txt`), ready for the Play Console upload. This staging only happens when release signing is configured, through `keystore.properties` in the project root (keys `ht.store.file`, `ht.store.password`, `ht.key.alias`, `ht.key.password`) or the equivalent `HT_*` environment variables; otherwise the bundle is unsigned and only the Gradle output path is reported.
+After a successful build with `--do-release`, the release AAB and the R8 mapping file are also copied to `app/release/` (`historytracers-release.aab` and `mapping.txt`), ready for the Play Console upload. This staging only happens when release signing is configured, through `keystore.properties` in the project root (keys `ht.store.file`, `ht.store.password`, `ht.key.alias`, `ht.key.password`) or the equivalent `HT_*` environment variables; otherwise the bundle is unsigned and only the Gradle output path is reported.
 
 Install it on a connected device or emulator:
 

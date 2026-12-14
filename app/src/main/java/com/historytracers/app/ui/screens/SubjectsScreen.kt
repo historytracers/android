@@ -63,6 +63,9 @@ import kotlinx.coroutines.launch
 
 private const val KNOWLEDGE_TOUR_HINT = "knowledge_tour"
 
+/** Circular button size shared by every hub (see AGENTS.md, Circular Hub Buttons). */
+private val SUBJECT_CIRCLE_SIZE = 96.dp
+
 private data class SubjectItem(
     val title: String,
     val tagline: String,
@@ -104,6 +107,12 @@ fun SubjectsScreen(
                     tagline = ss.fundamentalsTagline,
                     icons = listOf("\u2B50", "\uD83E\uDDEC", "\u2795"),
                     onClick = onNavigateToFundamentals
+                ),
+                SubjectItem(
+                    title = ss.physics,
+                    tagline = ss.physicsTagline,
+                    icons = listOf("⚛️", "⭐"),
+                    onClick = onNavigateToPhysics
                 )
             )
 
@@ -212,13 +221,12 @@ private fun SubjectGrid(
     modifier: Modifier = Modifier,
     scrollable: Boolean = true
 ) {
-    BoxWithConstraints(modifier = modifier) {
+    Box(modifier = modifier) {
         val horizontalPadding = 24.dp
-        val itemGap = 24.dp
-        val circleSize = ((maxWidth - horizontalPadding * 2 - itemGap) / 2)
-            .coerceAtMost((maxHeight * 0.5f).coerceAtLeast(96.dp))
-            .coerceIn(96.dp, 156.dp)
-        val rows = subjects.chunked(2)
+        val itemGap = 28.dp
+        // Same fixed size as every circular hub button (AGENTS.md: 96 dp, never derived from
+        // the screen); the buttons stay stacked vertically, one per line.
+        val circleSize = SUBJECT_CIRCLE_SIZE
 
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -234,23 +242,15 @@ private fun SubjectGrid(
                 },
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                rows.forEachIndexed { rowIndex, row ->
-                    if (rowIndex > 0) {
-                        Spacer(Modifier.height(28.dp))
+                subjects.forEachIndexed { index, subject ->
+                    if (index > 0) {
+                        Spacer(Modifier.height(itemGap))
                     }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(itemGap, Alignment.CenterHorizontally),
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        row.forEach { subject ->
-                            SubjectButton(
-                                subject = subject,
-                                circleSize = circleSize,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
+                    SubjectButton(
+                        subject = subject,
+                        circleSize = circleSize,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
 
                 Spacer(Modifier.height(8.dp))
@@ -323,7 +323,9 @@ private fun SubjectButton(
             }
             val iconCount = subject.icons.size.coerceAtLeast(1)
             val iconGap = 2.dp * (iconCount - 1)
-            val availablePerIcon = ((maxWidth - iconGap) / iconCount).coerceAtMost(maxHeight)
+            // Emoji glyphs are wider than their font size and the circle narrows off-center,
+            // so they get 75% of the width to stay inside the circle on small phones.
+            val availablePerIcon = ((maxWidth * 0.75f - iconGap) / iconCount).coerceAtMost(maxHeight)
             val fittedEmojiSize = with(LocalDensity.current) {
                 minOf(availablePerIcon, baseSize).toSp()
             }
@@ -344,7 +346,7 @@ private fun SubjectButton(
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
-            modifier = Modifier.widthIn(max = circleSize + 16.dp)
+            modifier = Modifier.widthIn(max = 280.dp)
         )
     }
 }
