@@ -63,6 +63,9 @@ import kotlinx.coroutines.launch
 
 private const val KNOWLEDGE_TOUR_HINT = "knowledge_tour"
 
+/** Circular button size shared by every hub (see AGENTS.md, Circular Hub Buttons). */
+private val SUBJECT_CIRCLE_SIZE = 96.dp
+
 private data class SubjectItem(
     val title: String,
     val tagline: String,
@@ -218,16 +221,12 @@ private fun SubjectGrid(
     modifier: Modifier = Modifier,
     scrollable: Boolean = true
 ) {
-    BoxWithConstraints(modifier = modifier) {
+    Box(modifier = modifier) {
         val horizontalPadding = 24.dp
         val itemGap = 28.dp
-        // The buttons are always stacked vertically, one per line: the circles share the
-        // height left after the labels and gaps, so every subject fits without scrolling.
-        val itemCount = subjects.size.coerceAtLeast(1)
-        val labelAllowance = 48.dp
-        val circleSize = ((maxHeight - 48.dp - itemGap * (itemCount - 1)) / itemCount - labelAllowance)
-            .coerceAtMost(maxWidth - horizontalPadding * 2)
-            .coerceIn(96.dp, 156.dp)
+        // Same fixed size as every circular hub button (AGENTS.md: 96 dp, never derived from
+        // the screen); the buttons stay stacked vertically, one per line.
+        val circleSize = SUBJECT_CIRCLE_SIZE
 
         Box(
             modifier = Modifier.fillMaxSize(),

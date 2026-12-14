@@ -59,6 +59,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.NonCancellable
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
 import com.historytracers.app.data.ContentRepository
 import com.historytracers.app.data.ContentResult
 import com.historytracers.app.data.UserPreferences
@@ -78,8 +82,6 @@ import com.historytracers.common.SMGameFile
 /** Smartphone lesson JSON: common/src/smartphone/{lang}/<this id>.json. */
 private const val WM_SMARTPHONE_FILE = "0f579ca4-58e8-4a03-acd3-13175e4ba6ca"
 
-/** Height kept free at the end of the page for the fixed Sources menu and smile. */
-private val LESSON_BOTTOM_ROW_SPACE = 80.dp
 private const val WM_ORIGIN = "https://www.historytracers.org/"
 
 /** Section recorded in [UserPreferences.completedScientificMethodSections]. */
@@ -196,15 +198,16 @@ private fun WhichMethodContent(
 
     val content = game?.content?.firstOrNull { it.id == contentId }
 
-    val initialScore = remember { currentScore }
     val latestScore by rememberUpdatedState(currentScore)
-    var totalAwarded by remember { mutableIntStateOf(0) }
+    // Last total this screen emitted: two awards in a row (before a recomposition
+    // updates latestScore) still add up, and an external score increase is kept.
+    var lastEmittedScore by remember { mutableIntStateOf(currentScore) }
 
     fun award(points: Int) {
         if (points <= 0) return
-        val base = maxOf(latestScore, initialScore + totalAwarded)
-        totalAwarded += points
-        onScoreChanged(base + points)
+        val total = maxOf(latestScore, lastEmittedScore) + points
+        lastEmittedScore = total
+        onScoreChanged(total)
     }
 
     // Local one-shot guard: a later visit awards the points again.
@@ -216,8 +219,11 @@ private fun WhichMethodContent(
             arrivalHandled = true
             award(node.score)
             if (onNavigateToScientificMethod != null) {
-                preferences.markScientificMethodSectionCompleted(WHICH_METHOD_SECTION_ID)
-                preferences.recordLessonCompletion()
+                // NonCancellable: leaving the conclusion right away must not drop the
+                // completion or the streak; both are written in one edit.
+                withContext(NonCancellable) {
+                    preferences.completeScientificMethodSection(WHICH_METHOD_SECTION_ID)
+                }
             }
         }
     }
@@ -269,6 +275,10 @@ private fun WhichMethodContent(
             // just above the Sources menu.
             else -> BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val viewportHeight = maxHeight
+                val density = LocalDensity.current
+                // Measured height of the fixed Sources/smile row (it grows with the font
+                // scale), kept free at the end of the page so it never covers the buttons.
+                var footerHeight by remember { mutableStateOf(0.dp) }
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -303,12 +313,14 @@ private fun WhichMethodContent(
 
                     // Room for the Sources menu and the smile, so the end of the page is never
                     // covered by them.
-                    Spacer(Modifier.height(LESSON_BOTTOM_ROW_SPACE))
+                    Spacer(Modifier.height(footerHeight))
                 }
 
                 WhichMethodBottomRow(
                     content = content,
-                    modifier = Modifier.align(Alignment.BottomCenter)
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .onSizeChanged { footerHeight = with(density) { it.height.toDp() } }
                 )
             }
         }

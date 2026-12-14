@@ -25,10 +25,10 @@ No Windows (PowerShell):
 .\build-android.ps1
 ```
 
-Com o `build-android.sh`, o AAB release para o Google Play só é gerado, e copiado para `app/release/` quando as credenciais de assinatura estão configuradas, se você passar `--do-release` (`./build-android.sh --do-release`); sem ele, a compilação pula essa etapa demorada. O script do PowerShell ainda gera o AAB release em toda compilação. Para gerar também o APK release:
+Com o `build-android.sh`, o AAB release para o Google Play só é gerado, e copiado para `app/release/` quando as credenciais de assinatura estão configuradas, se você passar `--do-release` (`./build-android.sh --do-release`); sem ele, a compilação pula essa etapa demorada. O script do PowerShell ainda gera o AAB release em toda compilação. Para gerar também o APK release, passe as duas opções (`--release` sozinho gera apenas o APK release, sem nenhum AAB):
 
 ```sh
-./build-android.sh --release      # Linux, macOS, Git Bash / MSYS2
+./build-android.sh --release --do-release      # Linux, macOS, Git Bash / MSYS2
 ```
 
 No Windows (PowerShell):
@@ -53,7 +53,7 @@ A mesma compilação também gera o App Bundle (AAB) em:
 app/build/outputs/bundle/debug/historytracers-debug.aab
 ```
 
-A compilação release gera `app/build/outputs/apk/release/historytracers-release.apk` e `app/build/outputs/bundle/release/historytracers-release.aab`. Envie o AAB para o Google Play; continue usando o APK para instalações diretas em dispositivos, pois arquivos AAB não podem ser instalados diretamente com `adb install`.
+Uma compilação release com as duas opções (`./build-android.sh --release --do-release`, ou `.\build-android.ps1 -Release`) gera os dois artefatos release: `app/build/outputs/apk/release/historytracers-release.apk` e `app/build/outputs/bundle/release/historytracers-release.aab`. `--release` sozinho gera apenas o APK release; `--do-release` sozinho gera o APK e o AAB de debug mais o AAB release. Envie o AAB para o Google Play; continue usando o APK para instalações diretas em dispositivos, pois arquivos AAB não podem ser instalados diretamente com `adb install`.
 
 Após uma compilação bem-sucedida com `--do-release`, o AAB release e o arquivo de mapeamento do R8 também são copiados para `app/release/` (`historytracers-release.aab` e `mapping.txt`), prontos para o envio no Play Console. Essa cópia só acontece quando a assinatura release está configurada, por meio de `keystore.properties` na raiz do projeto (chaves `ht.store.file`, `ht.store.password`, `ht.key.alias`, `ht.key.password`) ou das variáveis de ambiente `HT_*` equivalentes; caso contrário, o bundle fica sem assinatura e apenas o caminho gerado pelo Gradle é mostrado.
 

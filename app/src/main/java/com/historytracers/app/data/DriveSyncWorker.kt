@@ -39,7 +39,8 @@ class DriveSyncWorker(
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
                 .build()
             // Append, so changes made while an upload is running are uploaded by the
-            // next one instead of being dropped.
+            // next one instead of being dropped. Uploads stay serialized; a queued one
+            // whose revision was already uploaded skips itself (see syncNow).
             WorkManager.getInstance(context).enqueueUniqueWork(
                 UNIQUE_WORK_NAME,
                 ExistingWorkPolicy.APPEND_OR_REPLACE,
@@ -53,15 +54,19 @@ class DriveSyncWorker(
         if (!preferences.driveSyncEnabled.first()) return Result.success()
         if (preferences.driveSyncAccount.first().isBlank()) return Result.success()
 
-        val result = DriveSyncManager(applicationContext).syncNow(preferences)
+        val result = DriveSyncManager(applicationContext).syncNow(preferences, background = true)
         if (result.success) return Result.success()
         return when (result.error) {
             // Transient: try again later.
             DriveSyncError.NO_CONNECTION, DriveSyncError.SERVER, DriveSyncError.UNKNOWN ->
-                if (runAttemptCount < 5) Result.retry() else Result.failure()
+                if (runAttemptCount < 5) Result.retry() else Result.success()
             // Needs the user (consent, account or reset choice) or cannot succeed: the
             // foreground sync and Settings handle these on the next launch.
-            else -> Result.failure()
+            //
+            // Never Result.failure(): with APPEND_OR_REPLACE a failed upload would fail
+            // every upload appended after it, so a newer revision queued during this one
+            // would never be attempted. Ending successfully lets that follow-up run.
+            else -> Result.success()
         }
     }
 }

@@ -1442,7 +1442,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.WhichMethodIntro) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.WhichMethodIntro.route) },
                             onNavigateNext = { whichMethodGo(Screen.WhichMethodThinking) }
                         )
                     }
@@ -1451,7 +1451,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.WhichMethodWritten) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.WhichMethodWritten.route) },
                             onNavigateNext = { whichMethodGo(Screen.WhichMethodRecipe) }
                         )
                     }
@@ -1460,7 +1460,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.WhichMethodThinking) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.WhichMethodThinking.route) },
                             onNavigateNext = { whichMethodGo(Screen.WhichMethodAnyoneCanCheck) }
                         )
                     }
@@ -1469,7 +1469,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.WhichMethodRecipe) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.WhichMethodRecipe.route) },
                             onNavigateNext = { whichMethodGo(Screen.WhichMethodConclusion) }
                         )
                     }
@@ -1478,7 +1478,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.WhichMethodAnyoneCanCheck) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.WhichMethodAnyoneCanCheck.route) },
                             onNavigateToScientificMethod = {
                                 if (!navController.popBackStack(Screen.ScientificMethod.route, false)) {
                                     navController.navigate(Screen.ScientificMethod.route) {
@@ -1503,7 +1503,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.IbnAlHaythamIntro) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.IbnAlHaythamIntro.route) },
                             onNavigateNext = { whichMethodGo(Screen.IbnAlHaythamEveryStep) }
                         )
                     }
@@ -1512,7 +1512,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.IbnAlHaythamHowWeSee) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.IbnAlHaythamHowWeSee.route) },
                             onNavigateNext = { whichMethodGo(Screen.IbnAlHaythamDarkRoom) }
                         )
                     }
@@ -1521,7 +1521,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.IbnAlHaythamEveryStep) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.IbnAlHaythamEveryStep.route) },
                             onNavigateNext = { whichMethodGo(Screen.IbnAlHaythamThinking) }
                         )
                     }
@@ -1530,7 +1530,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.IbnAlHaythamDarkRoom) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.IbnAlHaythamDarkRoom.route) },
                             onNavigateNext = { whichMethodGo(Screen.IbnAlHaythamMeasure) }
                         )
                     }
@@ -1539,7 +1539,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.IbnAlHaythamThinking) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.IbnAlHaythamThinking.route) },
                             onNavigateNext = { whichMethodGo(Screen.IbnAlHaythamConclusion) }
                         )
                     }
@@ -1548,7 +1548,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.IbnAlHaythamMeasure) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.IbnAlHaythamMeasure.route) },
                             onNavigateToScientificMethod = {
                                 if (!navController.popBackStack(Screen.ScientificMethod.route, false)) {
                                     navController.navigate(Screen.ScientificMethod.route) {
@@ -1573,7 +1573,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.TheMethodIntro) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.TheMethodIntro.route) },
                             onNavigateNext = { whichMethodGo(Screen.TheMethodDescribe) }
                         )
                     }
@@ -1582,7 +1582,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.TheMethodThreeSteps) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.TheMethodThreeSteps.route) },
                             onNavigateNext = { whichMethodGo(Screen.TheMethodPredict) }
                         )
                     }
@@ -1591,7 +1591,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.TheMethodDescribe) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.TheMethodDescribe.route) },
                             onNavigateNext = { whichMethodGo(Screen.TheMethodOrganize) }
                         )
                     }
@@ -1600,7 +1600,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.TheMethodPredict) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.TheMethodPredict.route) },
                             onNavigateNext = { whichMethodGo(Screen.TheMethodKeepOrReject) }
                         )
                     }
@@ -1609,7 +1609,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.TheMethodOrganize) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.TheMethodOrganize.route) },
                             onNavigateNext = { whichMethodGo(Screen.TheMethodLightRoom) }
                         )
                     }
@@ -1618,7 +1618,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.TheMethodKeepOrReject) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.TheMethodKeepOrReject.route) },
                             onNavigateNext = { whichMethodGo(Screen.TheMethodRoomKeep) }
                         )
                     }
@@ -1627,7 +1627,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.TheMethodLightRoom) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.TheMethodLightRoom.route) },
                             onNavigateNext = { whichMethodGo(Screen.TheMethodThinking) }
                         )
                     }
@@ -1636,7 +1636,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.TheMethodRoomKeep) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.TheMethodRoomKeep.route) },
                             onNavigateNext = { whichMethodGo(Screen.TheMethodConclusion) }
                         )
                     }
@@ -1645,7 +1645,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.TheMethodThinking) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.TheMethodThinking.route) },
                             onNavigateToScientificMethod = {
                                 if (!navController.popBackStack(Screen.ScientificMethod.route, false)) {
                                     navController.navigate(Screen.ScientificMethod.route) {
@@ -1670,7 +1670,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.PracticingMethodIntro) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.PracticingMethodIntro.route) },
                             onNavigateNext = { whichMethodGo(Screen.PracticingMethodCheck) }
                         )
                     }
@@ -1679,7 +1679,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.PracticingMethodDescribe) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.PracticingMethodDescribe.route) },
                             onNavigateNext = { whichMethodGo(Screen.PracticingMethodOrganize) }
                         )
                     }
@@ -1688,7 +1688,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.PracticingMethodCheck) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.PracticingMethodCheck.route) },
                             onNavigateNext = { whichMethodGo(Screen.PracticingMethodReadTable) }
                         )
                     }
@@ -1697,7 +1697,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.PracticingMethodOrganize) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.PracticingMethodOrganize.route) },
                             onNavigateNext = { whichMethodGo(Screen.PracticingMethodKeepOrReject) }
                         )
                     }
@@ -1706,7 +1706,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.PracticingMethodReadTable) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.PracticingMethodReadTable.route) },
                             onNavigateNext = { whichMethodGo(Screen.PracticingMethodRelated) }
                         )
                     }
@@ -1715,7 +1715,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.PracticingMethodKeepOrReject) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.PracticingMethodKeepOrReject.route) },
                             onNavigateNext = { whichMethodGo(Screen.PracticingMethodConclusion) }
                         )
                     }
@@ -1724,7 +1724,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.PracticingMethodRelated) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.PracticingMethodRelated.route) },
                             onNavigateToScientificMethod = {
                                 if (!navController.popBackStack(Screen.ScientificMethod.route, false)) {
                                     navController.navigate(Screen.ScientificMethod.route) {
@@ -1749,7 +1749,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.NothingIsForeverIntro) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.NothingIsForeverIntro.route) },
                             onNavigateNext = { whichMethodGo(Screen.NothingIsForeverNewWay) }
                         )
                     }
@@ -1758,7 +1758,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.NothingIsForeverRemember) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.NothingIsForeverRemember.route) },
                             onNavigateNext = { whichMethodGo(Screen.NothingIsForeverTransform) }
                         )
                     }
@@ -1767,7 +1767,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.NothingIsForeverNewWay) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.NothingIsForeverNewWay.route) },
                             onNavigateNext = { whichMethodGo(Screen.NothingIsForeverHomeomorphism) }
                         )
                     }
@@ -1776,7 +1776,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.NothingIsForeverTransform) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.NothingIsForeverTransform.route) },
                             onNavigateNext = { whichMethodGo(Screen.NothingIsForeverThinking) }
                         )
                     }
@@ -1785,7 +1785,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.NothingIsForeverHomeomorphism) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.NothingIsForeverHomeomorphism.route) },
                             onNavigateNext = { whichMethodGo(Screen.NothingIsForeverBothAreRight) }
                         )
                     }
@@ -1794,7 +1794,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.NothingIsForeverThinking) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.NothingIsForeverThinking.route) },
                             onNavigateNext = { whichMethodGo(Screen.NothingIsForeverConclusion) }
                         )
                     }
@@ -1803,7 +1803,7 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = whichMethodBack,
-                            onNavigatePrev = { whichMethodGo(Screen.NothingIsForeverBothAreRight) },
+                            onNavigatePrev = { navigateBackToExisting(Screen.NothingIsForeverBothAreRight.route) },
                             onNavigateToScientificMethod = {
                                 if (!navController.popBackStack(Screen.ScientificMethod.route, false)) {
                                     navController.navigate(Screen.ScientificMethod.route) {

@@ -31,6 +31,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +52,7 @@ import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.features.physicsScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
+import com.historytracers.app.ui.theme.ButtonYellowDark
 import com.historytracers.app.ui.theme.OnButtonYellow
 import kotlinx.coroutines.launch
 
@@ -67,6 +69,11 @@ fun PhysicsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     var showResetMenu by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
+    // Turns dark once every Scientific Method class is completed, like the hub buttons of
+    // the Fundamentals screen (derived from the collected set, so it refreshes on load).
+    val completedScientificMethod by preferences.completedScientificMethodSections
+        .collectAsState(initial = emptySet())
+    val scientificMethodDone = SCIENTIFIC_METHOD_LEVEL_SECTION_IDS.all { it in completedScientificMethod }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Box(
@@ -88,6 +95,7 @@ fun PhysicsScreen(
                 PhysicsHubButton(
                     iconRes = R.drawable.ic_scientific_method,
                     label = ps.scientificMethod,
+                    containerColor = if (scientificMethodDone) ButtonYellowDark else ButtonYellow,
                     onClick = onNavigateToScientificMethod
                 )
                 // "From Beginning to Now" (ic_universe_expansion, ps.fromBeginningToNow) is
@@ -179,13 +187,14 @@ fun PhysicsScreen(
 private fun PhysicsHubButton(
     @DrawableRes iconRes: Int,
     label: String,
+    containerColor: Color = ButtonYellow,
     onClick: () -> Unit
 ) {
     FilledTonalButton(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = ButtonYellow,
+            containerColor = containerColor,
             contentColor = OnButtonYellow
         )
     ) {

@@ -72,6 +72,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.NonCancellable
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
 import coil.compose.SubcomposeAsyncImage
 import com.historytracers.app.data.ContentRepository
 import com.historytracers.app.data.ContentResult
@@ -101,8 +105,6 @@ import com.historytracers.common.SMGameFile
  */
 private const val NF_SMARTPHONE_FILE = "966ba5ce-9f7d-4a74-87fc-167a0014acc5"
 
-/** Height kept free at the end of the page for the fixed Sources menu and smile. */
-private val LESSON_BOTTOM_ROW_SPACE = 80.dp
 private const val NF_ORIGIN = "https://www.historytracers.org/"
 
 /** Section recorded in [UserPreferences.completedScientificMethodSections]. */
@@ -245,15 +247,16 @@ private fun NothingIsForeverContent(
 
     val content = game?.content?.firstOrNull { it.id == contentId }
 
-    val initialScore = remember { currentScore }
     val latestScore by rememberUpdatedState(currentScore)
-    var totalAwarded by remember { mutableIntStateOf(0) }
+    // Last total this screen emitted: two awards in a row (before a recomposition
+    // updates latestScore) still add up, and an external score increase is kept.
+    var lastEmittedScore by remember { mutableIntStateOf(currentScore) }
 
     fun award(points: Int) {
         if (points <= 0) return
-        val base = maxOf(latestScore, initialScore + totalAwarded)
-        totalAwarded += points
-        onScoreChanged(base + points)
+        val total = maxOf(latestScore, lastEmittedScore) + points
+        lastEmittedScore = total
+        onScoreChanged(total)
     }
 
     // Local one-shot guard: a later visit awards the points again.
@@ -265,8 +268,11 @@ private fun NothingIsForeverContent(
             arrivalHandled = true
             award(node.score)
             if (onNavigateToScientificMethod != null) {
-                preferences.markScientificMethodSectionCompleted(NOTHING_IS_FOREVER_SECTION_ID)
-                preferences.recordLessonCompletion()
+                // NonCancellable: leaving the conclusion right away must not drop the
+                // completion or the streak; both are written in one edit.
+                withContext(NonCancellable) {
+                    preferences.completeScientificMethodSection(NOTHING_IS_FOREVER_SECTION_ID)
+                }
             }
         }
     }
@@ -318,6 +324,10 @@ private fun NothingIsForeverContent(
             // just above the Sources menu.
             else -> BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val viewportHeight = maxHeight
+                val density = LocalDensity.current
+                // Measured height of the fixed Sources/smile row (it grows with the font
+                // scale), kept free at the end of the page so it never covers the buttons.
+                var footerHeight by remember { mutableStateOf(0.dp) }
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -356,12 +366,14 @@ private fun NothingIsForeverContent(
 
                     // Room for the Sources menu and the smile, so the end of the page is never
                     // covered by them.
-                    Spacer(Modifier.height(LESSON_BOTTOM_ROW_SPACE))
+                    Spacer(Modifier.height(footerHeight))
                 }
 
                 NothingIsForeverBottomRow(
                     content = content,
-                    modifier = Modifier.align(Alignment.BottomCenter)
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .onSizeChanged { footerHeight = with(density) { it.height.toDp() } }
                 )
             }
         }

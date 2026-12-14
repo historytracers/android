@@ -170,6 +170,8 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         private val DRIVE_SYNC_ACCOUNT_KEY = stringPreferencesKey("drive_sync_account")
         private val DRIVE_SYNC_LAST_ACCOUNT_KEY = stringPreferencesKey("drive_sync_last_account")
         private val DRIVE_SYNC_LAST_SYNC_KEY = longPreferencesKey("drive_sync_last_sync")
+        // syncRevision of the state last uploaded to Drive (device-local, kept in no_backup/).
+        private val DRIVE_SYNC_UPLOADED_REVISION_KEY = intPreferencesKey("drive_sync_uploaded_revision")
         private val DRIVE_SYNC_RESET_PENDING_KEY = booleanPreferencesKey("drive_sync_reset_pending")
         private val DRIVE_SYNC_RESET_ACCOUNT_KEY = stringPreferencesKey("drive_sync_reset_account")
         private val DRIVE_SYNC_RESET_VERSION_KEY = intPreferencesKey("drive_sync_reset_version")
@@ -757,6 +759,18 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         }
     }
 
+    /**
+     * Marks a Scientific Method class as completed and records the day's streak in one
+     * edit, so both are written together (or neither is).
+     */
+    suspend fun completeScientificMethodSection(section: String) {
+        context.dataStore.edit { preferences ->
+            preferences[SCIENTIFIC_METHOD_SECTIONS_KEY] =
+                (preferences[SCIENTIFIC_METHOD_SECTIONS_KEY] ?: emptySet()) + section
+            applyLessonCompletionStreak(preferences)
+        }
+    }
+
     suspend fun migrateMovedYupanaLessonsToAnotherWayToCount() {
         val current = context.dataStore.data.first()
         if (current[YUPANA_LESSONS_MIGRATED_KEY] == true) return
@@ -1083,6 +1097,24 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
     suspend fun setDriveSyncLastSync(timestamp: Long) {
         context.driveLinkDataStore.edit { preferences ->
             preferences[DRIVE_SYNC_LAST_SYNC_KEY] = timestamp
+        }
+    }
+
+    /**
+     * [syncRevision] of the state last uploaded to Drive, or null when unknown. Shared by
+     * every sync path, so a queued background upload can skip a revision already uploaded.
+     */
+    val driveSyncUploadedRevision: Flow<Int?> = context.driveLinkDataStore.data.map { preferences ->
+        preferences[DRIVE_SYNC_UPLOADED_REVISION_KEY]
+    }
+
+    suspend fun setDriveSyncUploadedRevision(revision: Int?) {
+        context.driveLinkDataStore.edit { preferences ->
+            if (revision == null) {
+                preferences.remove(DRIVE_SYNC_UPLOADED_REVISION_KEY)
+            } else {
+                preferences[DRIVE_SYNC_UPLOADED_REVISION_KEY] = revision
+            }
         }
     }
 

@@ -89,9 +89,10 @@ private const val SCIENTIFIC_METHOD_LEVEL_ID = "scientific_method"
 private const val SCIENTIFIC_METHOD_LEVEL_BONUS = 10
 
 /**
- * Classes the "Next Level" flag waits for: every class of the hub that records completion.
+ * Every class of the hub that records completion. The "Next Level" flag waits for all of
+ * them, and the Scientific Method button of the Physics hub turns dark once they are done.
  */
-private val SCIENTIFIC_METHOD_LEVEL_SECTION_IDS = listOf(
+val SCIENTIFIC_METHOD_LEVEL_SECTION_IDS = listOf(
     WHICH_METHOD_SECTION_ID,
     IBN_AL_HAYTHAM_SECTION_ID,
     THE_METHOD_SECTION_ID,
