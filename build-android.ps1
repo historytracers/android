@@ -2,8 +2,14 @@
 
 # History Tracers Android - cross-platform build script for Windows
 
+# -Release    build the release APK instead of the debug APK and AAB.
+# -DoRelease  also build the signed release AAB (Play Bundle format) and stage it,
+#             with the R8 mapping, in app\release\ for the Google Play upload. It is
+#             only allowed from a clean checkout of origin/main (verifyReleaseSource
+#             in app/build.gradle.kts), so users always get exactly the merged code.
 param(
-    [switch]$Release
+    [switch]$Release,
+    [switch]$DoRelease
 )
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
@@ -136,28 +142,50 @@ function Test-ReleaseSigning {
 }
 
 # --- Build ---
-# Every run compiles the app and the release AAB (Play Bundle format), then
-# stages the AAB plus the R8 mapping into app\release\ for upload. The default
-# run builds the debug APK (local install via install-apk.ps1) and the debug
-# AAB; pass -Release to build the release APK as well.
-$buildTasks = "assembleDebug", "bundleDebug", "bundleRelease"
+# The default run builds the debug APK (local install via install-apk.ps1) and the
+# debug AAB. The release AAB for Google Play is built and staged only with -DoRelease.
+$buildTasks = @("assembleDebug", "bundleDebug")
 $apkDir = "app\build\outputs\apk\debug\"
 $aabFile = "app\build\outputs\bundle\debug\historytracers-debug.aab"
 if ($Release) {
-    $buildTasks = "assembleRelease", "bundleRelease"
+    $buildTasks = @("assembleRelease")
     $apkDir = "app\build\outputs\apk\release\"
+}
+if ($DoRelease) {
+    $buildTasks += "bundleRelease"
 }
 $gradleAab = "app\build\outputs\bundle\release\historytracers-release.aab"
 $mappingFile = "app\build\outputs\mapping\release\mapping.txt"
 $releaseDir = "app\release"
 $releaseAab = Join-Path $releaseDir "historytracers-release.aab"
 $releaseMapping = Join-Path $releaseDir "mapping.txt"
+$releaseInfo = Join-Path $releaseDir "BUILD-INFO.txt"
+if ($DoRelease) {
+    # Never leave an older bundle where it could be uploaded by mistake: remove it
+    # before building, so app\release\ only ever holds the bundle of this run.
+    foreach ($stale in $releaseAab, $releaseMapping, $releaseInfo) {
+        if (Test-Path -LiteralPath $stale) { Remove-Item -LiteralPath $stale -Force }
+    }
+    # The Gradle guard (verifyReleaseSource) compares HEAD with origin/main, so refresh it.
+    Write-Output "=== Fetching origin/main to verify the release is the merged code... ==="
+    & git fetch --quiet origin main
+    if ($LASTEXITCODE -ne 0) {
+        Write-Error "git fetch origin main failed; cannot verify the release source."
+        exit 1
+    }
+}
 Write-Output "=== Building Android app ($($buildTasks -join ' '))... ==="
 & "$ScriptDir\gradlew.bat" $buildTasks
 if ($?) {
     Write-Output "=== Build complete ==="
     Write-Output "APK location (local install): $apkDir"
-    Write-Output "AAB location (debug): $aabFile"
+    if (-not $Release) {
+        Write-Output "AAB location (debug): $aabFile"
+    }
+    if (-not $DoRelease) {
+        Write-Output "Release AAB for Google Play skipped (pass -DoRelease to build and stage it)."
+        exit 0
+    }
     Write-Output "AAB location (release, Gradle output): $gradleAab"
     if (-not (Test-Path -LiteralPath $gradleAab)) {
         Write-Warning "Release AAB not found at $gradleAab; nothing staged in $releaseDir."
@@ -166,6 +194,16 @@ if ($?) {
             New-Item -ItemType Directory -Path $releaseDir -Force -ErrorAction Stop | Out-Null
             Copy-Item -LiteralPath $gradleAab -Destination $releaseAab -Force -ErrorAction Stop
             Write-Output "AAB staged (Play Store upload): $releaseAab"
+            $versionLines = Select-String -LiteralPath "app\build.gradle.kts" -Pattern '^\s*version(Code|Name)\s*=' |
+                ForEach-Object { $_.Line.Trim() }
+            $info = @(
+                "built: $((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ'))",
+                "commit: $(& git rev-parse HEAD)",
+                "common: $(& git -C common rev-parse HEAD)"
+            ) + $versionLines
+            # LF line endings, no BOM (repo rule).
+            [System.IO.File]::WriteAllText((Join-Path $ScriptDir $releaseInfo), (($info -join "`n") + "`n"))
+            Write-Output "Build info (what this bundle contains): $releaseInfo"
             if (Test-Path -LiteralPath $mappingFile) {
                 Copy-Item -LiteralPath $mappingFile -Destination $releaseMapping -Force -ErrorAction Stop
                 Write-Output "R8 mapping staged (deobfuscation file): $releaseMapping"

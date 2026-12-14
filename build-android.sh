@@ -10,24 +10,20 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$SCRIPT_DIR"
 
 # --- Arguments ---
-# --release     build the release APK instead of the debug APK and AAB.
-# --do-release  also build the signed release AAB (Play Bundle format) and stage it,
-#               with the R8 mapping, in app/release/ for the Google Play upload.
-#               Without it the slow R8 release bundle is skipped to speed up builds.
-BUILD_RELEASE_APK=0
+# (default)  build only the debug APK, used to install and debug on a device or
+#            emulator (install-apk.sh).
+# --release  build only the release sent to Google Play: the signed release AAB
+#            (Play Bundle format), staged with the R8 mapping in app/release/.
 DO_RELEASE=0
 for arg in "$@"; do
     case "$arg" in
         --release)
-            BUILD_RELEASE_APK=1
-            ;;
-        --do-release)
             DO_RELEASE=1
             ;;
         -h|--help)
-            echo "Usage: $0 [--release] [--do-release]"
-            echo "  --release     build the release APK instead of the debug APK and AAB"
-            echo "  --do-release  also build and stage the signed release AAB for Google Play"
+            echo "Usage: $0 [--release]"
+            echo "  (default)  build the debug APK (install and debug on a device or emulator)"
+            echo "  --release  build and stage the signed release AAB for Google Play"
             exit 0
             ;;
         *)
@@ -264,34 +260,50 @@ has_release_signing() {
 }
 
 # --- Build ---
-# The default run builds the debug APK (local install via install-apk.sh) and
-# the debug AAB. The release AAB for Google Play is built and staged only with
-# --do-release.
-BUILD_TASKS="assembleDebug bundleDebug"
+# The default run builds only the debug APK (local install via install-apk.sh).
+# With --release it builds only the release AAB for Google Play and stages it.
+BUILD_TASKS="assembleDebug"
+BUILD_TYPE="debug"
 APK_DIR="app/build/outputs/apk/debug/"
-AAB_FILE="app/build/outputs/bundle/debug/historytracers-debug.aab"
-if [ "$BUILD_RELEASE_APK" -eq 1 ]; then
-    BUILD_TASKS="assembleRelease"
-    APK_DIR="app/build/outputs/apk/release/"
-fi
 if [ "$DO_RELEASE" -eq 1 ]; then
-    BUILD_TASKS="$BUILD_TASKS bundleRelease"
+    BUILD_TASKS="bundleRelease"
+    BUILD_TYPE="release"
 fi
+# Version this run generates, read from app/build.gradle.kts.
+gradle_value() {
+    sed -nE "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*\"?([^\"]*)\"?[[:space:]]*$/\1/p" \
+        app/build.gradle.kts | head -n 1
+}
+VERSION_NAME="$(gradle_value versionName)"
+VERSION_CODE="$(gradle_value versionCode)"
+print_version() {
+    echo "=== Version generated ($BUILD_TYPE): $VERSION_NAME (versionCode $VERSION_CODE) ==="
+}
 GRADLE_AAB="app/build/outputs/bundle/release/historytracers-release.aab"
 MAPPING_FILE="app/build/outputs/mapping/release/mapping.txt"
 RELEASE_DIR="app/release"
 RELEASE_AAB="$RELEASE_DIR/historytracers-release.aab"
 RELEASE_MAPPING="$RELEASE_DIR/mapping.txt"
+RELEASE_INFO="$RELEASE_DIR/BUILD-INFO.txt"
+if [ "$DO_RELEASE" -eq 1 ]; then
+    # Never leave an older bundle where it could be uploaded by mistake: remove it
+    # before building, so app/release/ only ever holds the bundle of this run.
+    rm -f "$RELEASE_AAB" "$RELEASE_MAPPING" "$RELEASE_INFO"
+    # The Gradle guard (verifyReleaseSource) compares HEAD with origin/main, so refresh it.
+    echo "=== Fetching origin/main to verify the release is the merged code... ==="
+    if ! git fetch --quiet origin main; then
+        echo "ERROR: git fetch origin main failed; cannot verify the release source." >&2
+        exit 1
+    fi
+fi
 # shellcheck disable=SC2086
 echo "=== Building Android app ($BUILD_TASKS)... ==="
 "$SCRIPT_DIR/gradlew" $BUILD_TASKS
 echo "=== Build complete ==="
-echo "APK location (local install): $APK_DIR"
-if [ "$BUILD_RELEASE_APK" -eq 0 ]; then
-    echo "AAB location (debug): $AAB_FILE"
-fi
 if [ "$DO_RELEASE" -eq 0 ]; then
-    echo "Release AAB for Google Play skipped (pass --do-release to build and stage it)."
+    echo "APK location (debug, local install): $APK_DIR"
+    echo "Release AAB for Google Play skipped (pass --release to build and stage it)."
+    print_version
     exit 0
 fi
 echo "AAB location (release, Gradle output): $GRADLE_AAB"
@@ -301,6 +313,13 @@ elif has_release_signing; then
     mkdir -p "$RELEASE_DIR"
     cp -f "$GRADLE_AAB" "$RELEASE_AAB"
     echo "AAB staged (Play Store upload): $RELEASE_AAB"
+    {
+        echo "built: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        echo "commit: $(git rev-parse HEAD)"
+        echo "common: $(git -C common rev-parse HEAD)"
+        grep -E '^[[:space:]]*version(Code|Name)[[:space:]]*=' app/build.gradle.kts | sed -E 's/^[[:space:]]+//'
+    } > "$RELEASE_INFO"
+    echo "Build info (what this bundle contains): $RELEASE_INFO"
     if [ -f "$MAPPING_FILE" ]; then
         cp -f "$MAPPING_FILE" "$RELEASE_MAPPING"
         echo "R8 mapping staged (deobfuscation file): $RELEASE_MAPPING"
@@ -312,3 +331,4 @@ else
     echo "WARNING: the release AAB is UNSIGNED, so it was not staged in $RELEASE_DIR." >&2
     echo "WARNING: create keystore.properties (ht.store.file, ht.store.password, ht.key.alias, ht.key.password) to sign it." >&2
 fi
+print_version
