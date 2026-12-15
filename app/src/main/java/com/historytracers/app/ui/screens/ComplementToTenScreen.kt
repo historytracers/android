@@ -33,7 +33,7 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
-import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.GameIntroScreen
 import com.historytracers.app.ui.features.complementToTenScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.ButtonYellowDark
@@ -114,10 +114,6 @@ fun ComplementToTenScreen(
                         text = cs.title,
                         modifier = Modifier.padding(start = 8.dp).weight(1f)
                     )
-                    ScreenAudioButton(
-                        lessonId = COMPLEMENT_TO_TEN_SMARTPHONE_FILE,
-                        contentId = COMPLEMENT_TO_TEN_CONTENT_ID
-                    )
                 }
             }
 
@@ -129,22 +125,6 @@ fun ComplementToTenScreen(
                 verticalArrangement = Arrangement.Center
             ) {
                 Spacer(Modifier.height(8.dp))
-
-                Text(
-                    text = cs.instruction,
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 2.dp)
-                )
-
-                Text(
-                    text = cs.hint,
-                    style = MaterialTheme.typography.bodySmall,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 2.dp)
-                )
 
                 Spacer(Modifier.height(24.dp))
 
@@ -346,4 +326,22 @@ fun ComplementToTenScreen(
             }
         }
     }
+}
+
+/** Instructions shown before the ComplementToTen game, so the game screen shows the abacus without scrolling. */
+@Composable
+fun ComplementToTenIntroScreen(
+    onNavigateBack: () -> Unit = {},
+    onNavigateNext: () -> Unit = {}
+) {
+    val language = LocalAppLanguage.current
+    val xs = complementToTenScreenStringsForLanguage(language)
+    GameIntroScreen(
+        title = xs.title,
+        body = "${xs.instruction}\n\n${xs.hint}",
+        lessonId = COMPLEMENT_TO_TEN_SMARTPHONE_FILE,
+        contentId = COMPLEMENT_TO_TEN_CONTENT_ID,
+        onNavigateBack = onNavigateBack,
+        onNavigateNext = onNavigateNext
+    )
 }
