@@ -1021,7 +1021,7 @@ fun PracticingAdditionIntroScreen(
     val language = LocalAppLanguage.current
     val xs = practicingAdditionScreenStringsForLanguage(language)
     GameIntroScreen(
-        title = practicingAdditionStringsForLanguage(language).practicingAddition,
+        title = xs.title,
         body = xs.instruction,
         lessonId = PRACTICING_ADDITION_SMARTPHONE_FILE,
         contentId = PRACTICING_ADDITION_CONTENT_ID,

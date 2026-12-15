@@ -777,7 +777,7 @@ fun MultiplicationTableWithAbacusIntroScreen(
     val language = LocalAppLanguage.current
     val xs = multiplicationTableWithAbacusScreenStringsForLanguage(language)
     GameIntroScreen(
-        title = miscStringsForLanguage(language).multiplicationTableWithAbacus,
+        title = xs.title,
         body = xs.multiplicationTableDescription,
         lessonId = MULTIPLICATION_TABLE_ABACUS_SMARTPHONE_FILE,
         contentId = MULTIPLICATION_TABLE_ABACUS_CONTENT_ID,

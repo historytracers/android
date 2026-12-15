@@ -1177,7 +1177,7 @@ fun MultiplyingWithoutLimitsIntroScreen(
     val language = LocalAppLanguage.current
     val xs = multiplyingWithoutLimitsScreenStringsForLanguage(language)
     GameIntroScreen(
-        title = mwStringsForLanguage(language).mw3Title,
+        title = xs.title,
         body = xs.instruction,
         lessonId = MULTIPLYING_WITHOUT_LIMITS_SMARTPHONE_FILE,
         contentId = MULTIPLYING_WITHOUT_LIMITS_CONTENT_ID,

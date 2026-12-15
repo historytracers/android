@@ -1020,7 +1020,7 @@ fun MultiplyingWithAbacusIntroScreen(
     val language = LocalAppLanguage.current
     val xs = multiplyingWithAbacusScreenStringsForLanguage(language)
     GameIntroScreen(
-        title = mwStringsForLanguage(language).multiplyingWithAbacusDescription,
+        title = xs.title,
         body = xs.instruction,
         lessonId = MULTIPLYING_WITH_ABACUS_SMARTPHONE_FILE,
         contentId = MULTIPLYING_WITH_ABACUS_CONTENT_ID,
