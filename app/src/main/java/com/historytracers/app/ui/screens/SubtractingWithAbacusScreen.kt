@@ -35,7 +35,8 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
-import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.GameIntroScreen
+import com.historytracers.app.ui.features.subtractingWithAbacusScreenStringsForLanguage
 import com.historytracers.app.ui.features.PlaceValueStrings
 import com.historytracers.app.ui.features.SbwStrings
 import com.historytracers.app.ui.features.abacusWriteStringsForLanguage
@@ -331,10 +332,6 @@ fun SubtractingWithAbacusScreen(
                         text = sbws.sbwTitle,
                         modifier = Modifier.padding(start = 8.dp).weight(1f)
                     )
-                    ScreenAudioButton(
-                        lessonId = SUBTRACTING_WITH_ABACUS_SMARTPHONE_FILE,
-                        contentId = SUBTRACTING_WITH_ABACUS_CONTENT_ID
-                    )
                 }
             }
 
@@ -345,14 +342,6 @@ fun SubtractingWithAbacusScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Spacer(Modifier.height(4.dp))
-
-                Text(
-                    text = sbws.sbwInstruction,
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 2.dp)
-                )
 
                 Text(
                     text = "${exercise.a} \u2212 ${exercise.b} = ?",
@@ -1029,5 +1018,23 @@ private fun DrawScope.drawSbwSchyotyBead(x: Float, y: Float, r: Float, active: B
         color = if (isSpecial) Color(0x99E6E6E6) else Color(0x99FFEBBE),
         radius = r * 0.25f,
         center = Offset(x - r * 0.25f, y - r * 0.25f)
+    )
+}
+
+/** Instructions shown before the SubtractingWithAbacus game, so the game screen shows the abacus without scrolling. */
+@Composable
+fun SubtractingWithAbacusIntroScreen(
+    onNavigateBack: () -> Unit = {},
+    onNavigateNext: () -> Unit = {}
+) {
+    val language = LocalAppLanguage.current
+    val xs = subtractingWithAbacusScreenStringsForLanguage(language)
+    GameIntroScreen(
+        title = sbwStringsForLanguage(language).sbwTitle,
+        body = xs.instruction,
+        lessonId = SUBTRACTING_WITH_ABACUS_SMARTPHONE_FILE,
+        contentId = SUBTRACTING_WITH_ABACUS_CONTENT_ID,
+        onNavigateBack = onNavigateBack,
+        onNavigateNext = onNavigateNext
     )
 }

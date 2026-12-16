@@ -35,7 +35,7 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
-import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.GameIntroScreen
 import com.historytracers.app.ui.features.AddingWithAbacusScreenStrings
 import com.historytracers.app.ui.features.abacusWriteStringsForLanguage
 import com.historytracers.app.ui.features.addingWithAbacusScreenStringsForLanguage
@@ -255,10 +255,6 @@ fun AddingWithAbacusScreen(
                         text = awas.title,
                         modifier = Modifier.padding(start = 8.dp).weight(1f)
                     )
-                    ScreenAudioButton(
-                        lessonId = ADDING_WITH_ABACUS_SMARTPHONE_FILE,
-                        contentId = ADDING_WITH_ABACUS_CONTENT_ID
-                    )
                 }
             }
 
@@ -269,14 +265,6 @@ fun AddingWithAbacusScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Spacer(Modifier.height(8.dp))
-
-                Text(
-                    text = if (currentLevelIdx == 0) awas.instructionLevel1 else awas.instructionLevel2,
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 2.dp)
-                )
 
                 Text(
                     text = "${s.common.levelPrefix}${levelName(currentLevelIdx, awas)}",
@@ -993,5 +981,23 @@ private fun DrawScope.drawAwaSchyotyBead(x: Float, y: Float, r: Float, active: B
         color = if (isSpecial) Color(0x99E6E6E6) else Color(0x99FFEBBE),
         radius = r * 0.25f,
         center = Offset(x - r * 0.25f, y - r * 0.25f)
+    )
+}
+
+/** Instructions shown before the AddingWithAbacus game, so the game screen shows the abacus without scrolling. */
+@Composable
+fun AddingWithAbacusIntroScreen(
+    onNavigateBack: () -> Unit = {},
+    onNavigateNext: () -> Unit = {}
+) {
+    val language = LocalAppLanguage.current
+    val xs = addingWithAbacusScreenStringsForLanguage(language)
+    GameIntroScreen(
+        title = xs.title,
+        body = "${xs.instructionLevel1}\n\n${xs.instructionLevel2}",
+        lessonId = ADDING_WITH_ABACUS_SMARTPHONE_FILE,
+        contentId = ADDING_WITH_ABACUS_CONTENT_ID,
+        onNavigateBack = onNavigateBack,
+        onNavigateNext = onNavigateNext
     )
 }

@@ -34,7 +34,7 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
-import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.GameIntroScreen
 import com.historytracers.app.ui.features.carryingScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.ButtonYellowDark
@@ -107,10 +107,6 @@ fun CarryingScreen(
                         text = rs.title,
                         modifier = Modifier.padding(start = 8.dp).weight(1f)
                     )
-                    ScreenAudioButton(
-                        lessonId = CARRYING_SMARTPHONE_FILE,
-                        contentId = CARRYING_CONTENT_ID
-                    )
                 }
             }
 
@@ -122,22 +118,6 @@ fun CarryingScreen(
                 verticalArrangement = Arrangement.Center
             ) {
                 Spacer(Modifier.height(8.dp))
-
-                Text(
-                    text = rs.introMessage,
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 2.dp)
-                )
-
-                Text(
-                    text = rs.instruction,
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 2.dp)
-                )
 
                 Spacer(Modifier.height(24.dp))
 
@@ -378,4 +358,22 @@ fun CarryingScreen(
             }
         }
     }
+}
+
+/** Instructions shown before the Carrying game, so the game screen shows the abacus without scrolling. */
+@Composable
+fun CarryingIntroScreen(
+    onNavigateBack: () -> Unit = {},
+    onNavigateNext: () -> Unit = {}
+) {
+    val language = LocalAppLanguage.current
+    val xs = carryingScreenStringsForLanguage(language)
+    GameIntroScreen(
+        title = xs.title,
+        body = "${xs.introMessage}\n\n${xs.instruction}",
+        lessonId = CARRYING_SMARTPHONE_FILE,
+        contentId = CARRYING_CONTENT_ID,
+        onNavigateBack = onNavigateBack,
+        onNavigateNext = onNavigateNext
+    )
 }

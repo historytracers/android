@@ -35,7 +35,8 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
-import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.GameIntroScreen
+import com.historytracers.app.ui.features.multiplyingWithAbacusLevel2ScreenStringsForLanguage
 import com.historytracers.app.ui.features.MwStrings
 import com.historytracers.app.ui.features.PlaceValueStrings
 import com.historytracers.app.ui.features.abacusWriteStringsForLanguage
@@ -331,10 +332,6 @@ fun MultiplyingWithAbacusLevel2Screen(
                         text = ms.mw2Title,
                         modifier = Modifier.padding(start = 8.dp).weight(1f)
                     )
-                    ScreenAudioButton(
-                        lessonId = MULTIPLYING_WITH_ABACUS_L2_SMARTPHONE_FILE,
-                        contentId = MULTIPLYING_WITH_ABACUS_L2_CONTENT_ID
-                    )
                 }
             }
 
@@ -345,14 +342,6 @@ fun MultiplyingWithAbacusLevel2Screen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Spacer(Modifier.height(2.dp))
-
-                Text(
-                    text = ms.mw2Instruction,
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 2.dp)
-                )
 
                 Text(
                     text = "${exercise.a} \u00D7 ${exercise.b} = ?",
@@ -1037,5 +1026,23 @@ private fun DrawScope.drawMw2SchyotyBead(x: Float, y: Float, r: Float, active: B
         color = if (isSpecial) Color(0x99E6E6E6) else Color(0x99FFEBBE),
         radius = r * 0.25f,
         center = Offset(x - r * 0.25f, y - r * 0.25f)
+    )
+}
+
+/** Instructions shown before the MultiplyingWithAbacusLevel2 game, so the game screen shows the abacus without scrolling. */
+@Composable
+fun MultiplyingWithAbacusLevel2IntroScreen(
+    onNavigateBack: () -> Unit = {},
+    onNavigateNext: () -> Unit = {}
+) {
+    val language = LocalAppLanguage.current
+    val xs = multiplyingWithAbacusLevel2ScreenStringsForLanguage(language)
+    GameIntroScreen(
+        title = xs.title,
+        body = xs.instruction,
+        lessonId = MULTIPLYING_WITH_ABACUS_L2_SMARTPHONE_FILE,
+        contentId = MULTIPLYING_WITH_ABACUS_L2_CONTENT_ID,
+        onNavigateBack = onNavigateBack,
+        onNavigateNext = onNavigateNext
     )
 }

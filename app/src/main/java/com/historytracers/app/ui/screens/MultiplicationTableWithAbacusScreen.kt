@@ -33,7 +33,7 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
-import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.GameIntroScreen
 import com.historytracers.app.ui.features.abacusWriteStringsForLanguage
 import com.historytracers.app.ui.features.hubTitleStringsForLanguage
 import com.historytracers.app.ui.features.miscStringsForLanguage
@@ -196,10 +196,6 @@ fun MultiplicationTableWithAbacusScreen(
                         text = mcs.multiplicationTableWithAbacus,
                         modifier = Modifier.padding(start = 8.dp).weight(1f)
                     )
-                    ScreenAudioButton(
-                        lessonId = MULTIPLICATION_TABLE_ABACUS_SMARTPHONE_FILE,
-                        contentId = MULTIPLICATION_TABLE_ABACUS_CONTENT_ID
-                    )
                 }
             }
 
@@ -210,14 +206,6 @@ fun MultiplicationTableWithAbacusScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Spacer(Modifier.height(8.dp))
-
-                Text(
-                    text = xs.multiplicationTableDescription,
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-                )
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -777,5 +765,23 @@ private fun DrawScope.drawMtSchyotyBead(x: Float, y: Float, r: Float, active: Bo
         color = if (isSpecial) Color(0x99E6E6E6) else Color(0x99FFEBBE),
         radius = r * 0.25f,
         center = Offset(x - r * 0.25f, y - r * 0.25f)
+    )
+}
+
+/** Instructions shown before the MultiplicationTableWithAbacus game, so the game screen shows the abacus without scrolling. */
+@Composable
+fun MultiplicationTableWithAbacusIntroScreen(
+    onNavigateBack: () -> Unit = {},
+    onNavigateNext: () -> Unit = {}
+) {
+    val language = LocalAppLanguage.current
+    val xs = multiplicationTableWithAbacusScreenStringsForLanguage(language)
+    GameIntroScreen(
+        title = xs.title,
+        body = xs.multiplicationTableDescription,
+        lessonId = MULTIPLICATION_TABLE_ABACUS_SMARTPHONE_FILE,
+        contentId = MULTIPLICATION_TABLE_ABACUS_CONTENT_ID,
+        onNavigateBack = onNavigateBack,
+        onNavigateNext = onNavigateNext
     )
 }

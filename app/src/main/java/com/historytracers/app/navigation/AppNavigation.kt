@@ -477,7 +477,9 @@ import com.historytracers.app.ui.screens.AroundTheWorldAdditionRussiaGameScreen
 import com.historytracers.app.ui.screens.AroundTheWorldAdditionConclusionScreen
 import com.historytracers.app.ui.screens.AbacusHistoryThinkingScreen
 import com.historytracers.app.ui.screens.PracticingAdditionScreen
+import com.historytracers.app.ui.screens.PracticingAdditionIntroScreen
 import com.historytracers.app.ui.screens.MultiplicationTableWithAbacusScreen
+import com.historytracers.app.ui.screens.MultiplicationTableWithAbacusIntroScreen
 import com.historytracers.app.ui.screens.MultiplicationTableHubScreen
 import com.historytracers.app.ui.screens.MultiplicationTableEqualSidesIntroductionScreen
 import com.historytracers.app.ui.screens.MultiplicationTableEqualSidesLikeYouScreen
@@ -586,9 +588,13 @@ import com.historytracers.app.ui.screens.WhatIsItStep1Screen
 import com.historytracers.app.ui.screens.WhatIsItStep2Screen
 import com.historytracers.app.ui.screens.WhatIsItConclusionScreen
 import com.historytracers.app.ui.screens.MultiplyingWithAbacusScreen
+import com.historytracers.app.ui.screens.MultiplyingWithAbacusIntroScreen
 import com.historytracers.app.ui.screens.MultiplyingWithAbacusLevel2Screen
+import com.historytracers.app.ui.screens.MultiplyingWithAbacusLevel2IntroScreen
 import com.historytracers.app.ui.screens.MultiplyingWithoutLimitsScreen
+import com.historytracers.app.ui.screens.MultiplyingWithoutLimitsIntroScreen
 import com.historytracers.app.ui.screens.SubtractingWithAbacusScreen
+import com.historytracers.app.ui.screens.SubtractingWithAbacusIntroScreen
 import com.historytracers.app.ui.screens.ReturningWithAbacusBorrowingScreen
 import com.historytracers.app.ui.screens.ReturningWithAbacusConclusionScreen
 import com.historytracers.app.ui.screens.ReturningWithAbacusIntroScreen
@@ -597,9 +603,13 @@ import com.historytracers.app.ui.screens.ReturningWithAbacusPlayScreen
 import com.historytracers.app.ui.screens.ReturningWithAbacusThinkingScreen
 import com.historytracers.app.ui.screens.ReturningWithAbacusVisualizingScreen
 import com.historytracers.app.ui.screens.AddingWithAbacusScreen
+import com.historytracers.app.ui.screens.AddingWithAbacusIntroScreen
 import com.historytracers.app.ui.screens.ComplementToTenScreen
+import com.historytracers.app.ui.screens.ComplementToTenIntroScreen
 import com.historytracers.app.ui.screens.AddingLargeNumbersScreen
+import com.historytracers.app.ui.screens.AddingLargeNumbersIntroScreen
 import com.historytracers.app.ui.screens.CarryingScreen
+import com.historytracers.app.ui.screens.CarryingIntroScreen
 import com.historytracers.app.ui.screens.CarryOrNotCarryIntroScreen
 import com.historytracers.app.ui.screens.CarryOrNotCarryScreen
 import com.historytracers.app.ui.screens.AdvancingAndComplementingComplementScreen
@@ -768,7 +778,7 @@ fun AppNavigation() {
     val skinColor by preferences.skinColor.collectAsState(initial = "#A5672C")
     val calendar by preferences.calendar.collectAsState(initial = "gregorian")
     val scope = rememberCoroutineScope()
-    val simpleRoutes = setOf("subjects", "physics", "scientific_method", "which_method_intro", "which_method_written", "which_method_thinking", "which_method_recipe", "which_method_anyone_can_check", "which_method_conclusion", "ibn_al_haytham_intro", "ibn_al_haytham_how_we_see", "ibn_al_haytham_every_step", "ibn_al_haytham_dark_room", "ibn_al_haytham_thinking", "ibn_al_haytham_measure", "ibn_al_haytham_conclusion", "the_method_intro", "the_method_three_steps", "the_method_describe", "the_method_predict", "the_method_organize", "the_method_keep_or_reject", "the_method_light_room", "the_method_room_keep", "the_method_thinking", "the_method_conclusion", "practicing_method_intro", "practicing_method_describe", "practicing_method_check", "practicing_method_organize", "practicing_method_read_table", "practicing_method_keep_or_reject", "practicing_method_related", "practicing_method_conclusion", "nothing_is_forever_intro", "nothing_is_forever_remember", "nothing_is_forever_new_way", "nothing_is_forever_transform", "nothing_is_forever_homeomorphism", "nothing_is_forever_thinking", "nothing_is_forever_both_are_right", "nothing_is_forever_conclusion", "chemistry", "index", "multiplication_table_hub", "multiplication_table_with_abacus", "multiplication_table_zero_introduction", "multiplication_table_zero_where_is_my_food", "multiplication_table_zero_thinking", "multiplication_table_zero_visualizing", "multiplication_table_zero_rule", "multiplication_table_zero_reading_rule", "multiplication_table_zero_conclusion", "multiplication_table_equal_sides_introduction", "multiplication_table_equal_sides_like_you", "multiplication_table_equal_sides_thinking", "multiplication_table_equal_sides_visualizing", "multiplication_table_equal_sides_rule", "multiplication_table_equal_sides_reading_rule", "multiplication_table_equal_sides_conclusion", "multiplication_table_double_values_introduction", "multiplication_table_double_values_like_you", "multiplication_table_double_values_thinking", "multiplication_table_double_values_visualizing", "multiplication_table_double_values_rule", "multiplication_table_double_values_reading_rule", "multiplication_table_double_values_conclusion", "multiplication_table_triple_values_introduction", "multiplication_table_triple_values_like_you", "multiplication_table_triple_values_thinking", "multiplication_table_triple_values_common", "multiplication_table_triple_values_visualizing", "multiplication_table_triple_values_rule", "multiplication_table_triple_values_reading_rule", "multiplication_table_triple_values_conclusion", "multiplication_table_first_square_number_introduction", "multiplication_table_first_square_number_squares", "multiplication_table_first_square_number_thinking", "multiplication_table_first_square_number_times_two", "multiplication_table_first_square_number_visualizing", "multiplication_table_first_square_number_rule", "multiplication_table_first_square_number_reading_rule", "multiplication_table_first_square_number_conclusion", "multiplication_table_my_body_introduction", "multiplication_table_my_body", "multiplication_table_my_body_thinking", "multiplication_table_my_body_times_five", "multiplication_table_my_body_visualizing", "multiplication_table_my_body_rule", "multiplication_table_my_body_reading_rule", "multiplication_table_my_body_conclusion", "multiplication_table_multiplying_with_flowers_introduction", "multiplication_table_multiplying_with_flowers_flowers", "multiplication_table_multiplying_with_flowers_thinking", "multiplication_table_multiplying_with_flowers_times_two", "multiplication_table_multiplying_with_flowers_times_three", "multiplication_table_multiplying_with_flowers_visualizing", "multiplication_table_multiplying_with_flowers_rule", "multiplication_table_multiplying_with_flowers_reading_rule", "multiplication_table_multiplying_with_flowers_conclusion", "multiplication_table_matching_tables_rules", "multiplication_table_matching_tables_game", "multiplication_table_matching_tables_67_rules", "multiplication_table_matching_tables_67_game", "multiplication_table_matching_tables_24_rules", "multiplication_table_matching_tables_24_game", "multiplication_table_matching_tables_248_rules", "multiplication_table_matching_tables_248_game", "multiplication_table_matching_tables_39_rules", "multiplication_table_matching_tables_39_game", "multiplication_table_complete_rules", "multiplication_table_complete_game", "multiplication_table_practicing_one_digit_rules", "multiplication_table_practicing_one_digit_game", "multiplication_table_typed_values_rules", "multiplication_table_typed_values_game", "multiplication_table_chosen_numbers_rules", "multiplication_table_chosen_numbers_game", "the_last_introduction", "the_last_nonagon", "the_last_visualizing", "the_last_rule", "the_last_from_three", "the_last_reading_rule", "the_last_conclusion", "multiplication_table_weeks_of_life_introduction", "multiplication_table_weeks_of_life_weeks", "multiplication_table_weeks_of_life_visualizing", "multiplication_table_weeks_of_life_rule", "multiplication_table_weeks_of_life_from_six", "multiplication_table_weeks_of_life_reading_rule", "multiplication_table_weeks_of_life_conclusion", "my_first_cube_introduction", "my_first_cube_polygon", "my_first_cube_octagon", "my_first_cube_visualizing", "my_first_cube_rule", "my_first_cube_from_two", "my_first_cube_from_four", "my_first_cube_reading_rule", "my_first_cube_conclusion", "multiplying_with_groups_rules", "multiplying_with_groups_game", "multiplying_with_groups_level2_rules", "multiplying_with_groups_level2_game", "what_is_it_introduction","what_is_it_table_of_5", "what_is_it_thinking", "what_is_it_step_by_step", "what_is_it_step_1", "what_is_it_step_2", "what_is_it_conclusion", "who_am_i", "running_and_growing", "i_am_not_like_you", "equality_intro", "equality_question", "equality_equal", "equality_expanding", "equality_in_general", "equality_conclusion", "totally_equal_intro", "totally_equal_question", "totally_equal_sign", "totally_equal_exercise", "totally_equal_conclusion", "historical_equality_intro", "historical_equality_mapping", "historical_equality_objects", "historical_equality_question", "historical_equality_evidence", "historical_equality_conclusion", "historical_equality_pyramids_intro", "historical_equality_pyramids_definition", "historical_equality_pyramids_mesoamerica", "historical_equality_pyramids_question", "historical_equality_pyramids_look_alike", "historical_equality_pyramids_precision", "historical_equality_pyramids_conclusion", "equal_same_group_different_intro", "equal_same_group_different", "first_steps", "sequence_game", "sequence_game_orders", "sequence_game_families", "building_game", "socrates", "socrates_question", "socrates_motivation", "socrates_conclusion", "sun_tzu_learning_intro", "sun_tzu_learning_who_was", "sun_tzu_learning_morale", "sun_tzu_learning_heaven", "sun_tzu_learning_terrain", "sun_tzu_learning_commander", "sun_tzu_learning_method", "sun_tzu_learning_thinking", "sun_tzu_learning_conclusion", "learning_in_layers_intro", "learning_in_layers_toy", "learning_in_layers_stages", "learning_in_layers_question", "learning_in_layers_playing", "learning_in_layers_conclusion", "how_do_i_learn_intro", "how_do_i_learn_comparisons", "how_do_i_learn_question", "how_do_i_learn_horizon", "how_do_i_learn_chart", "how_do_i_learn_chart_understanding", "how_do_i_learn_decision", "my_hands", "my_hands_question", "my_hands_counting", "my_hands_fingers", "my_hands_conclusion", "my_body", "my_body_feet_question", "my_body_feet", "my_body_everything_question", "my_body_improvement", "my_body_conclusion", "first_hands", "first_hands_question", "first_hands_knowledge", "first_hands_habilis", "first_hands_reflection", "first_hands_counting", "first_hands_conclusion", "first_voice", "first_voice_voice", "first_voice_reflection", "first_voice_difference", "first_voice_conclusion", "drawing_and_couting_intro", "drawing_and_couting_circles", "drawing_and_couting_rectangles", "drawing_and_couting_mesoamericans", "drawing_and_couting_question", "drawing_and_couting_examples", "drawing_and_couting_conclusion", "numbers_intro", "numbers_origin", "numbers_question", "numbers_equal", "numbers_visualizing", "numbers_conclusion", "family_part1_intro", "family_part1_orders", "family_part1_order", "family_part1_altar", "family_part1_continuity", "family_part1_stages", "family_part1_rule", "family_part1_conclusion", "natural_families_part2_intro", "natural_families_part2_question", "natural_families_part2_logic", "natural_families_part2_orders_question", "natural_families_part2_copan", "natural_families_part2_naming", "natural_families_part2_billion_question", "natural_families_part2_conclusion", "the_zero_intro", "the_zero_what_is", "the_zero_intuitive", "the_zero_number", "the_zero_question", "the_zero_conclusion", "workout", "road_to_somewhere", "walk_among_numbers_intro", "walk_among_numbers_roads", "walk_among_numbers_inca_roads", "walk_among_numbers_axes", "walk_among_numbers_hands", "walk_among_numbers_question", "walk_among_numbers_conclusion", "carrying_in_addition_intro", "carrying_in_addition_adding", "carrying_in_addition_hidden_zero", "carrying_in_addition_question", "carrying_in_addition_identity", "carrying_in_addition_zero_in_hands", "carrying_in_addition_conclusion", "adding_same_numbers_intro", "adding_same_numbers_body", "adding_same_numbers_think", "adding_same_numbers_count_one", "adding_same_numbers_count_five", "adding_same_numbers_question", "adding_same_numbers_new_sign", "adding_same_numbers_conclusion", "the_result_is", "inversion_intro", "inversion_squares_going_up", "inversion_squares_lying_down", "inversion_question", "inversion_order", "inversion_conclusion", "order_of_addition_intro", "order_of_addition_where", "order_of_addition_commutative", "order_of_addition_question", "order_of_addition_conclusion", "playing_with_axioms_game", "running_among_numbers_intro", "running_among_numbers_temple", "running_among_numbers_reconstruction", "running_among_numbers_adding", "running_among_numbers_question", "running_among_numbers_conclusion", "abacus", "yupana", "settings", "about", "is_it_free", "streak", "clap", "feet_and_hands", "congratulation", "exercising_addition", "soroban_writing", "suanpan_writing", Screen.SchyotyWriting.route, "large_numbers_writing_intro", "large_numbers_writing", "abacus_history_intro", "abacus_history_suanpan", "abacus_history_soroban", "abacus_history_thinking", "abacus_history_similarities", "abacus_history_schyoty", "abacus_history_calculi", "abacus_history_conclusion", "practicing_addition", "practicing_addition_road", "carry_or_not_carry_intro", "carry_or_not_carry_game", "advancing_and_complementing_intro", "advancing_and_complementing_complement", "advancing_and_complementing_ourselves", "advancing_and_complementing_limit", "advancing_and_complementing_exercising", "advancing_and_complementing_thinking", "advancing_and_complementing_conclusion", "multiplying_with_abacus", "multiplying_with_abacus_level2", "multiplying_without_limits", "carrying", "subtracting_with_abacus", "returning_with_abacus_intro", "returning_with_abacus_visualizing", "returning_with_abacus_thinking", "returning_with_abacus_borrowing", "returning_with_abacus_on_abacus", "returning_with_abacus_play", "returning_with_abacus_conclusion", "adding_with_abacus", "complement_to_ten", "adding_large_numbers", "relationship", "exercising_multiplication_l2", "practicing_addition_yupana", "practicing_multiplication_yupana", "hands_on_yupana", "drawing_to_count", "iskay_movement", "kimsa_movement", "pisqa_movement", "pichana_movement", "kinkin_movement", "toward_infinity_maximum", "toward_infinity_law", "toward_infinity_without_limits", "toward_infinity_symbol", "toward_infinity_direction", "toward_infinity_conclusion", "limits_min_max_between_both", "limits_min_max_question", "limits_min_max_tending", "limits_min_max_hands", "limits_min_max_conclusion", "where_are_they_intro", "where_are_they_in_us", "where_are_they_in_texts", "where_are_they_ages", "where_are_they_question", "where_are_they_wrong", "where_are_they_species", "where_are_they_universe", "where_are_they_conclusion", "where_are_we_from", "odd_or_even_game", "odd_or_even_class_intro", "odd_or_even_class_perfect_division", "odd_or_even_class_remaining", "odd_or_even_class_division", "odd_or_even_class_thinking", "odd_or_even_class_odd_even", "odd_or_even_class_conclusion", "shared_origin_intro", "shared_origin_expanding", "shared_origin_think", "shared_origin_history", "shared_origin_cmb",            "shared_origin_contract", "shared_origin_conclusion", "matter_and_energy_intro",
+    val simpleRoutes = setOf("subjects", "physics", "scientific_method", "which_method_intro", "which_method_written", "which_method_thinking", "which_method_recipe", "which_method_anyone_can_check", "which_method_conclusion", "ibn_al_haytham_intro", "ibn_al_haytham_how_we_see", "ibn_al_haytham_every_step", "ibn_al_haytham_dark_room", "ibn_al_haytham_thinking", "ibn_al_haytham_measure", "ibn_al_haytham_conclusion", "the_method_intro", "the_method_three_steps", "the_method_describe", "the_method_predict", "the_method_organize", "the_method_keep_or_reject", "the_method_light_room", "the_method_room_keep", "the_method_thinking", "the_method_conclusion", "practicing_method_intro", "practicing_method_describe", "practicing_method_check", "practicing_method_organize", "practicing_method_read_table", "practicing_method_keep_or_reject", "practicing_method_related", "practicing_method_conclusion", "nothing_is_forever_intro", "nothing_is_forever_remember", "nothing_is_forever_new_way", "nothing_is_forever_transform", "nothing_is_forever_homeomorphism", "nothing_is_forever_thinking", "nothing_is_forever_both_are_right", "nothing_is_forever_conclusion", "chemistry", "index", "multiplication_table_hub", "multiplication_table_with_abacus_intro", "multiplication_table_with_abacus", "multiplication_table_zero_introduction", "multiplication_table_zero_where_is_my_food", "multiplication_table_zero_thinking", "multiplication_table_zero_visualizing", "multiplication_table_zero_rule", "multiplication_table_zero_reading_rule", "multiplication_table_zero_conclusion", "multiplication_table_equal_sides_introduction", "multiplication_table_equal_sides_like_you", "multiplication_table_equal_sides_thinking", "multiplication_table_equal_sides_visualizing", "multiplication_table_equal_sides_rule", "multiplication_table_equal_sides_reading_rule", "multiplication_table_equal_sides_conclusion", "multiplication_table_double_values_introduction", "multiplication_table_double_values_like_you", "multiplication_table_double_values_thinking", "multiplication_table_double_values_visualizing", "multiplication_table_double_values_rule", "multiplication_table_double_values_reading_rule", "multiplication_table_double_values_conclusion", "multiplication_table_triple_values_introduction", "multiplication_table_triple_values_like_you", "multiplication_table_triple_values_thinking", "multiplication_table_triple_values_common", "multiplication_table_triple_values_visualizing", "multiplication_table_triple_values_rule", "multiplication_table_triple_values_reading_rule", "multiplication_table_triple_values_conclusion", "multiplication_table_first_square_number_introduction", "multiplication_table_first_square_number_squares", "multiplication_table_first_square_number_thinking", "multiplication_table_first_square_number_times_two", "multiplication_table_first_square_number_visualizing", "multiplication_table_first_square_number_rule", "multiplication_table_first_square_number_reading_rule", "multiplication_table_first_square_number_conclusion", "multiplication_table_my_body_introduction", "multiplication_table_my_body", "multiplication_table_my_body_thinking", "multiplication_table_my_body_times_five", "multiplication_table_my_body_visualizing", "multiplication_table_my_body_rule", "multiplication_table_my_body_reading_rule", "multiplication_table_my_body_conclusion", "multiplication_table_multiplying_with_flowers_introduction", "multiplication_table_multiplying_with_flowers_flowers", "multiplication_table_multiplying_with_flowers_thinking", "multiplication_table_multiplying_with_flowers_times_two", "multiplication_table_multiplying_with_flowers_times_three", "multiplication_table_multiplying_with_flowers_visualizing", "multiplication_table_multiplying_with_flowers_rule", "multiplication_table_multiplying_with_flowers_reading_rule", "multiplication_table_multiplying_with_flowers_conclusion", "multiplication_table_matching_tables_rules", "multiplication_table_matching_tables_game", "multiplication_table_matching_tables_67_rules", "multiplication_table_matching_tables_67_game", "multiplication_table_matching_tables_24_rules", "multiplication_table_matching_tables_24_game", "multiplication_table_matching_tables_248_rules", "multiplication_table_matching_tables_248_game", "multiplication_table_matching_tables_39_rules", "multiplication_table_matching_tables_39_game", "multiplication_table_complete_rules", "multiplication_table_complete_game", "multiplication_table_practicing_one_digit_rules", "multiplication_table_practicing_one_digit_game", "multiplication_table_typed_values_rules", "multiplication_table_typed_values_game", "multiplication_table_chosen_numbers_rules", "multiplication_table_chosen_numbers_game", "the_last_introduction", "the_last_nonagon", "the_last_visualizing", "the_last_rule", "the_last_from_three", "the_last_reading_rule", "the_last_conclusion", "multiplication_table_weeks_of_life_introduction", "multiplication_table_weeks_of_life_weeks", "multiplication_table_weeks_of_life_visualizing", "multiplication_table_weeks_of_life_rule", "multiplication_table_weeks_of_life_from_six", "multiplication_table_weeks_of_life_reading_rule", "multiplication_table_weeks_of_life_conclusion", "my_first_cube_introduction", "my_first_cube_polygon", "my_first_cube_octagon", "my_first_cube_visualizing", "my_first_cube_rule", "my_first_cube_from_two", "my_first_cube_from_four", "my_first_cube_reading_rule", "my_first_cube_conclusion", "multiplying_with_groups_rules", "multiplying_with_groups_game", "multiplying_with_groups_level2_rules", "multiplying_with_groups_level2_game", "what_is_it_introduction","what_is_it_table_of_5", "what_is_it_thinking", "what_is_it_step_by_step", "what_is_it_step_1", "what_is_it_step_2", "what_is_it_conclusion", "who_am_i", "running_and_growing", "i_am_not_like_you", "equality_intro", "equality_question", "equality_equal", "equality_expanding", "equality_in_general", "equality_conclusion", "totally_equal_intro", "totally_equal_question", "totally_equal_sign", "totally_equal_exercise", "totally_equal_conclusion", "historical_equality_intro", "historical_equality_mapping", "historical_equality_objects", "historical_equality_question", "historical_equality_evidence", "historical_equality_conclusion", "historical_equality_pyramids_intro", "historical_equality_pyramids_definition", "historical_equality_pyramids_mesoamerica", "historical_equality_pyramids_question", "historical_equality_pyramids_look_alike", "historical_equality_pyramids_precision", "historical_equality_pyramids_conclusion", "equal_same_group_different_intro", "equal_same_group_different", "first_steps", "sequence_game", "sequence_game_orders", "sequence_game_families", "building_game", "socrates", "socrates_question", "socrates_motivation", "socrates_conclusion", "sun_tzu_learning_intro", "sun_tzu_learning_who_was", "sun_tzu_learning_morale", "sun_tzu_learning_heaven", "sun_tzu_learning_terrain", "sun_tzu_learning_commander", "sun_tzu_learning_method", "sun_tzu_learning_thinking", "sun_tzu_learning_conclusion", "learning_in_layers_intro", "learning_in_layers_toy", "learning_in_layers_stages", "learning_in_layers_question", "learning_in_layers_playing", "learning_in_layers_conclusion", "how_do_i_learn_intro", "how_do_i_learn_comparisons", "how_do_i_learn_question", "how_do_i_learn_horizon", "how_do_i_learn_chart", "how_do_i_learn_chart_understanding", "how_do_i_learn_decision", "my_hands", "my_hands_question", "my_hands_counting", "my_hands_fingers", "my_hands_conclusion", "my_body", "my_body_feet_question", "my_body_feet", "my_body_everything_question", "my_body_improvement", "my_body_conclusion", "first_hands", "first_hands_question", "first_hands_knowledge", "first_hands_habilis", "first_hands_reflection", "first_hands_counting", "first_hands_conclusion", "first_voice", "first_voice_voice", "first_voice_reflection", "first_voice_difference", "first_voice_conclusion", "drawing_and_couting_intro", "drawing_and_couting_circles", "drawing_and_couting_rectangles", "drawing_and_couting_mesoamericans", "drawing_and_couting_question", "drawing_and_couting_examples", "drawing_and_couting_conclusion", "numbers_intro", "numbers_origin", "numbers_question", "numbers_equal", "numbers_visualizing", "numbers_conclusion", "family_part1_intro", "family_part1_orders", "family_part1_order", "family_part1_altar", "family_part1_continuity", "family_part1_stages", "family_part1_rule", "family_part1_conclusion", "natural_families_part2_intro", "natural_families_part2_question", "natural_families_part2_logic", "natural_families_part2_orders_question", "natural_families_part2_copan", "natural_families_part2_naming", "natural_families_part2_billion_question", "natural_families_part2_conclusion", "the_zero_intro", "the_zero_what_is", "the_zero_intuitive", "the_zero_number", "the_zero_question", "the_zero_conclusion", "workout", "road_to_somewhere", "walk_among_numbers_intro", "walk_among_numbers_roads", "walk_among_numbers_inca_roads", "walk_among_numbers_axes", "walk_among_numbers_hands", "walk_among_numbers_question", "walk_among_numbers_conclusion", "carrying_in_addition_intro", "carrying_in_addition_adding", "carrying_in_addition_hidden_zero", "carrying_in_addition_question", "carrying_in_addition_identity", "carrying_in_addition_zero_in_hands", "carrying_in_addition_conclusion", "adding_same_numbers_intro", "adding_same_numbers_body", "adding_same_numbers_think", "adding_same_numbers_count_one", "adding_same_numbers_count_five", "adding_same_numbers_question", "adding_same_numbers_new_sign", "adding_same_numbers_conclusion", "the_result_is", "inversion_intro", "inversion_squares_going_up", "inversion_squares_lying_down", "inversion_question", "inversion_order", "inversion_conclusion", "order_of_addition_intro", "order_of_addition_where", "order_of_addition_commutative", "order_of_addition_question", "order_of_addition_conclusion", "playing_with_axioms_game", "running_among_numbers_intro", "running_among_numbers_temple", "running_among_numbers_reconstruction", "running_among_numbers_adding", "running_among_numbers_question", "running_among_numbers_conclusion", "abacus", "yupana", "settings", "about", "is_it_free", "streak", "clap", "feet_and_hands", "congratulation", "exercising_addition", "soroban_writing", "suanpan_writing", Screen.SchyotyWriting.route, "large_numbers_writing_intro", "large_numbers_writing", "abacus_history_intro", "abacus_history_suanpan", "abacus_history_soroban", "abacus_history_thinking", "abacus_history_similarities", "abacus_history_schyoty", "abacus_history_calculi", "abacus_history_conclusion", "practicing_addition_intro", "practicing_addition", "practicing_addition_road", "carry_or_not_carry_intro", "carry_or_not_carry_game", "advancing_and_complementing_intro", "advancing_and_complementing_complement", "advancing_and_complementing_ourselves", "advancing_and_complementing_limit", "advancing_and_complementing_exercising", "advancing_and_complementing_thinking", "advancing_and_complementing_conclusion", "multiplying_with_abacus_intro", "multiplying_with_abacus", "multiplying_with_abacus_level2_intro", "multiplying_with_abacus_level2", "multiplying_without_limits_intro", "multiplying_without_limits", "carrying_intro", "carrying", "subtracting_with_abacus_intro", "subtracting_with_abacus", "returning_with_abacus_intro", "returning_with_abacus_visualizing", "returning_with_abacus_thinking", "returning_with_abacus_borrowing", "returning_with_abacus_on_abacus", "returning_with_abacus_play", "returning_with_abacus_conclusion", "adding_with_abacus_intro", "adding_with_abacus", "complement_to_ten_intro", "complement_to_ten", "adding_large_numbers_intro", "adding_large_numbers", "relationship", "exercising_multiplication_l2", "practicing_addition_yupana", "practicing_multiplication_yupana", "hands_on_yupana", "drawing_to_count", "iskay_movement", "kimsa_movement", "pisqa_movement", "pichana_movement", "kinkin_movement", "toward_infinity_maximum", "toward_infinity_law", "toward_infinity_without_limits", "toward_infinity_symbol", "toward_infinity_direction", "toward_infinity_conclusion", "limits_min_max_between_both", "limits_min_max_question", "limits_min_max_tending", "limits_min_max_hands", "limits_min_max_conclusion", "where_are_they_intro", "where_are_they_in_us", "where_are_they_in_texts", "where_are_they_ages", "where_are_they_question", "where_are_they_wrong", "where_are_they_species", "where_are_they_universe", "where_are_they_conclusion", "where_are_we_from", "odd_or_even_game", "odd_or_even_class_intro", "odd_or_even_class_perfect_division", "odd_or_even_class_remaining", "odd_or_even_class_division", "odd_or_even_class_thinking", "odd_or_even_class_odd_even", "odd_or_even_class_conclusion", "shared_origin_intro", "shared_origin_expanding", "shared_origin_think", "shared_origin_history", "shared_origin_cmb",            "shared_origin_contract", "shared_origin_conclusion", "matter_and_energy_intro",
            "matter_and_energy_transformation", "matter_and_energy_law", "matter_and_energy_question",
            "matter_and_energy_energy", "matter_and_energy_together", "matter_and_energy_conclusion",
            "sharing_with_whom_intro", "sharing_with_whom_nobody", "sharing_with_whom_think",
@@ -9352,17 +9362,17 @@ fun AppNavigation() {
                             onNavigateToSuanpanWriting = { navController.navigate(Screen.SuanpanWriting.route) },
                             onNavigateToSchyotyWriting = { navController.navigate(Screen.SchyotyWriting.route) },
                             onNavigateToLargeNumbersWriting = { navController.navigate(Screen.LargeNumbersWritingIntro.route) },
-                            onNavigateToPracticingAddition = { navController.navigate(Screen.PracticingAddition.route) },
-                            onNavigateToMultiplicationTable = { navController.navigate(Screen.MultiplicationTableWithAbacus.route) },
-                            onNavigateToMultiplyingWithAbacus = { navController.navigate(Screen.MultiplyingWithAbacus.route) },
-                            onNavigateToMultiplyingWithAbacusLevel2 = { navController.navigate(Screen.MultiplyingWithAbacusLevel2.route) },
-                            onNavigateToMultiplyingWithoutLimits = { navController.navigate(Screen.MultiplyingWithoutLimits.route) },
-                            onNavigateToCarrying = { navController.navigate(Screen.Carrying.route) },
-                            onNavigateToSubtractingWithAbacus = { navController.navigate(Screen.SubtractingWithAbacus.route) },
+                            onNavigateToPracticingAddition = { navController.navigate(Screen.PracticingAdditionIntro.route) { launchSingleTop = true } },
+                            onNavigateToMultiplicationTable = { navController.navigate(Screen.MultiplicationTableWithAbacusIntro.route) { launchSingleTop = true } },
+                            onNavigateToMultiplyingWithAbacus = { navController.navigate(Screen.MultiplyingWithAbacusIntro.route) { launchSingleTop = true } },
+                            onNavigateToMultiplyingWithAbacusLevel2 = { navController.navigate(Screen.MultiplyingWithAbacusLevel2Intro.route) { launchSingleTop = true } },
+                            onNavigateToMultiplyingWithoutLimits = { navController.navigate(Screen.MultiplyingWithoutLimitsIntro.route) { launchSingleTop = true } },
+                            onNavigateToCarrying = { navController.navigate(Screen.CarryingIntro.route) { launchSingleTop = true } },
+                            onNavigateToSubtractingWithAbacus = { navController.navigate(Screen.SubtractingWithAbacusIntro.route) { launchSingleTop = true } },
                             onNavigateToReturningWithAbacus = { navController.navigate(Screen.ReturningWithAbacusIntro.route) { launchSingleTop = true } },
-                            onNavigateToAddingWithAbacus = { navController.navigate(Screen.AddingWithAbacus.route) },
-                            onNavigateToComplementToTen = { navController.navigate(Screen.ComplementToTen.route) },
-                            onNavigateToAddingLargeNumbers = { navController.navigate(Screen.AddingLargeNumbers.route) },
+                            onNavigateToAddingWithAbacus = { navController.navigate(Screen.AddingWithAbacusIntro.route) { launchSingleTop = true } },
+                            onNavigateToComplementToTen = { navController.navigate(Screen.ComplementToTenIntro.route) { launchSingleTop = true } },
+                            onNavigateToAddingLargeNumbers = { navController.navigate(Screen.AddingLargeNumbersIntro.route) { launchSingleTop = true } },
                             onNavigateToHistory = { navController.navigate(Screen.AbacusHistoryIntro.route) { launchSingleTop = true } }
                         )
                     }
@@ -11102,6 +11112,19 @@ fun AppNavigation() {
                             )
                         }
                     }
+                    composable(Screen.PracticingAdditionIntro.route) {
+                        PracticingAdditionIntroScreen(
+                            onNavigateBack = {
+                                if (!navController.popBackStack(Screen.Abacus.route, false)) {
+                                    navController.navigate(Screen.Abacus.route) {
+                                        popUpTo(0) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            },
+                            onNavigateNext = { navController.navigate(Screen.PracticingAddition.route) { launchSingleTop = true } }
+                        )
+                    }
                     composable(Screen.PracticingAddition.route) {
                         GameReturn(navController, ReturnHub.Abacus, Screen.Abacus.route) {
                             PracticingAdditionScreen(
@@ -11117,6 +11140,19 @@ fun AppNavigation() {
                                 onScoreChanged = { newScore -> counter = newScore }
                             )
                         }
+                    }
+                    composable(Screen.MultiplicationTableWithAbacusIntro.route) {
+                        MultiplicationTableWithAbacusIntroScreen(
+                            onNavigateBack = {
+                                if (!navController.popBackStack(Screen.Abacus.route, false)) {
+                                    navController.navigate(Screen.Abacus.route) {
+                                        popUpTo(0) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            },
+                            onNavigateNext = { navController.navigate(Screen.MultiplicationTableWithAbacus.route) { launchSingleTop = true } }
+                        )
                     }
                     composable(Screen.MultiplicationTableWithAbacus.route) {
                         GameReturn(navController, ReturnHub.Abacus, Screen.Abacus.route) {
@@ -12867,6 +12903,19 @@ fun AppNavigation() {
                             onScoreChanged = { newScore -> counter = newScore }
                         )
                     }
+                    composable(Screen.MultiplyingWithAbacusIntro.route) {
+                        MultiplyingWithAbacusIntroScreen(
+                            onNavigateBack = {
+                                if (!navController.popBackStack(Screen.Abacus.route, false)) {
+                                    navController.navigate(Screen.Abacus.route) {
+                                        popUpTo(0) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            },
+                            onNavigateNext = { navController.navigate(Screen.MultiplyingWithAbacus.route) { launchSingleTop = true } }
+                        )
+                    }
                     composable(Screen.MultiplyingWithAbacus.route) {
                         GameReturn(navController, ReturnHub.Abacus, Screen.Abacus.route) {
                             MultiplyingWithAbacusScreen(
@@ -12882,6 +12931,19 @@ fun AppNavigation() {
                                 onScoreChanged = { newScore -> counter = newScore }
                             )
                         }
+                    }
+                    composable(Screen.MultiplyingWithAbacusLevel2Intro.route) {
+                        MultiplyingWithAbacusLevel2IntroScreen(
+                            onNavigateBack = {
+                                if (!navController.popBackStack(Screen.Abacus.route, false)) {
+                                    navController.navigate(Screen.Abacus.route) {
+                                        popUpTo(0) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            },
+                            onNavigateNext = { navController.navigate(Screen.MultiplyingWithAbacusLevel2.route) { launchSingleTop = true } }
+                        )
                     }
                     composable(Screen.MultiplyingWithAbacusLevel2.route) {
                         GameReturn(navController, ReturnHub.Abacus, Screen.Abacus.route) {
@@ -12899,6 +12961,19 @@ fun AppNavigation() {
                             )
                         }
                     }
+                    composable(Screen.MultiplyingWithoutLimitsIntro.route) {
+                        MultiplyingWithoutLimitsIntroScreen(
+                            onNavigateBack = {
+                                if (!navController.popBackStack(Screen.Abacus.route, false)) {
+                                    navController.navigate(Screen.Abacus.route) {
+                                        popUpTo(0) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            },
+                            onNavigateNext = { navController.navigate(Screen.MultiplyingWithoutLimits.route) { launchSingleTop = true } }
+                        )
+                    }
                     composable(Screen.MultiplyingWithoutLimits.route) {
                         GameReturn(navController, ReturnHub.Abacus, Screen.Abacus.route) {
                             MultiplyingWithoutLimitsScreen(
@@ -12915,6 +12990,19 @@ fun AppNavigation() {
                             )
                         }
                     }
+                    composable(Screen.CarryingIntro.route) {
+                        CarryingIntroScreen(
+                            onNavigateBack = {
+                                if (!navController.popBackStack(Screen.Abacus.route, false)) {
+                                    navController.navigate(Screen.Abacus.route) {
+                                        popUpTo(0) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            },
+                            onNavigateNext = { navController.navigate(Screen.Carrying.route) { launchSingleTop = true } }
+                        )
+                    }
                     composable(Screen.Carrying.route) {
                         GameReturn(navController, ReturnHub.Abacus, Screen.Abacus.route) {
                             CarryingScreen(
@@ -12930,6 +13018,19 @@ fun AppNavigation() {
                                 onScoreChanged = { newScore -> counter = newScore }
                             )
                         }
+                    }
+                    composable(Screen.SubtractingWithAbacusIntro.route) {
+                        SubtractingWithAbacusIntroScreen(
+                            onNavigateBack = {
+                                if (!navController.popBackStack(Screen.Abacus.route, false)) {
+                                    navController.navigate(Screen.Abacus.route) {
+                                        popUpTo(0) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            },
+                            onNavigateNext = { navController.navigate(Screen.SubtractingWithAbacus.route) { launchSingleTop = true } }
+                        )
                     }
                     composable(Screen.SubtractingWithAbacus.route) {
                         GameReturn(navController, ReturnHub.Abacus, Screen.Abacus.route) {
@@ -13089,6 +13190,19 @@ fun AppNavigation() {
                             onScoreChanged = { newScore -> counter = newScore }
                         )
                     }
+                    composable(Screen.AddingWithAbacusIntro.route) {
+                        AddingWithAbacusIntroScreen(
+                            onNavigateBack = {
+                                if (!navController.popBackStack(Screen.Abacus.route, false)) {
+                                    navController.navigate(Screen.Abacus.route) {
+                                        popUpTo(0) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            },
+                            onNavigateNext = { navController.navigate(Screen.AddingWithAbacus.route) { launchSingleTop = true } }
+                        )
+                    }
                     composable(Screen.AddingWithAbacus.route) {
                         GameReturn(navController, ReturnHub.Abacus, Screen.Abacus.route) {
                             AddingWithAbacusScreen(
@@ -13105,6 +13219,19 @@ fun AppNavigation() {
                             )
                         }
                     }
+                    composable(Screen.ComplementToTenIntro.route) {
+                        ComplementToTenIntroScreen(
+                            onNavigateBack = {
+                                if (!navController.popBackStack(Screen.Abacus.route, false)) {
+                                    navController.navigate(Screen.Abacus.route) {
+                                        popUpTo(0) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            },
+                            onNavigateNext = { navController.navigate(Screen.ComplementToTen.route) { launchSingleTop = true } }
+                        )
+                    }
                     composable(Screen.ComplementToTen.route) {
                         GameReturn(navController, ReturnHub.Abacus, Screen.Abacus.route) {
                             ComplementToTenScreen(
@@ -13120,6 +13247,19 @@ fun AppNavigation() {
                                 onScoreChanged = { newScore -> counter = newScore }
                             )
                         }
+                    }
+                    composable(Screen.AddingLargeNumbersIntro.route) {
+                        AddingLargeNumbersIntroScreen(
+                            onNavigateBack = {
+                                if (!navController.popBackStack(Screen.Abacus.route, false)) {
+                                    navController.navigate(Screen.Abacus.route) {
+                                        popUpTo(0) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            },
+                            onNavigateNext = { navController.navigate(Screen.AddingLargeNumbers.route) { launchSingleTop = true } }
+                        )
                     }
                     composable(Screen.AddingLargeNumbers.route) {
                         GameReturn(navController, ReturnHub.Abacus, Screen.Abacus.route) {

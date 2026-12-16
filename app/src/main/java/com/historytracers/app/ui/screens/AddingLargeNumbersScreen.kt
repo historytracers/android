@@ -35,7 +35,7 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
-import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.GameIntroScreen
 import com.historytracers.app.ui.features.AddingLargeNumbersScreenStrings
 import com.historytracers.app.ui.features.abacusWriteStringsForLanguage
 import com.historytracers.app.ui.features.addingLargeNumbersScreenStringsForLanguage
@@ -287,10 +287,6 @@ fun AddingLargeNumbersScreen(
                         text = alns.title,
                         modifier = Modifier.padding(start = 8.dp).weight(1f)
                     )
-                    ScreenAudioButton(
-                        lessonId = ADDING_LARGE_NUMBERS_SMARTPHONE_FILE,
-                        contentId = ADDING_LARGE_NUMBERS_CONTENT_ID
-                    )
                 }
             }
 
@@ -301,14 +297,6 @@ fun AddingLargeNumbersScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Spacer(Modifier.height(8.dp))
-
-                Text(
-                    text = alns.instruction,
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 2.dp)
-                )
 
                 Text(
                     text = "${s.common.levelPrefix}${alnLevelName(currentLevelIdx, alns)}",
@@ -1035,5 +1023,23 @@ private fun DrawScope.drawAlnSchyotyBead(x: Float, y: Float, r: Float, active: B
         color = if (isSpecial) Color(0x99E6E6E6) else Color(0x99FFEBBE),
         radius = r * 0.25f,
         center = Offset(x - r * 0.25f, y - r * 0.25f)
+    )
+}
+
+/** Instructions shown before the AddingLargeNumbers game, so the game screen shows the abacus without scrolling. */
+@Composable
+fun AddingLargeNumbersIntroScreen(
+    onNavigateBack: () -> Unit = {},
+    onNavigateNext: () -> Unit = {}
+) {
+    val language = LocalAppLanguage.current
+    val xs = addingLargeNumbersScreenStringsForLanguage(language)
+    GameIntroScreen(
+        title = xs.title,
+        body = xs.instruction,
+        lessonId = ADDING_LARGE_NUMBERS_SMARTPHONE_FILE,
+        contentId = ADDING_LARGE_NUMBERS_CONTENT_ID,
+        onNavigateBack = onNavigateBack,
+        onNavigateNext = onNavigateNext
     )
 }

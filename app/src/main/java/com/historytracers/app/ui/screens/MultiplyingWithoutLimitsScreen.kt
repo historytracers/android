@@ -35,7 +35,7 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
-import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.GameIntroScreen
 import com.historytracers.app.ui.features.MwStrings
 import com.historytracers.app.ui.features.PlaceValueStrings
 import com.historytracers.app.ui.features.abacusWriteStringsForLanguage
@@ -411,10 +411,6 @@ fun MultiplyingWithoutLimitsScreen(
                     text = ms.mw3Title,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
                 )
-                ScreenAudioButton(
-                    lessonId = MULTIPLYING_WITHOUT_LIMITS_SMARTPHONE_FILE,
-                    contentId = MULTIPLYING_WITHOUT_LIMITS_CONTENT_ID
-                )
             }
         }
 
@@ -425,14 +421,6 @@ fun MultiplyingWithoutLimitsScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.height(2.dp))
-
-            Text(
-                text = ms.mwlInstruction,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 2.dp)
-            )
 
             Text(
                 text = "${exercise.a} \u00D7 ${exercise.fullB} = ?",
@@ -1177,5 +1165,23 @@ private fun DrawScope.drawMwlSchyotyBead(x: Float, y: Float, r: Float, active: B
         color = if (isSpecial) Color(0x99E6E6E6) else Color(0x99FFEBBE),
         radius = r * 0.25f,
         center = Offset(x - r * 0.25f, y - r * 0.25f)
+    )
+}
+
+/** Instructions shown before the MultiplyingWithoutLimits game, so the game screen shows the abacus without scrolling. */
+@Composable
+fun MultiplyingWithoutLimitsIntroScreen(
+    onNavigateBack: () -> Unit = {},
+    onNavigateNext: () -> Unit = {}
+) {
+    val language = LocalAppLanguage.current
+    val xs = multiplyingWithoutLimitsScreenStringsForLanguage(language)
+    GameIntroScreen(
+        title = xs.title,
+        body = xs.instruction,
+        lessonId = MULTIPLYING_WITHOUT_LIMITS_SMARTPHONE_FILE,
+        contentId = MULTIPLYING_WITHOUT_LIMITS_CONTENT_ID,
+        onNavigateBack = onNavigateBack,
+        onNavigateNext = onNavigateNext
     )
 }
