@@ -27,6 +27,7 @@ import com.historytracers.app.R
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
+import com.historytracers.app.ui.components.HubPreviousButton
 import com.historytracers.app.ui.features.carryingInAdditionScreenStringsForLanguage
 import com.historytracers.app.ui.features.countingWithBonesScreenStringsForLanguage
 import com.historytracers.app.ui.features.expandingScreenStringsForLanguage
@@ -289,6 +290,10 @@ fun LatestAdditionScreen(
 
                 Spacer(Modifier.height(48.dp))
             }
+
+            HubPreviousButton(onClick = onNavigateBack)
+
+            Spacer(Modifier.height(32.dp))
         }
     }
 }

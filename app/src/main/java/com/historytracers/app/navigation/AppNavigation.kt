@@ -10865,11 +10865,28 @@ fun AppNavigation() {
                     }
                     composable(Screen.IsItFree.route) {
                         IsItFreeScreen(
-                            onNavigateToAbout = { navController.navigate(Screen.About.route) }
+                            onNavigateToAbout = { navController.navigate(Screen.About.route) },
+                            onNavigateBack = {
+                                if (!navController.popBackStack()) {
+                                    navController.navigate(Screen.Subjects.route) {
+                                        popUpTo(0) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            }
                         )
                     }
                     composable(Screen.About.route) {
-                        AboutScreen()
+                        AboutScreen(
+                            onNavigateBack = {
+                                if (!navController.popBackStack()) {
+                                    navController.navigate(Screen.Subjects.route) {
+                                        popUpTo(0) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            }
+                        )
                     }
                     composable(Screen.Settings.route) {
                         SettingsScreen(

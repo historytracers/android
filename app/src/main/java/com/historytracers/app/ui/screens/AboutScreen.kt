@@ -32,6 +32,7 @@ import com.historytracers.app.data.ContentResult
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
+import com.historytracers.app.ui.components.HubPreviousButton
 import com.historytracers.app.ui.components.MarkdownText
 import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.components.TextRenderer
@@ -71,7 +72,7 @@ internal fun bodyWithoutTitleHeading(text: String): String =
     text.replaceFirst(Regex("^\\s*####\\s+[^\\n]*\\n+"), "")
 
 @Composable
-fun AboutScreen() {
+fun AboutScreen(onNavigateBack: () -> Unit) {
     val s = LocalUiStrings.current
     val hts = hubTitleStringsForLanguage(LocalAppLanguage.current)
     val language = LocalAppLanguage.current
@@ -171,7 +172,11 @@ fun AboutScreen() {
                 }
             }
 
-            Spacer(Modifier.height(48.dp))
+            Spacer(Modifier.height(32.dp))
+
+            HubPreviousButton(onClick = onNavigateBack)
+
+            Spacer(Modifier.height(32.dp))
         }
     }
 }

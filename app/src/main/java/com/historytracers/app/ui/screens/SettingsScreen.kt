@@ -55,6 +55,7 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
+import com.historytracers.app.ui.components.HubPreviousButton
 import com.historytracers.app.ui.components.CustomImageAdjustDialog
 import com.historytracers.app.ui.components.MULTIPLICATION_CUSTOM_OBJECT_INDEX
 import com.historytracers.app.ui.components.MultiplicationTableObjects
@@ -318,6 +319,15 @@ fun SettingsScreen(
                 Spacer(Modifier.height(8.dp))
 
                 MultiplicationImageSection(xs)
+
+                // The first-run setup screen has its own Start Learning button instead.
+                if (onStartLearning == null) {
+                    Spacer(Modifier.height(16.dp))
+                    HubPreviousButton(
+                        onClick = onNavigateBack,
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    )
+                }
             }
 
             // Kept outside the scrolling list so it stays visible however long the
