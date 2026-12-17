@@ -26,6 +26,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
@@ -45,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.historytracers.app.data.DriveAuthorization
+import com.historytracers.app.data.DriveSyncAgeStatus
 import com.historytracers.app.data.DriveSyncError
 import com.historytracers.app.data.PendingResetChoice
 import com.historytracers.app.data.DriveSyncManager
@@ -525,6 +528,25 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
 
     val playServicesAvailable = remember { DriveSyncManager.isPlayServicesAvailable(context) }
 
+    // Neutral age screen (Google Play Families policy): asked only when someone tries to
+    // use Drive Sync, never when the app opens. null until the stored answer is loaded.
+    val ageStatus by preferences.driveSyncAgeStatus
+        .collectAsState<DriveSyncAgeStatus, DriveSyncAgeStatus?>(initial = null)
+    var showAgeScreen by remember { mutableStateOf(false) }
+    // What to do once the age screen allows Google authorization.
+    var afterAgeAllowed by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+    fun requireAgeCheck(action: () -> Unit) {
+        when (ageStatus) {
+            DriveSyncAgeStatus.ALLOWED -> action()
+            DriveSyncAgeStatus.RESTRICTED, null -> Unit
+            DriveSyncAgeStatus.UNKNOWN -> {
+                afterAgeAllowed = action
+                showAgeScreen = true
+            }
+        }
+    }
+
     fun startSync() {
         if (busy) return
         // Set before launching so a second call in the same frame (e.g. connecting and
@@ -551,8 +573,12 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
             if (result.error == DriveSyncError.ACCOUNT_CONFIRMATION_REQUIRED) {
                 showAccountChangeConfirmation = true
             }
+            if (result.error == DriveSyncError.AGE_CHECK_REQUIRED && !showAgeScreen) {
+                requireAgeCheck { startSync() }
+            }
             statusText = when {
                 result.success -> xs.driveSyncSuccess
+                result.error == DriveSyncError.AGE_CHECK_REQUIRED -> null
                 result.error == DriveSyncError.RESET_CONFIRMATION_REQUIRED -> null
                 result.error == DriveSyncError.ACCOUNT_CONFIRMATION_REQUIRED -> null
                 result.error == DriveSyncError.NOT_SIGNED_IN -> xs.driveSyncNotSignedIn
@@ -609,8 +635,25 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
         }
     }
 
+    // An account connected before the age screen existed: its syncs stay paused until
+    // the age screen is answered, so ask once when Settings opens.
+    LaunchedEffect(ageStatus, syncEnabled, account) {
+        if (ageStatus == DriveSyncAgeStatus.UNKNOWN && syncEnabled && account.isNotBlank()) {
+            requireAgeCheck { startSync() }
+        }
+    }
+
+    // Drive Sync is not offered at this age: never keep a Google account connected.
+    LaunchedEffect(ageStatus, account) {
+        if (ageStatus == DriveSyncAgeStatus.RESTRICTED && account.isNotBlank()) {
+            syncManager.disconnect(preferences)
+        }
+    }
+
     val connectDrive: () -> Unit = {
-        scope.launch { onAuthorization(syncManager.beginAuthorization()) }
+        requireAgeCheck {
+            scope.launch { onAuthorization(syncManager.beginAuthorization(preferences)) }
+        }
     }
 
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -628,15 +671,17 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
         Spacer(Modifier.width(12.dp))
         Switch(
             checked = syncEnabled,
-            enabled = playServicesAvailable && !busy,
+            enabled = playServicesAvailable && !busy && ageStatus != DriveSyncAgeStatus.RESTRICTED,
             onCheckedChange = { checked ->
                 statusText = null
                 if (checked) {
                     if (account.isBlank()) {
                         connectDrive()
                     } else {
-                        scope.launch { preferences.setDriveSyncEnabled(true) }
-                        startSync()
+                        requireAgeCheck {
+                            scope.launch { preferences.setDriveSyncEnabled(true) }
+                            startSync()
+                        }
                     }
                 } else {
                     scope.launch { preferences.setDriveSyncEnabled(false) }
@@ -650,6 +695,40 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
             text = xs.driveSyncUnavailable,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error
+        )
+        return
+    }
+
+    if (showAgeScreen) {
+        DriveSyncAgeDialog(
+            xs = xs,
+            onDismiss = {
+                showAgeScreen = false
+                afterAgeAllowed = null
+            },
+            onBirthYear = { birthYear ->
+                showAgeScreen = false
+                val action = afterAgeAllowed
+                afterAgeAllowed = null
+                scope.launch {
+                    if (preferences.recordDriveSyncBirthYear(birthYear)) {
+                        action?.invoke()
+                    } else {
+                        syncManager.disconnect(preferences)
+                        statusText = null
+                    }
+                }
+            }
+        )
+    }
+
+    if (ageStatus == DriveSyncAgeStatus.RESTRICTED) {
+        // Everything else in the app stays available; only Google authorization is not
+        // offered.
+        Text(
+            text = xs.driveSyncAgeRestricted,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         return
     }
@@ -775,6 +854,49 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
             }
         )
     }
+}
+
+/**
+ * Neutral age screen shown before Google authorization: it asks for the year of birth
+ * with an empty field, no suggested value and no hint of the age that is required.
+ */
+@Composable
+private fun DriveSyncAgeDialog(
+    xs: SettingsScreenStrings,
+    onDismiss: () -> Unit,
+    onBirthYear: (Int) -> Unit
+) {
+    val s = LocalUiStrings.current
+    val currentYear = remember { java.time.LocalDate.now().year }
+    var yearText by remember { mutableStateOf("") }
+    val birthYear = yearText.toIntOrNull()?.takeIf { it in 1900..currentYear }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(xs.driveSyncAgeTitle) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(xs.driveSyncAgeMessage)
+                OutlinedTextField(
+                    value = yearText,
+                    onValueChange = { value -> yearText = value.filter { it.isDigit() }.take(4) },
+                    label = { Text(xs.driveSyncAgeYearLabel) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { birthYear?.let(onBirthYear) },
+                enabled = birthYear != null
+            ) { Text(xs.driveSyncAgeContinue) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(s.common.cancel) }
+        }
+    )
 }
 
 private fun calendarLabel(calendar: CalendarType, xs: SettingsScreenStrings): String = when (calendar) {

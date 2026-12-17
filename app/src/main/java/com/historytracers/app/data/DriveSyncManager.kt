@@ -45,6 +45,8 @@ enum class DriveSyncError {
      * study history of the previous account would be mixed into the new one.
      */
     ACCOUNT_CONFIRMATION_REQUIRED,
+    /** The neutral age screen was not answered, or Drive Sync is not offered for this age. */
+    AGE_CHECK_REQUIRED,
     UNKNOWN
 }
 
@@ -123,8 +125,14 @@ class DriveSyncManager(private val context: Context) {
         return builder.build()
     }
 
-    /** Starts connecting Drive: access is granted silently or needs the user's consent. */
-    suspend fun beginAuthorization(): DriveAuthorization = withContext(Dispatchers.IO) {
+    /**
+     * Starts connecting Drive: access is granted silently or needs the user's consent.
+     * Callers must show the neutral age screen first; without an allowed answer it fails.
+     */
+    suspend fun beginAuthorization(preferences: UserPreferences): DriveAuthorization = withContext(Dispatchers.IO) {
+        if (preferences.driveSyncAgeStatus.first() != DriveSyncAgeStatus.ALLOWED) {
+            return@withContext DriveAuthorization.Failed
+        }
         runCatching {
             val result = Tasks.await(
                 authorizationClient().authorize(authorizationRequest(null)),
@@ -217,6 +225,12 @@ class DriveSyncManager(private val context: Context) {
     ): DriveSyncResult {
         if (!isPlayServicesAvailable(context)) {
             return DriveSyncResult(false, DriveSyncError.PLAY_SERVICES_UNAVAILABLE)
+        }
+        // Google authorization is only used after the neutral age screen allowed it
+        // (Google Play Families policy). This also pauses accounts connected before the
+        // age screen existed until it is answered in Settings.
+        if (preferences.driveSyncAgeStatus.first() != DriveSyncAgeStatus.ALLOWED) {
+            return DriveSyncResult(false, DriveSyncError.AGE_CHECK_REQUIRED)
         }
         val currentEmail = preferences.driveSyncAccount.first()
         if (currentEmail.isBlank()) return DriveSyncResult(false, DriveSyncError.NOT_SIGNED_IN)
