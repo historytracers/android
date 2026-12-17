@@ -602,9 +602,10 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
     fun onAuthorization(authorization: DriveAuthorization) {
         when (authorization) {
             is DriveAuthorization.Granted -> scope.launch {
-                preferences.setDriveSyncAccount(authorization.email)
-                preferences.setDriveSyncEnabled(true)
-                startSync()
+                // Refused when the age answer was changed while Google's screen was open.
+                if (syncManager.linkAccount(preferences, authorization.email)) {
+                    startSync()
+                }
             }
             is DriveAuthorization.NeedsUser -> pendingAuthorization = authorization.pendingIntent
             DriveAuthorization.Failed -> {
@@ -721,10 +722,10 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
                 val action = afterAgeAllowed
                 afterAgeAllowed = null
                 scope.launch {
-                    if (preferences.recordDriveSyncBirthYear(birthYear)) {
+                    // A restricted answer unlinks the account in the same write.
+                    if (syncManager.recordBirthYear(preferences, birthYear)) {
                         action?.invoke()
                     } else {
-                        syncManager.disconnect(preferences)
                         statusText = null
                     }
                 }

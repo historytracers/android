@@ -206,6 +206,36 @@ class DriveSyncManager(private val context: Context) {
         }
 
     /**
+     * Saves the neutral age screen's answer. It takes the sync lock, so a sync that is
+     * already running finishes first and the new answer applies from the next sync on;
+     * every later sync re-reads it before any authorization. A restricted answer also
+     * unlinks the account in the same write (see [UserPreferences.recordDriveSyncBirthYear]).
+     */
+    suspend fun recordBirthYear(preferences: UserPreferences, birthYear: Int): Boolean =
+        SYNC_MUTEX.withLock {
+            withContext(Dispatchers.IO) { preferences.recordDriveSyncBirthYear(birthYear) }
+        }
+
+    /**
+     * Links the account returned by Google's consent screen, but only while the current
+     * age answer still allows it: the answer may have been changed while the consent
+     * screen was open.
+     *
+     * @return false when the link was refused.
+     */
+    suspend fun linkAccount(preferences: UserPreferences, email: String): Boolean =
+        SYNC_MUTEX.withLock {
+            withContext(Dispatchers.IO) {
+                if (preferences.driveSyncAgeStatus.first() != DriveSyncAgeStatus.ALLOWED) {
+                    return@withContext false
+                }
+                preferences.setDriveSyncAccount(email)
+                preferences.setDriveSyncEnabled(true)
+                true
+            }
+        }
+
+    /**
      * Forgets the connected account locally. The Drive grant itself is kept (as the old
      * sign-out did), so reconnecting the same account does not ask for consent again.
      */
@@ -228,7 +258,8 @@ class DriveSyncManager(private val context: Context) {
         }
         // Google authorization is only used after the neutral age screen allowed it
         // (Google Play Families policy). This also pauses accounts connected before the
-        // age screen existed until it is answered in Settings.
+        // age screen existed until it is answered in Settings. The answer only changes
+        // under SYNC_MUTEX (recordBirthYear), so it cannot change during this run.
         if (preferences.driveSyncAgeStatus.first() != DriveSyncAgeStatus.ALLOWED) {
             return DriveSyncResult(false, DriveSyncError.AGE_CHECK_REQUIRED)
         }
