@@ -994,26 +994,34 @@ fun AppNavigation() {
         preferences.driveSyncEnabled.collectLatest { enabled ->
             if (!enabled) return@collectLatest
             lastSyncedRevision = null
-            // Background syncs cannot show the reset dialog; tell the user once per
-            // session that the backup waits for their choice in Settings.
+            // Background syncs cannot show the reset dialog or the age screen; tell the
+            // user once per session that the backup waits for them in Settings.
             var resetChoiceNoticeShown = false
-            fun notifyIfResetChoiceNeeded(result: DriveSyncResult) {
-                if (result.error == DriveSyncError.RESET_CONFIRMATION_REQUIRED &&
-                    !resetChoiceNoticeShown
-                ) {
-                    resetChoiceNoticeShown = true
-                    Toast.makeText(
-                        context,
-                        settingsScreenStringsForLanguage(language).driveSyncResetChoiceNeeded,
-                        Toast.LENGTH_LONG
-                    ).show()
+            var ageCheckNoticeShown = false
+            fun notifyIfSettingsActionNeeded(result: DriveSyncResult) {
+                val strings = settingsScreenStringsForLanguage(language)
+                val message = when {
+                    result.error == DriveSyncError.RESET_CONFIRMATION_REQUIRED &&
+                        !resetChoiceNoticeShown -> {
+                        resetChoiceNoticeShown = true
+                        strings.driveSyncResetChoiceNeeded
+                    }
+                    result.error == DriveSyncError.AGE_CHECK_REQUIRED &&
+                        !ageCheckNoticeShown -> {
+                        ageCheckNoticeShown = true
+                        strings.driveSyncAgeCheckNeeded
+                    }
+                    else -> null
+                }
+                if (message != null) {
+                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                 }
             }
             if (preferences.driveSyncAccount.first().isNotBlank()) {
                 val revision = preferences.syncRevision.first()
                 val result = DriveSyncManager(context).syncNow(preferences)
                 if (result.success) lastSyncedRevision = revision
-                notifyIfResetChoiceNeeded(result)
+                notifyIfSettingsActionNeeded(result)
             }
             preferences.syncRevision.collect { revision ->
                 if (revision == lastSyncedRevision) return@collect
@@ -1022,7 +1030,7 @@ fun AppNavigation() {
                     val revisionBeforeSync = preferences.syncRevision.first()
                     val result = DriveSyncManager(context).syncNow(preferences)
                     if (result.success) lastSyncedRevision = revisionBeforeSync
-                    notifyIfResetChoiceNeeded(result)
+                    notifyIfSettingsActionNeeded(result)
                 }
             }
         }
@@ -10865,11 +10873,28 @@ fun AppNavigation() {
                     }
                     composable(Screen.IsItFree.route) {
                         IsItFreeScreen(
-                            onNavigateToAbout = { navController.navigate(Screen.About.route) }
+                            onNavigateToAbout = { navController.navigate(Screen.About.route) },
+                            onNavigateBack = {
+                                if (!navController.popBackStack()) {
+                                    navController.navigate(Screen.Subjects.route) {
+                                        popUpTo(0) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            }
                         )
                     }
                     composable(Screen.About.route) {
-                        AboutScreen()
+                        AboutScreen(
+                            onNavigateBack = {
+                                if (!navController.popBackStack()) {
+                                    navController.navigate(Screen.Subjects.route) {
+                                        popUpTo(0) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            }
+                        )
                     }
                     composable(Screen.Settings.route) {
                         SettingsScreen(

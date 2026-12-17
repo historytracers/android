@@ -19,6 +19,7 @@ import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.features.hubTitleStringsForLanguage
 import com.historytracers.app.ui.features.isItFreeScreenStringsForLanguage
 import com.historytracers.app.ui.components.AutoSizeTitleText
+import com.historytracers.app.ui.components.HubPreviousButton
 import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.common.SMGameContent
@@ -27,7 +28,7 @@ private const val IS_IT_FREE_AUDIO_LESSON = "5356e64c-c329-4f04-a291-4f8c9b69d57
 private const val IS_IT_FREE_AUDIO_CONTENT = "a539b1c4-2b34-4e34-aa8c-0c1b86aefc7b"
 
 @Composable
-fun IsItFreeScreen(onNavigateToAbout: () -> Unit) {
+fun IsItFreeScreen(onNavigateToAbout: () -> Unit, onNavigateBack: () -> Unit) {
     val s = LocalUiStrings.current
     val hts = hubTitleStringsForLanguage(LocalAppLanguage.current)
     val xs = isItFreeScreenStringsForLanguage(LocalAppLanguage.current)
@@ -183,6 +184,10 @@ fun IsItFreeScreen(onNavigateToAbout: () -> Unit) {
             Button(onClick = onNavigateToAbout) {
                 Text(hts.aboutUs)
             }
+
+            Spacer(Modifier.height(32.dp))
+
+            HubPreviousButton(onClick = onNavigateBack)
 
             Spacer(Modifier.height(32.dp))
         }

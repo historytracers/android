@@ -106,6 +106,12 @@ fun detectDefaultCalendar(locale: Locale = Locale.getDefault()): String {
     }
 }
 
+/** Minimum age at which Google authorization for Drive Sync is offered. */
+const val DRIVE_SYNC_MIN_AGE = 18
+
+/** Outcome of the neutral age screen shown before Google authorization. */
+enum class DriveSyncAgeStatus { UNKNOWN, ALLOWED, RESTRICTED }
+
 class UserPreferences(private val context: Context) {
     companion object {
         private val LANGUAGE_KEY = stringPreferencesKey("language")
@@ -175,6 +181,11 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         private val DRIVE_SYNC_RESET_PENDING_KEY = booleanPreferencesKey("drive_sync_reset_pending")
         private val DRIVE_SYNC_RESET_ACCOUNT_KEY = stringPreferencesKey("drive_sync_reset_account")
         private val DRIVE_SYNC_RESET_VERSION_KEY = intPreferencesKey("drive_sync_reset_version")
+        // Neutral age screen shown before Google authorization (Google Play Families
+        // policy). Only the allowed/restricted outcome is kept, nothing derived from the
+        // birth year, and it lives in the no_backup drive_link store: never uploaded to
+        // Drive nor restored from it. Absent until the age screen is answered.
+        private val DRIVE_SYNC_AGE_ALLOWED_KEY = booleanPreferencesKey("drive_sync_age_allowed")
 
         // Set in the same edit that copies the legacy drive_link values, so a retried
         // migration never overwrites the values already living in no_backup/.
@@ -1054,6 +1065,42 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         // above is skipped.
         legacyFile.delete()
     }
+
+    /** Result of the neutral age screen that must precede Google authorization. */
+    val driveSyncAgeStatus: Flow<DriveSyncAgeStatus> = context.driveLinkDataStore.data.map { preferences ->
+        when (preferences[DRIVE_SYNC_AGE_ALLOWED_KEY]) {
+            true -> DriveSyncAgeStatus.ALLOWED
+            false -> DriveSyncAgeStatus.RESTRICTED
+            null -> DriveSyncAgeStatus.UNKNOWN
+        }
+    }
+
+    /**
+     * Records the answer of the neutral age screen. With only a birth year the age is
+     * taken conservatively (the birthday may not have happened yet this year). Below
+     * [DRIVE_SYNC_MIN_AGE], Drive Sync stays unavailable until the answer is changed in
+     * Settings; the rest of the app is never restricted. A restricted answer unlinks the
+     * Google account in the same write, so no restart or screen exit can leave it linked.
+     *
+     * Call it through [DriveSyncManager.recordBirthYear], which serializes it with syncs.
+     *
+     * @return true when Google authorization may be offered.
+     */
+    suspend fun recordDriveSyncBirthYear(birthYear: Int): Boolean {
+        val allowed = currentYear() - birthYear - 1 >= DRIVE_SYNC_MIN_AGE
+        context.driveLinkDataStore.edit { preferences ->
+            preferences[DRIVE_SYNC_AGE_ALLOWED_KEY] = allowed
+            if (!allowed) {
+                preferences[DRIVE_SYNC_ENABLED_KEY] = false
+                preferences[DRIVE_SYNC_ACCOUNT_KEY] = ""
+                preferences[DRIVE_SYNC_LAST_SYNC_KEY] = 0L
+                preferences.remove(DRIVE_SYNC_UPLOADED_REVISION_KEY)
+            }
+        }
+        return allowed
+    }
+
+    private fun currentYear(): Int = java.time.LocalDate.now().year
 
     val driveSyncEnabled: Flow<Boolean> = context.driveLinkDataStore.data.map { preferences ->
         preferences[DRIVE_SYNC_ENABLED_KEY] ?: false

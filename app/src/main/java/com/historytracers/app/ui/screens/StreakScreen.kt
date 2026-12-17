@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import com.historytracers.app.calendar.CalendarType
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
+import com.historytracers.app.ui.components.HubPreviousButton
 import com.historytracers.app.ui.features.StreakScreenStrings
 import com.historytracers.app.ui.features.streakScreenStringsForLanguage
 import java.time.DayOfWeek
@@ -198,6 +199,12 @@ fun StreakScreen(
             Spacer(Modifier.height(8.dp))
 
             CalendarGrid(cal, currentYear, currentMonth, completedDates, locale)
+
+            Spacer(Modifier.height(32.dp))
+
+            HubPreviousButton(onClick = onNavigateBack)
+
+            Spacer(Modifier.height(16.dp))
         }
     }
 }
