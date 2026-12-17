@@ -130,14 +130,25 @@ fun SchyotyWritingScreen(
         }
 
         LessonFrame {
+            // Only the instruction scrolls, so the abacus, the value and the button stay visible.
+            // Very short windows (landscape, split screen) scroll the whole page instead.
+            val shortWindow = viewportHeight < 360.dp
+            val abacusMaxHeight = viewportHeight * 0.34f
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState()),
+                    .then(if (shortWindow) Modifier.verticalScroll(rememberScrollState()) else Modifier),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Spacer(Modifier.height(8.dp))
-
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(
+                            if (shortWindow) Modifier
+                            else Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
+                        ),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                 val instruction = instructionText
                 if (instruction != null) {
                     MarkdownText(
@@ -152,14 +163,16 @@ fun SchyotyWritingScreen(
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
                     )
                 }
+                }
 
                 SchyotyAbacus(
+                    modifier = Modifier.heightIn(max = abacusMaxHeight),
                     frozen = showCongrats.value,
                     resetKey = exerciseKey,
                     onValueChange = { value = it }
                 )
 
-                Spacer(Modifier.height(28.dp))
+                Spacer(Modifier.height(8.dp))
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -393,6 +406,8 @@ internal fun SchyotyAbacus(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp)
+            // A height-limited abacus gets narrower (centered) and keeps its proportions.
+            .wrapContentWidth()
             .aspectRatio(640f / 360f)
             .pointerInput(frozen, resetKey) {
                 detectTapGestures { offset ->

@@ -114,11 +114,12 @@ fun LessonFrame(
 @Composable
 fun LessonNavRow(
     modifier: Modifier = Modifier,
+    spacing: Dp = 16.dp,
     content: @Composable () -> Unit
 ) {
     FlowRow(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(spacing, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         content()

@@ -139,43 +139,53 @@ fun SorobanWritingScreen(
     }
 
     LessonFrame {
+        // Only the instruction scrolls, so the abacus, the values and the button stay visible.
+        // Very short windows (landscape, split screen) scroll the whole page instead.
+        val shortWindow = viewportHeight < 360.dp
+        val abacusMaxHeight = viewportHeight * 0.32f
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(top = 100.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+                .then(if (shortWindow) Modifier.verticalScroll(rememberScrollState()) else Modifier),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(Modifier.height(12.dp))
-
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (shortWindow) Modifier
+                        else Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
+                    )
+            ) {
             val instruction = instructionText
             if (instruction != null) {
                 MarkdownText(
                     text = instruction,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp).offset(y = (-100).dp)
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
                 )
             } else {
                 Text(
                     text = xs.sorobanWritingInstruction,
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Start,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp).offset(y = (-100).dp)
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
                 )
             }
 
-            Spacer(Modifier.height(12.dp))
+            }
+
+            Spacer(Modifier.height(4.dp))
 
             Column(
-                modifier = Modifier.offset(y = (-60).dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp)
+                    .heightIn(max = abacusMaxHeight)
+                    .wrapContentWidth()
                     .aspectRatio(860f / 400f)
-                    .offset(y = (-20).dp)
                     .pointerInput(showCongrats.value) {
                         detectTapGestures { offset ->
                             // Freeze the abacus while "Correct!" is shown.
@@ -314,7 +324,7 @@ fun SorobanWritingScreen(
                 )
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(8.dp))
 
             Row(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -348,7 +358,7 @@ fun SorobanWritingScreen(
                 }
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(8.dp))
 
             FilledTonalButton(
                 onClick = {
@@ -371,7 +381,7 @@ fun SorobanWritingScreen(
             }
 
             if (showCongrats.value) {
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(8.dp))
                 Text(
                     text = "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 ${hts.congratulationTitle} \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89",
                     style = MaterialTheme.typography.titleMedium,
@@ -390,7 +400,7 @@ fun SorobanWritingScreen(
                 )
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(8.dp))
             }
 
             LessonFooterSpacer()

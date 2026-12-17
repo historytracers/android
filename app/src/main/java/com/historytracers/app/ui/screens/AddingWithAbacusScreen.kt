@@ -50,6 +50,11 @@ import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.LessonFooterSpacer
 import androidx.compose.foundation.layout.heightIn
 import com.historytracers.app.ui.components.LessonNavRow
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.PaddingValues
+import com.historytracers.app.ui.components.rememberAbacusFit
+import com.historytracers.app.ui.components.abacusContent
+import com.historytracers.app.ui.components.abacusCanvas
 
 private const val ADDING_WITH_ABACUS_SMARTPHONE_FILE = "28db5c1e-07f4-4ae3-8071-4a88fc3312e9"
 private const val ADDING_WITH_ABACUS_CONTENT_ID = "ee57940b-5237-4cf0-94f7-9427d51f8535"
@@ -262,122 +267,111 @@ fun AddingWithAbacusScreen(
         }
 
         LessonFrame {
+            // Sizes the abacus from the free height, so the buttons fit without scrolling.
+            val abacusFit = rememberAbacusFit(viewportHeight)
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(rememberScrollState())
+                    .abacusContent(abacusFit),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(4.dp))
 
                 Text(
                     text = "${s.common.levelPrefix}${levelName(currentLevelIdx, awas)}",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
+                    modifier = Modifier.padding(bottom = 2.dp)
                 )
 
                 Text(
                     text = "${exercise.a} + ${exercise.b} = ?",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(bottom = 8.dp)
+                    modifier = Modifier.padding(bottom = 4.dp)
                 )
 
-                // Each mode keeps its button and label together; the options wrap on narrow phones.
-                LessonNavRow(modifier = Modifier.padding(bottom = 8.dp)) {
+                // Compact mode selector: the buttons in one row, followed by the name of the selected abacus.
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(bottom = 6.dp)
+                ) {
                     val modeEnabled = !exerciseStarted || finalCongratsShown
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    FilledIconButton(
+                        onClick = {
+                            abacusMode = "soroban"
+                            state.value = List(COLUMNS) { AwaColumnState() }
+                            steps = buildAwaSteps(exercise, "soroban", awas)
+                        },
+                        enabled = modeEnabled,
+                        modifier = Modifier.size(40.dp),
+                        shape = RoundedCornerShape(24),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = if (abacusMode == "soroban") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
+                        )
                     ) {
-                        FilledIconButton(
-                            onClick = {
-                                abacusMode = "soroban"
-                                state.value = List(COLUMNS) { AwaColumnState() }
-                                steps = buildAwaSteps(exercise, "soroban", awas)
-                            },
-                            enabled = modeEnabled,
-                            modifier = Modifier.size(48.dp),
-                            shape = RoundedCornerShape(24),
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = if (abacusMode == "soroban") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
-                            )
-                        ) {
-                            Text(
-                                text = aws.sorobanAbbr,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = if (abacusMode == "soroban") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
                         Text(
-                            text = aws.sorobanMode,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
+                            text = aws.sorobanAbbr,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if (abacusMode == "soroban") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    FilledIconButton(
+                        onClick = {
+                            abacusMode = "suanpan"
+                            state.value = List(COLUMNS) { AwaColumnState() }
+                            steps = buildAwaSteps(exercise, "suanpan", awas)
+                        },
+                        enabled = modeEnabled,
+                        modifier = Modifier.size(40.dp),
+                        shape = RoundedCornerShape(24),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = if (abacusMode == "suanpan") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
+                        )
                     ) {
-                        FilledIconButton(
-                            onClick = {
-                                abacusMode = "suanpan"
-                                state.value = List(COLUMNS) { AwaColumnState() }
-                                steps = buildAwaSteps(exercise, "suanpan", awas)
-                            },
-                            enabled = modeEnabled,
-                            modifier = Modifier.size(48.dp),
-                            shape = RoundedCornerShape(24),
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = if (abacusMode == "suanpan") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
-                            )
-                        ) {
-                            Text(
-                                text = aws.suanpanAbbr,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = if (abacusMode == "suanpan") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
                         Text(
-                            text = aws.suanpanMode,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
+                            text = aws.suanpanAbbr,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if (abacusMode == "suanpan") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    FilledIconButton(
+                        onClick = {
+                            abacusMode = "schyoty"
+                            schyotyBeads.value = List(9) { 0 }
+                            steps = buildAwaSteps(exercise, "schyoty", awas)
+                        },
+                        enabled = modeEnabled,
+                        modifier = Modifier.size(40.dp),
+                        shape = RoundedCornerShape(24),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = if (abacusMode == "schyoty") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
+                        )
                     ) {
-                        FilledIconButton(
-                            onClick = {
-                                abacusMode = "schyoty"
-                                schyotyBeads.value = List(9) { 0 }
-                                steps = buildAwaSteps(exercise, "schyoty", awas)
-                            },
-                            enabled = modeEnabled,
-                            modifier = Modifier.size(48.dp),
-                            shape = RoundedCornerShape(24),
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = if (abacusMode == "schyoty") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
-                            )
-                        ) {
-                            Text(
-                                text = "Sc",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = if (abacusMode == "schyoty") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
                         Text(
-                            text = aws.schyoty,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
+                            text = "Sc",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if (abacusMode == "schyoty") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+                    Text(
+                        text = when (abacusMode) {
+                            "soroban" -> aws.sorobanMode
+                            "suanpan" -> aws.suanpanMode
+                            else -> aws.schyoty
+                        },
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(start = 4.dp)
+                    )
                 }
 
                 if (abacusMode in listOf("soroban", "suanpan")) {
@@ -385,7 +379,7 @@ fun AddingWithAbacusScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 8.dp)
-                            .aspectRatio(860f / 400f)
+                            .abacusCanvas(abacusFit, 860f / 400f)
                             .pointerInput(upperMax, lowerMax, stepCompleted) {
                                 detectTapGestures { offset ->
                                     if (stepCompleted) return@detectTapGestures
@@ -439,7 +433,7 @@ fun AddingWithAbacusScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 8.dp)
-                            .aspectRatio(640f / 360f)
+                            .abacusCanvas(abacusFit, 640f / 360f)
                             .pointerInput(stepCompleted) {
                                 detectTapGestures { offset ->
                                     if (stepCompleted) return@detectTapGestures
@@ -533,22 +527,36 @@ fun AddingWithAbacusScreen(
                     }
                 }
 
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(4.dp))
 
-                Surface(
-                    shape = RoundedCornerShape(40.dp),
-                    color = Color(0xFF2E241F),
+                // The value and the step counter share one line to save height.
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text(
-                        text = "${s.common.valuePrefix}${currentAwaValue()}",
-                        color = Color(0xFFF2ECD8),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-                    )
+                    Surface(
+                        shape = RoundedCornerShape(40.dp),
+                        color = Color(0xFF2E241F),
+                    ) {
+                        Text(
+                            text = "${s.common.valuePrefix}${currentAwaValue()}",
+                            color = Color(0xFFF2ECD8),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
+                        )
+                    }
+                    if (steps.isNotEmpty()) {
+                        Text(
+                            text = "${s.common.stepPrefix}${currentStepIdx + 1}/${steps.size}",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(6.dp))
 
                 if (steps.isNotEmpty() && currentStepIdx < steps.size && !showLastLevelMessage) {
                     Surface(
@@ -559,72 +567,56 @@ fun AddingWithAbacusScreen(
                         Text(
                             text = "🧮 ${steps[currentStepIdx].instruction}",
                             style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(12.dp)
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                         )
                     }
                 }
 
-                Spacer(Modifier.height(4.dp))
 
-                if (steps.isNotEmpty()) {
-                    Text(
-                        text = "${s.common.stepPrefix}${currentStepIdx + 1}/${steps.size}",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
+                Spacer(Modifier.height(6.dp))
 
-                Spacer(Modifier.height(12.dp))
-
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                // Compact action buttons in one wrapping row (two rows on narrow phones or large fonts).
+                LessonNavRow(spacing = 8.dp) {
+                    FilledTonalButton(
+                        onClick = { resetExercise() },
+                        enabled = !exerciseStarted || finalCongratsShown,
+                        shape = RoundedCornerShape(24.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = ButtonYellow,
+                            contentColor = OnButtonYellow
+                        )
                     ) {
+                        Text(
+                            text = s.common.newExercise,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    if (!finalCongratsShown) {
                         FilledTonalButton(
-                            onClick = { resetExercise() },
-                            enabled = !exerciseStarted || finalCongratsShown,
+                            onClick = { advanceStep() },
                             shape = RoundedCornerShape(24.dp),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = ButtonYellow,
                                 contentColor = OnButtonYellow
                             )
                         ) {
                             Text(
-                                text = s.common.newExercise,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 4.dp)
+                                text = s.common.nextStep,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
                             )
                         }
-
-                        if (!finalCongratsShown) {
-                            FilledTonalButton(
-                                onClick = { advanceStep() },
-                                shape = RoundedCornerShape(24.dp),
-                                colors = ButtonDefaults.filledTonalButtonColors(
-                                    containerColor = ButtonYellow,
-                                    contentColor = OnButtonYellow
-                                )
-                            ) {
-                                Text(
-                                    text = s.common.nextStep,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(horizontal = 4.dp)
-                                )
-                            }
-                        }
                     }
-
+                
                     FilledTonalButton(
                         onClick = { toggleLevel() },
                         enabled = !exerciseStarted || finalCongratsShown,
                         shape = RoundedCornerShape(24.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                         colors = ButtonDefaults.filledTonalButtonColors(
                             containerColor = ButtonYellow,
                             contentColor = OnButtonYellow
@@ -632,9 +624,8 @@ fun AddingWithAbacusScreen(
                     ) {
                         Text(
                             text = s.common.nextLevel,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 4.dp)
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
