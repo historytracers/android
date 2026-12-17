@@ -722,6 +722,22 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
         )
     }
 
+    // Lets someone who typed the wrong year answer the age screen again. The field opens
+    // empty and the new answer replaces the old one; without a pending action, an allowed
+    // answer only re-enables the switch and a restricted one disconnects Drive.
+    val changeBirthYearButton: @Composable () -> Unit = {
+        TextButton(
+            onClick = {
+                statusText = null
+                afterAgeAllowed = null
+                showAgeScreen = true
+            },
+            enabled = !busy
+        ) {
+            Text(xs.driveSyncAgeChange)
+        }
+    }
+
     if (ageStatus == DriveSyncAgeStatus.RESTRICTED) {
         // Everything else in the app stays available; only Google authorization is not
         // offered.
@@ -730,6 +746,7 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        changeBirthYearButton()
         return
     }
 
@@ -784,6 +801,10 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
                 Text(xs.driveSyncDisconnect)
             }
         }
+    }
+
+    if (ageStatus == DriveSyncAgeStatus.ALLOWED) {
+        changeBirthYearButton()
     }
 
     statusText?.let { text ->
