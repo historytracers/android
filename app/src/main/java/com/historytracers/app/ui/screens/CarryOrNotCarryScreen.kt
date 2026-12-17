@@ -39,6 +39,9 @@ import com.historytracers.app.ui.features.hubTitleStringsForLanguage
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import androidx.compose.foundation.layout.heightIn
 
 private const val CARRY_MAX_LEVEL = 3
 private const val CARRY_OR_NOT_CARRY_FILE = "6212e7fd-eada-4a62-a268-5530b3369542"
@@ -210,35 +213,35 @@ fun CarryOrNotCarryScreen(
         else -> xs.nextLevel
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Surface(
-                tonalElevation = 3.dp,
-                modifier = Modifier.fillMaxWidth()
+    Column(modifier = Modifier.fillMaxSize()) {
+        Surface(
+            tonalElevation = 3.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 4.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.Start,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(onClick = onNavigateBack) {
-                        BackArrowIcon()
-                    }
-                    AutoSizeTitleText(
-                        text = xs.title,
-                        modifier = Modifier.padding(start = 8.dp).weight(1f)
+                IconButton(onClick = onNavigateBack) {
+                    BackArrowIcon()
+                }
+                AutoSizeTitleText(
+                    text = xs.title,
+                    modifier = Modifier.padding(start = 8.dp).weight(1f)
+                )
+                contentId?.let { id ->
+                    ScreenAudioButton(
+                        lessonId = CARRY_OR_NOT_CARRY_FILE,
+                        contentId = id
                     )
-                    contentId?.let { id ->
-                        ScreenAudioButton(
-                            lessonId = CARRY_OR_NOT_CARRY_FILE,
-                            contentId = id
-                        )
-                    }
                 }
             }
+        }
 
+        LessonFrame {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -390,73 +393,73 @@ fun CarryOrNotCarryScreen(
                     }
                 }
 
-                Spacer(Modifier.height(32.dp))
+                LessonFooterSpacer()
             }
-        }
 
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(bottom = 8.dp, start = 8.dp)
-        ) {
-            val uriHandler = LocalUriHandler.current
-            val sourceUrl = "https://www.historytracers.org/index.html?page=class_content&arg=5539096c-dd7d-4f9c-a137-f0465725b9f4"
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
+            Box(
                 modifier = Modifier
-                    .clickable { showSourcesMenu = true }
-                    .padding(8.dp)
+                    .lessonFooter(Alignment.BottomStart)
+                    .padding(bottom = 8.dp, start = 8.dp)
             ) {
-                Icon(
-                    Icons.Filled.Book,
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = s.common.sources,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+                val uriHandler = LocalUriHandler.current
+                val sourceUrl = "https://www.historytracers.org/index.html?page=class_content&arg=5539096c-dd7d-4f9c-a137-f0465725b9f4"
 
-            DropdownMenu(
-                expanded = showSourcesMenu && !showMainTextSubmenu,
-                onDismissRequest = { showSourcesMenu = false }
-            ) {
-                DropdownMenuItem(
-                    text = { Text(s.common.originalText) },
-                    trailingIcon = {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                    },
-                    onClick = { showMainTextSubmenu = true }
-                )
-            }
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .clickable { showSourcesMenu = true }
+                        .padding(8.dp)
+                ) {
+                    Icon(
+                        Icons.Filled.Book,
+                        contentDescription = null,
+                        modifier = Modifier.size(32.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = s.common.sources,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
 
-            DropdownMenu(
-                expanded = showSourcesMenu && showMainTextSubmenu,
-                onDismissRequest = { showMainTextSubmenu = false }
-            ) {
-                DropdownMenuItem(
-                    text = { Text(s.common.copyUrl) },
-                    onClick = {
-                        showSourcesMenu = false
-                        showMainTextSubmenu = false
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("URL", sourceUrl))
-                        Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
-                    }
-                )
-                DropdownMenuItem(
-                    text = { Text(s.common.goToUrl) },
-                    onClick = {
-                        showSourcesMenu = false
-                        showMainTextSubmenu = false
-                        safeOpenUri(uriHandler, sourceUrl)
-                    }
-                )
+                DropdownMenu(
+                    expanded = showSourcesMenu && !showMainTextSubmenu,
+                    onDismissRequest = { showSourcesMenu = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(s.common.originalText) },
+                        trailingIcon = {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                        },
+                        onClick = { showMainTextSubmenu = true }
+                    )
+                }
+
+                DropdownMenu(
+                    expanded = showSourcesMenu && showMainTextSubmenu,
+                    onDismissRequest = { showMainTextSubmenu = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(s.common.copyUrl) },
+                        onClick = {
+                            showSourcesMenu = false
+                            showMainTextSubmenu = false
+                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            clipboard.setPrimaryClip(ClipData.newPlainText("URL", sourceUrl))
+                            Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(s.common.goToUrl) },
+                        onClick = {
+                            showSourcesMenu = false
+                            showMainTextSubmenu = false
+                            safeOpenUri(uriHandler, sourceUrl)
+                        }
+                    )
+                }
             }
         }
     }

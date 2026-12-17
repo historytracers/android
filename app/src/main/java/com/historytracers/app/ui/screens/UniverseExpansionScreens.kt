@@ -51,6 +51,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.historytracers.app.ui.components.safeOpenUri
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import androidx.compose.foundation.layout.heightIn
+import com.historytracers.app.ui.components.LessonNavRow
 
 private const val UNIVERSE_IMAGE_URL = "https://www.historytracers.org/images/ESA/Planck_history_of_Universe.jpg"
 private const val ORIGINAL_TEXT_URL = "https://www.historytracers.org/index.html?page=class_content&arg=57091b10-84a4-468c-b81a-56bccfa2cd4a"
@@ -161,37 +165,38 @@ fun UniverseExpansionScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Surface(
-                tonalElevation = 3.dp,
-                modifier = Modifier.fillMaxWidth()
+    Column(modifier = Modifier.fillMaxSize()) {
+        Surface(
+            tonalElevation = 3.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 4.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.Start,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(onClick = onNavigateBack) {
-                        BackArrowIcon()
-                    }
-                    AutoSizeTitleText(
-                        text = xs.title,
-                        modifier = Modifier.padding(start = 8.dp).weight(1f)
-                    )
-                    ScreenAudioButton(
-                        lessonId = SMARTPHONE_GAME_FILE,
-                        contentId = audioContentId
-                    )
+                IconButton(onClick = onNavigateBack) {
+                    BackArrowIcon()
                 }
+                AutoSizeTitleText(
+                    text = xs.title,
+                    modifier = Modifier.padding(start = 8.dp).weight(1f)
+                )
+                ScreenAudioButton(
+                    lessonId = SMARTPHONE_GAME_FILE,
+                    contentId = audioContentId
+                )
             }
+        }
 
+        LessonFrame {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
+                    .heightIn(min = viewportHeight)
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -313,10 +318,8 @@ fun UniverseExpansionScreen(
                 }
 
                 Spacer(Modifier.height(24.dp))
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                Spacer(Modifier.weight(1f))
+                LessonNavRow {
                     FilledTonalButton(
                         onClick = { if (step > 0) step-- },
                         enabled = step > 0,
@@ -372,14 +375,14 @@ fun UniverseExpansionScreen(
                     }
                 }
 
-                Spacer(Modifier.height(48.dp))
+                LessonFooterSpacer()
             }
-        }
 
-        UniverseSourcesMenu(
-            sources = sources,
-            modifier = Modifier.align(Alignment.BottomStart)
-        )
+            UniverseSourcesMenu(
+                sources = sources,
+                modifier = Modifier.lessonFooter(Alignment.BottomStart)
+            )
+        }
     }
 }
 

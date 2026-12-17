@@ -49,6 +49,9 @@ import com.historytracers.app.ui.theme.OnButtonYellow
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import androidx.compose.foundation.layout.heightIn
 
 private const val ORIGINAL_TEXT_URL = "https://www.historytracers.org/index.html?page=class_content&arg=462b1750-2d39-454d-a780-f22d4bd154c3"
 
@@ -223,35 +226,35 @@ fun PlayingWithAxiomsGameScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Surface(
-                tonalElevation = 3.dp,
-                modifier = Modifier.fillMaxWidth()
+    Column(modifier = Modifier.fillMaxSize()) {
+        Surface(
+            tonalElevation = 3.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 4.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.Start,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(onClick = onNavigateBack) {
-                        BackArrowIcon()
-                    }
-                    AutoSizeTitleText(
-                        text = xs.title,
-                        modifier = Modifier.padding(start = 8.dp).weight(1f)
+                IconButton(onClick = onNavigateBack) {
+                    BackArrowIcon()
+                }
+                AutoSizeTitleText(
+                    text = xs.title,
+                    modifier = Modifier.padding(start = 8.dp).weight(1f)
+                )
+                contentId?.let { id ->
+                    ScreenAudioButton(
+                        lessonId = AXIOMS_FILE,
+                        contentId = id
                     )
-                    contentId?.let { id ->
-                        ScreenAudioButton(
-                            lessonId = AXIOMS_FILE,
-                            contentId = id
-                        )
-                    }
                 }
             }
+        }
 
+        LessonFrame {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -462,13 +465,13 @@ fun PlayingWithAxiomsGameScreen(
                     }
                 }
 
-                Spacer(Modifier.height(48.dp))
+                LessonFooterSpacer()
             }
-        }
 
-        AxiomSourcesMenu(
-            modifier = Modifier.align(Alignment.BottomStart)
-        )
+            AxiomSourcesMenu(
+                modifier = Modifier.lessonFooter(Alignment.BottomStart)
+            )
+        }
     }
 }
 

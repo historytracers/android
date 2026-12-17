@@ -48,6 +48,9 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import androidx.compose.foundation.layout.heightIn
 
 private const val COLUMNS = 9
 private const val UPPER_MAX = 2
@@ -107,35 +110,35 @@ fun SuanpanWritingScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-        Surface(
-            tonalElevation = 3.dp,
-            modifier = Modifier.fillMaxWidth()
+    Column(modifier = Modifier.fillMaxSize()) {
+    Surface(
+        tonalElevation = 3.dp,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.Start,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.Start,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
-                AutoSizeTitleText(
-                    text = aws.writingToSuanpan,
-                    modifier = Modifier.padding(start = 8.dp).weight(1f)
+            IconButton(onClick = onNavigateBack) {
+                BackArrowIcon()
+            }
+            AutoSizeTitleText(
+                text = aws.writingToSuanpan,
+                modifier = Modifier.padding(start = 8.dp).weight(1f)
+            )
+            contentId?.let { id ->
+                ScreenAudioButton(
+                    lessonId = SUANPAN_WRITING_FILE,
+                    contentId = id
                 )
-                contentId?.let { id ->
-                    ScreenAudioButton(
-                        lessonId = SUANPAN_WRITING_FILE,
-                        contentId = id
-                    )
-                }
             }
         }
+    }
 
+    LessonFrame {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -389,103 +392,105 @@ fun SuanpanWritingScreen(
 
             Spacer(Modifier.height(24.dp))
             }
+
+            LessonFooterSpacer()
         }
-    }
 
-    Box(
-        modifier = Modifier
-            .align(Alignment.BottomStart)
-            .padding(bottom = 8.dp, start = 8.dp)
-    ) {
-        val uriHandler = LocalUriHandler.current
-        val ctx = LocalContext.current
-
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
+        Box(
             modifier = Modifier
-                .clickable { showSourcesMenu = true }
-                .padding(8.dp)
+                .lessonFooter(Alignment.BottomStart)
+                .padding(bottom = 8.dp, start = 8.dp)
         ) {
-            Icon(
-                Icons.Filled.Book,
-                contentDescription = null,
-                modifier = Modifier.size(32.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = s.common.sources,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+            val uriHandler = LocalUriHandler.current
+            val ctx = LocalContext.current
 
-        DropdownMenu(
-            expanded = showSourcesMenu && !showMainTextSubmenu && !showAPalSubmenu,
-            onDismissRequest = { showSourcesMenu = false }
-        ) {
-            DropdownMenuItem(
-                text = { Text(hts.aPal) },
-                trailingIcon = {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                },
-                onClick = { showAPalSubmenu = true }
-            )
-            DropdownMenuItem(
-                text = { Text(s.common.originalText) },
-                trailingIcon = {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                },
-                onClick = { showMainTextSubmenu = true }
-            )
-        }
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .clickable { showSourcesMenu = true }
+                    .padding(8.dp)
+            ) {
+                Icon(
+                    Icons.Filled.Book,
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = s.common.sources,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
-        DropdownMenu(
-            expanded = showSourcesMenu && showMainTextSubmenu,
-            onDismissRequest = { showMainTextSubmenu = false }
-        ) {
-            DropdownMenuItem(
-                text = { Text(s.common.copyUrl) },
-                onClick = {
-                    showSourcesMenu = false
-                    showMainTextSubmenu = false
-                    val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.historytracers.org/index.html?page=class_content&arg=716d6fe5-78cc-4fef-85da-11daff12399d"))
-                    Toast.makeText(ctx, s.common.copyUrl, Toast.LENGTH_SHORT).show()
-                }
-            )
-            DropdownMenuItem(
-                text = { Text(s.common.goToUrl) },
-                onClick = {
-                    showSourcesMenu = false
-                    showMainTextSubmenu = false
-                    safeOpenUri(uriHandler, "https://www.historytracers.org/index.html?page=class_content&arg=716d6fe5-78cc-4fef-85da-11daff12399d")
-                }
-            )
-        }
+            DropdownMenu(
+                expanded = showSourcesMenu && !showMainTextSubmenu && !showAPalSubmenu,
+                onDismissRequest = { showSourcesMenu = false }
+            ) {
+                DropdownMenuItem(
+                    text = { Text(hts.aPal) },
+                    trailingIcon = {
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                    },
+                    onClick = { showAPalSubmenu = true }
+                )
+                DropdownMenuItem(
+                    text = { Text(s.common.originalText) },
+                    trailingIcon = {
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                    },
+                    onClick = { showMainTextSubmenu = true }
+                )
+            }
 
-        DropdownMenu(
-            expanded = showSourcesMenu && showAPalSubmenu,
-            onDismissRequest = { showAPalSubmenu = false }
-        ) {
-            DropdownMenuItem(
-                text = { Text(s.common.copyUrl) },
-                onClick = {
-                    showSourcesMenu = false
-                    showAPalSubmenu = false
-                    val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.apalconnect.org/wp-content/uploads/2018/12/Chinese-Abacus-Introduction.pdf"))
-                    Toast.makeText(ctx, s.common.copyUrl, Toast.LENGTH_SHORT).show()
-                }
-            )
-            DropdownMenuItem(
-                text = { Text(s.common.goToUrl) },
-                onClick = {
-                    showSourcesMenu = false
-                    showAPalSubmenu = false
-                    safeOpenUri(uriHandler, "https://www.apalconnect.org/wp-content/uploads/2018/12/Chinese-Abacus-Introduction.pdf")
-                }
-            )
+            DropdownMenu(
+                expanded = showSourcesMenu && showMainTextSubmenu,
+                onDismissRequest = { showMainTextSubmenu = false }
+            ) {
+                DropdownMenuItem(
+                    text = { Text(s.common.copyUrl) },
+                    onClick = {
+                        showSourcesMenu = false
+                        showMainTextSubmenu = false
+                        val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.historytracers.org/index.html?page=class_content&arg=716d6fe5-78cc-4fef-85da-11daff12399d"))
+                        Toast.makeText(ctx, s.common.copyUrl, Toast.LENGTH_SHORT).show()
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text(s.common.goToUrl) },
+                    onClick = {
+                        showSourcesMenu = false
+                        showMainTextSubmenu = false
+                        safeOpenUri(uriHandler, "https://www.historytracers.org/index.html?page=class_content&arg=716d6fe5-78cc-4fef-85da-11daff12399d")
+                    }
+                )
+            }
+
+            DropdownMenu(
+                expanded = showSourcesMenu && showAPalSubmenu,
+                onDismissRequest = { showAPalSubmenu = false }
+            ) {
+                DropdownMenuItem(
+                    text = { Text(s.common.copyUrl) },
+                    onClick = {
+                        showSourcesMenu = false
+                        showAPalSubmenu = false
+                        val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.apalconnect.org/wp-content/uploads/2018/12/Chinese-Abacus-Introduction.pdf"))
+                        Toast.makeText(ctx, s.common.copyUrl, Toast.LENGTH_SHORT).show()
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text(s.common.goToUrl) },
+                    onClick = {
+                        showSourcesMenu = false
+                        showAPalSubmenu = false
+                        safeOpenUri(uriHandler, "https://www.apalconnect.org/wp-content/uploads/2018/12/Chinese-Abacus-Introduction.pdf")
+                    }
+                )
+            }
         }
     }
 }

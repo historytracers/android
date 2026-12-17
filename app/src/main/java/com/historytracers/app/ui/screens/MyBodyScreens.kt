@@ -43,6 +43,10 @@ import com.historytracers.common.SMGameContent
 import com.historytracers.common.SMGameFile
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonNavRow
+import androidx.compose.foundation.layout.heightIn
 
 private const val SMARTPHONE_GAME_FILE = "017465cc-4f89-43e7-81e3-b1c80274fe50"
 private const val HISTORYTRACERS_ORIGIN = "https://www.historytracers.org/"
@@ -252,7 +256,7 @@ private fun MyBodyGameContent(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
             when {
                 game == null && error == null -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -272,6 +276,7 @@ private fun MyBodyGameContent(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
+                        .heightIn(min = viewportHeight)
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -301,10 +306,8 @@ private fun MyBodyGameContent(
 
                     Spacer(Modifier.height(24.dp))
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    Spacer(Modifier.weight(1f))
+                    LessonNavRow {
                         if (onNavigatePrev != null) {
                             FilledTonalButton(
                                 onClick = onNavigatePrev,
@@ -354,7 +357,7 @@ private fun MyBodyGameContent(
                         }
                     }
 
-                    Spacer(Modifier.height(48.dp))
+                    LessonFooterSpacer()
                 }
             }
 
@@ -363,7 +366,7 @@ private fun MyBodyGameContent(
                     text = smileEmoji(node.smile),
                     fontSize = 40.sp,
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
+                        .lessonFooter(Alignment.BottomEnd)
                         .padding(bottom = 8.dp, end = 8.dp)
                 )
             }
@@ -371,7 +374,7 @@ private fun MyBodyGameContent(
             content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                 SourcesMenu(
                     sources = sources,
-                    modifier = Modifier.align(Alignment.BottomStart)
+                    modifier = Modifier.lessonFooter(Alignment.BottomStart)
                 )
             }
         }

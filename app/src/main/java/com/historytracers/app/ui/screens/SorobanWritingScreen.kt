@@ -48,6 +48,9 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import androidx.compose.foundation.layout.heightIn
 
 private const val COLUMNS = 9
 private const val UPPER_MAX = 1
@@ -107,35 +110,35 @@ fun SorobanWritingScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-        Surface(
-            tonalElevation = 3.dp,
-            modifier = Modifier.fillMaxWidth()
+    Column(modifier = Modifier.fillMaxSize()) {
+    Surface(
+        tonalElevation = 3.dp,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.Start,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.Start,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
-                AutoSizeTitleText(
-                    text = aws.writingToSoroban,
-                    modifier = Modifier.padding(start = 8.dp).weight(1f)
+            IconButton(onClick = onNavigateBack) {
+                BackArrowIcon()
+            }
+            AutoSizeTitleText(
+                text = aws.writingToSoroban,
+                modifier = Modifier.padding(start = 8.dp).weight(1f)
+            )
+            contentId?.let { id ->
+                ScreenAudioButton(
+                    lessonId = SOROBAN_WRITING_FILE,
+                    contentId = id
                 )
-                contentId?.let { id ->
-                    ScreenAudioButton(
-                        lessonId = SOROBAN_WRITING_FILE,
-                        contentId = id
-                    )
-                }
             }
         }
+    }
 
+    LessonFrame {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -389,103 +392,105 @@ fun SorobanWritingScreen(
 
             Spacer(Modifier.height(24.dp))
             }
+
+            LessonFooterSpacer()
         }
-    }
 
-    Box(
-        modifier = Modifier
-            .align(Alignment.BottomStart)
-            .padding(bottom = 8.dp, start = 8.dp)
-    ) {
-        val uriHandler = LocalUriHandler.current
-        val ctx = LocalContext.current
-
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
+        Box(
             modifier = Modifier
-                .clickable { showSourcesMenu = true }
-                .padding(8.dp)
+                .lessonFooter(Alignment.BottomStart)
+                .padding(bottom = 8.dp, start = 8.dp)
         ) {
-            Icon(
-                Icons.Filled.Book,
-                contentDescription = null,
-                modifier = Modifier.size(32.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = s.common.sources,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+            val uriHandler = LocalUriHandler.current
+            val ctx = LocalContext.current
 
-        DropdownMenu(
-            expanded = showSourcesMenu && !showMainTextSubmenu && !showTomokoSubmenu,
-            onDismissRequest = { showSourcesMenu = false }
-        ) {
-            DropdownMenuItem(
-                text = { Text(hts.tomokoHoult) },
-                trailingIcon = {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                },
-                onClick = { showTomokoSubmenu = true }
-            )
-            DropdownMenuItem(
-                text = { Text(s.common.originalText) },
-                trailingIcon = {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                },
-                onClick = { showMainTextSubmenu = true }
-            )
-        }
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .clickable { showSourcesMenu = true }
+                    .padding(8.dp)
+            ) {
+                Icon(
+                    Icons.Filled.Book,
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = s.common.sources,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
-        DropdownMenu(
-            expanded = showSourcesMenu && showMainTextSubmenu,
-            onDismissRequest = { showMainTextSubmenu = false }
-        ) {
-            DropdownMenuItem(
-                text = { Text(s.common.copyUrl) },
-                onClick = {
-                    showSourcesMenu = false
-                    showMainTextSubmenu = false
-                    val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.historytracers.org/index.html?page=class_content&arg=e434ae19-4f25-4880-8227-0970cd27ccb6"))
-                    Toast.makeText(ctx, s.common.copyUrl, Toast.LENGTH_SHORT).show()
-                }
-            )
-            DropdownMenuItem(
-                text = { Text(s.common.goToUrl) },
-                onClick = {
-                    showSourcesMenu = false
-                    showMainTextSubmenu = false
-                    safeOpenUri(uriHandler, "https://www.historytracers.org/index.html?page=class_content&arg=e434ae19-4f25-4880-8227-0970cd27ccb6")
-                }
-            )
-        }
+            DropdownMenu(
+                expanded = showSourcesMenu && !showMainTextSubmenu && !showTomokoSubmenu,
+                onDismissRequest = { showSourcesMenu = false }
+            ) {
+                DropdownMenuItem(
+                    text = { Text(hts.tomokoHoult) },
+                    trailingIcon = {
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                    },
+                    onClick = { showTomokoSubmenu = true }
+                )
+                DropdownMenuItem(
+                    text = { Text(s.common.originalText) },
+                    trailingIcon = {
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                    },
+                    onClick = { showMainTextSubmenu = true }
+                )
+            }
 
-        DropdownMenu(
-            expanded = showSourcesMenu && showTomokoSubmenu,
-            onDismissRequest = { showTomokoSubmenu = false }
-        ) {
-            DropdownMenuItem(
-                text = { Text(s.common.copyUrl) },
-                onClick = {
-                    showSourcesMenu = false
-                    showTomokoSubmenu = false
-                    val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.youtube.com/watch?v=-br2yp3tQ1M"))
-                    Toast.makeText(ctx, s.common.copyUrl, Toast.LENGTH_SHORT).show()
-                }
-            )
-            DropdownMenuItem(
-                text = { Text(s.common.goToUrl) },
-                onClick = {
-                    showSourcesMenu = false
-                    showTomokoSubmenu = false
-                    safeOpenUri(uriHandler, "https://www.youtube.com/watch?v=-br2yp3tQ1M")
-                }
-            )
+            DropdownMenu(
+                expanded = showSourcesMenu && showMainTextSubmenu,
+                onDismissRequest = { showMainTextSubmenu = false }
+            ) {
+                DropdownMenuItem(
+                    text = { Text(s.common.copyUrl) },
+                    onClick = {
+                        showSourcesMenu = false
+                        showMainTextSubmenu = false
+                        val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.historytracers.org/index.html?page=class_content&arg=e434ae19-4f25-4880-8227-0970cd27ccb6"))
+                        Toast.makeText(ctx, s.common.copyUrl, Toast.LENGTH_SHORT).show()
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text(s.common.goToUrl) },
+                    onClick = {
+                        showSourcesMenu = false
+                        showMainTextSubmenu = false
+                        safeOpenUri(uriHandler, "https://www.historytracers.org/index.html?page=class_content&arg=e434ae19-4f25-4880-8227-0970cd27ccb6")
+                    }
+                )
+            }
+
+            DropdownMenu(
+                expanded = showSourcesMenu && showTomokoSubmenu,
+                onDismissRequest = { showTomokoSubmenu = false }
+            ) {
+                DropdownMenuItem(
+                    text = { Text(s.common.copyUrl) },
+                    onClick = {
+                        showSourcesMenu = false
+                        showTomokoSubmenu = false
+                        val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.youtube.com/watch?v=-br2yp3tQ1M"))
+                        Toast.makeText(ctx, s.common.copyUrl, Toast.LENGTH_SHORT).show()
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text(s.common.goToUrl) },
+                    onClick = {
+                        showSourcesMenu = false
+                        showTomokoSubmenu = false
+                        safeOpenUri(uriHandler, "https://www.youtube.com/watch?v=-br2yp3tQ1M")
+                    }
+                )
+            }
         }
     }
 }

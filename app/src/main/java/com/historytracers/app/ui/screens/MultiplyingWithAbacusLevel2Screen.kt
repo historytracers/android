@@ -49,6 +49,10 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import androidx.compose.foundation.layout.heightIn
+import com.historytracers.app.ui.components.LessonNavRow
 
 private const val MULTIPLYING_WITH_ABACUS_L2_SMARTPHONE_FILE = "bb46a74a-c4ee-458e-8653-7dd895865b7d"
 private const val MULTIPLYING_WITH_ABACUS_L2_CONTENT_ID = "f1432989-f3cd-440b-be73-bca4769f5ec8"
@@ -312,29 +316,29 @@ fun MultiplyingWithAbacusLevel2Screen(
         resetExercise()
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Surface(
-                tonalElevation = 3.dp,
-                modifier = Modifier.fillMaxWidth()
+    Column(modifier = Modifier.fillMaxSize()) {
+        Surface(
+            tonalElevation = 3.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 4.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.Start,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(onClick = onNavigateBack) {
-                        BackArrowIcon()
-                    }
-                    AutoSizeTitleText(
-                        text = ms.mw2Title,
-                        modifier = Modifier.padding(start = 8.dp).weight(1f)
-                    )
+                IconButton(onClick = onNavigateBack) {
+                    BackArrowIcon()
                 }
+                AutoSizeTitleText(
+                    text = ms.mw2Title,
+                    modifier = Modifier.padding(start = 8.dp).weight(1f)
+                )
             }
+        }
 
+        LessonFrame {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -350,84 +354,96 @@ fun MultiplyingWithAbacusLevel2Screen(
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
 
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                ) {
+                // Each mode keeps its button and label together; the options wrap on narrow phones.
+                LessonNavRow(modifier = Modifier.padding(bottom = 8.dp)) {
                     val modeEnabled = !exerciseStarted || finalCongratsShown
-                    FilledIconButton(
-                        onClick = {
-                            abacusMode = "soroban"
-                            state.value = List(COLUMNS) { Mw2ColumnState() }
-                        },
-                        enabled = modeEnabled,
-                        modifier = Modifier.size(48.dp),
-                        shape = RoundedCornerShape(24),
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = if (abacusMode == "soroban") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
-                        )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        FilledIconButton(
+                            onClick = {
+                                abacusMode = "soroban"
+                                state.value = List(COLUMNS) { Mw2ColumnState() }
+                            },
+                            enabled = modeEnabled,
+                            modifier = Modifier.size(48.dp),
+                            shape = RoundedCornerShape(24),
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = if (abacusMode == "soroban") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
+                            )
+                        ) {
+                            Text(
+                                text = "S",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = if (abacusMode == "soroban") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                         Text(
-                            text = "S",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = if (abacusMode == "soroban") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
+                            text = aws.sorobanMode,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
                         )
                     }
-                    Text(
-                        text = aws.sorobanMode,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                    FilledIconButton(
-                        onClick = {
-                            abacusMode = "suanpan"
-                            state.value = List(COLUMNS) { Mw2ColumnState() }
-                        },
-                        enabled = modeEnabled,
-                        modifier = Modifier.size(48.dp),
-                        shape = RoundedCornerShape(24),
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = if (abacusMode == "suanpan") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
-                        )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        FilledIconButton(
+                            onClick = {
+                                abacusMode = "suanpan"
+                                state.value = List(COLUMNS) { Mw2ColumnState() }
+                            },
+                            enabled = modeEnabled,
+                            modifier = Modifier.size(48.dp),
+                            shape = RoundedCornerShape(24),
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = if (abacusMode == "suanpan") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
+                            )
+                        ) {
+                            Text(
+                                text = "S",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = if (abacusMode == "suanpan") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                         Text(
-                            text = "S",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = if (abacusMode == "suanpan") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
+                            text = aws.suanpanMode,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
                         )
                     }
-                    Text(
-                        text = aws.suanpanMode,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                    FilledIconButton(
-                        onClick = {
-                            abacusMode = "schyoty"
-                            schyotyBeads.value = List(9) { 0 }
-                        },
-                        enabled = modeEnabled,
-                        modifier = Modifier.size(48.dp),
-                        shape = RoundedCornerShape(24),
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = if (abacusMode == "schyoty") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
-                        )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        FilledIconButton(
+                            onClick = {
+                                abacusMode = "schyoty"
+                                schyotyBeads.value = List(9) { 0 }
+                            },
+                            enabled = modeEnabled,
+                            modifier = Modifier.size(48.dp),
+                            shape = RoundedCornerShape(24),
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = if (abacusMode == "schyoty") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
+                            )
+                        ) {
+                            Text(
+                                text = "Sc",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = if (abacusMode == "schyoty") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                         Text(
-                            text = "Sc",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = if (abacusMode == "schyoty") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
+                            text = aws.schyoty,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
                         )
                     }
-                    Text(
-                        text = aws.schyoty,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
                 }
 
                 if (abacusMode in listOf("soroban", "suanpan")) {
@@ -584,10 +600,7 @@ fun MultiplyingWithAbacusLevel2Screen(
 
                 Spacer(Modifier.height(8.dp))
 
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                LessonNavRow {
                     Surface(
                         shape = RoundedCornerShape(40.dp),
                         color = Color(0xFF2E241F),
@@ -710,104 +723,104 @@ fun MultiplyingWithAbacusLevel2Screen(
                     )
                 }
 
-                Spacer(Modifier.height(8.dp))
+                LessonFooterSpacer()
             }
-        }
 
-        if (!finalCongratsShown) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(bottom = 8.dp, start = 8.dp)
-            ) {
-                val uriHandler = LocalUriHandler.current
-
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
+            if (!finalCongratsShown) {
+                Box(
                     modifier = Modifier
-                        .clickable { showSourcesMenu = true }
-                        .padding(8.dp)
+                        .lessonFooter(Alignment.BottomStart)
+                        .padding(bottom = 8.dp, start = 8.dp)
                 ) {
-                    Icon(
-                        Icons.Filled.Book,
-                        contentDescription = null,
-                        modifier = Modifier.size(32.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = s.common.sources,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                    val uriHandler = LocalUriHandler.current
 
-                DropdownMenu(
-                    expanded = showSourcesMenu && !showMainTextSubmenu && !showJessicaSubmenu,
-                    onDismissRequest = { showSourcesMenu = false }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(hts.jessicaAmarteifio) },
-                        trailingIcon = {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                        },
-                        onClick = { showJessicaSubmenu = true }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(s.common.originalText) },
-                        trailingIcon = {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                        },
-                        onClick = { showMainTextSubmenu = true }
-                    )
-                }
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .clickable { showSourcesMenu = true }
+                            .padding(8.dp)
+                    ) {
+                        Icon(
+                            Icons.Filled.Book,
+                            contentDescription = null,
+                            modifier = Modifier.size(32.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = s.common.sources,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
 
-                DropdownMenu(
-                    expanded = showSourcesMenu && showMainTextSubmenu,
-                    onDismissRequest = { showMainTextSubmenu = false }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(s.common.copyUrl) },
-                        onClick = {
-                            showSourcesMenu = false
-                            showMainTextSubmenu = false
-                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.historytracers.org/index.html?page=class_content&arg=078f3c4e-08fc-454c-8510-1a98a7e45a40"))
-                            Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(s.common.goToUrl) },
-                        onClick = {
-                            showSourcesMenu = false
-                            showMainTextSubmenu = false
-                            safeOpenUri(uriHandler, "https://www.historytracers.org/index.html?page=class_content&arg=078f3c4e-08fc-454c-8510-1a98a7e45a40")
-                        }
-                    )
-                }
+                    DropdownMenu(
+                        expanded = showSourcesMenu && !showMainTextSubmenu && !showJessicaSubmenu,
+                        onDismissRequest = { showSourcesMenu = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(hts.jessicaAmarteifio) },
+                            trailingIcon = {
+                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                            },
+                            onClick = { showJessicaSubmenu = true }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(s.common.originalText) },
+                            trailingIcon = {
+                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                            },
+                            onClick = { showMainTextSubmenu = true }
+                        )
+                    }
 
-                DropdownMenu(
-                    expanded = showSourcesMenu && showJessicaSubmenu,
-                    onDismissRequest = { showJessicaSubmenu = false }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(s.common.copyUrl) },
-                        onClick = {
-                            showSourcesMenu = false
-                            showJessicaSubmenu = false
-                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.researchgate.net/publication/373989506_FACILITATORS'_GUIDE_TO_THE_MS_II_A_MODIFIED_S'CHYOTY_ABACUS"))
-                            Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(s.common.goToUrl) },
-                        onClick = {
-                            showSourcesMenu = false
-                            showJessicaSubmenu = false
-                            safeOpenUri(uriHandler, "https://www.researchgate.net/publication/373989506_FACILITATORS'_GUIDE_TO_THE_MS_II_A_MODIFIED_S'CHYOTY_ABACUS")
-                        }
-                    )
+                    DropdownMenu(
+                        expanded = showSourcesMenu && showMainTextSubmenu,
+                        onDismissRequest = { showMainTextSubmenu = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(s.common.copyUrl) },
+                            onClick = {
+                                showSourcesMenu = false
+                                showMainTextSubmenu = false
+                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.historytracers.org/index.html?page=class_content&arg=078f3c4e-08fc-454c-8510-1a98a7e45a40"))
+                                Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(s.common.goToUrl) },
+                            onClick = {
+                                showSourcesMenu = false
+                                showMainTextSubmenu = false
+                                safeOpenUri(uriHandler, "https://www.historytracers.org/index.html?page=class_content&arg=078f3c4e-08fc-454c-8510-1a98a7e45a40")
+                            }
+                        )
+                    }
+
+                    DropdownMenu(
+                        expanded = showSourcesMenu && showJessicaSubmenu,
+                        onDismissRequest = { showJessicaSubmenu = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(s.common.copyUrl) },
+                            onClick = {
+                                showSourcesMenu = false
+                                showJessicaSubmenu = false
+                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.researchgate.net/publication/373989506_FACILITATORS'_GUIDE_TO_THE_MS_II_A_MODIFIED_S'CHYOTY_ABACUS"))
+                                Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(s.common.goToUrl) },
+                            onClick = {
+                                showSourcesMenu = false
+                                showJessicaSubmenu = false
+                                safeOpenUri(uriHandler, "https://www.researchgate.net/publication/373989506_FACILITATORS'_GUIDE_TO_THE_MS_II_A_MODIFIED_S'CHYOTY_ABACUS")
+                            }
+                        )
+                    }
                 }
             }
         }

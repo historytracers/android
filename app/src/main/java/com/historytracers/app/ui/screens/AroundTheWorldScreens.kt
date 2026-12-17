@@ -59,6 +59,10 @@ import coil.compose.SubcomposeAsyncImage
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonNavRow
+import androidx.compose.foundation.layout.heightIn
 
 private const val ATW_SMARTPHONE_FILE = "1071ad37-4ee3-477a-85bb-9cd3e40e3139"
 private const val ATW_HISTORYTRACERS_ORIGIN = "https://www.historytracers.org/"
@@ -634,7 +638,7 @@ private fun AtwContent(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
             when {
                 game == null && error == null -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -654,6 +658,7 @@ private fun AtwContent(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
+                        .heightIn(min = viewportHeight)
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -678,10 +683,8 @@ private fun AtwContent(
 
                     Spacer(Modifier.height(24.dp))
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    Spacer(Modifier.weight(1f))
+                    LessonNavRow {
                         if (onNavigatePrev != null) {
                             FilledTonalButton(
                                 onClick = onNavigatePrev,
@@ -731,7 +734,7 @@ private fun AtwContent(
                         }
                     }
 
-                    Spacer(Modifier.height(48.dp))
+                    LessonFooterSpacer()
                 }
             }
 
@@ -740,7 +743,7 @@ private fun AtwContent(
                     text = atwSmileEmoji(node.smile),
                     fontSize = 40.sp,
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
+                        .lessonFooter(Alignment.BottomEnd)
                         .padding(bottom = 8.dp, end = 8.dp)
                 )
             }
@@ -748,7 +751,7 @@ private fun AtwContent(
             content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                 AtwSourcesMenu(
                     sources = sources,
-                    modifier = Modifier.align(Alignment.BottomStart)
+                    modifier = Modifier.lessonFooter(Alignment.BottomStart)
                 )
             }
         }

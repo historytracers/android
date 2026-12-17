@@ -34,6 +34,9 @@ import com.historytracers.app.ui.components.MarkdownText
 import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.features.writingQuotientAndRemainderScreenStringsForLanguage
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import androidx.compose.foundation.layout.heightIn
 
 private const val SMARTPHONE_GAME_FILE = "b9c4ff24-ac2d-4ce5-8666-475f4ef4583f"
 private const val ORIGINAL_TEXT_UUID = "ff330cd7-b295-4581-94c0-045fa0ddfaaa"
@@ -78,39 +81,40 @@ fun WritingQuotientAndRemainderIntroScreen(
         s.common.originalText to (HISTORYTRACERS_ORIGIN + "index.html?page=class_content&arg=" + ORIGINAL_TEXT_UUID)
     )
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Surface(
-                tonalElevation = 3.dp,
-                modifier = Modifier.fillMaxWidth()
+    Column(modifier = Modifier.fillMaxSize()) {
+        Surface(
+            tonalElevation = 3.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 4.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.Start,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(onClick = onNavigateBack) {
-                        BackArrowIcon()
-                    }
-                    AutoSizeTitleText(
-                        text = xs.title,
-                        modifier = Modifier.padding(start = 8.dp).weight(1f)
+                IconButton(onClick = onNavigateBack) {
+                    BackArrowIcon()
+                }
+                AutoSizeTitleText(
+                    text = xs.title,
+                    modifier = Modifier.padding(start = 8.dp).weight(1f)
+                )
+                firstContentId?.let { id ->
+                    ScreenAudioButton(
+                        lessonId = SMARTPHONE_GAME_FILE,
+                        contentId = id
                     )
-                    firstContentId?.let { id ->
-                        ScreenAudioButton(
-                            lessonId = SMARTPHONE_GAME_FILE,
-                            contentId = id
-                        )
-                    }
                 }
             }
+        }
 
+        LessonFrame {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
+                    .heightIn(min = viewportHeight)
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -128,6 +132,7 @@ fun WritingQuotientAndRemainderIntroScreen(
                 }
 
                 Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.weight(1f))
 
                 FilledTonalButton(
                     onClick = onNavigateNext,
@@ -147,16 +152,16 @@ fun WritingQuotientAndRemainderIntroScreen(
                     )
                 }
 
-                Spacer(Modifier.height(48.dp))
+                LessonFooterSpacer()
             }
-        }
 
-        QuotientRemainderSourcesMenu(
-            sources = sources.ifEmpty { fallbackSources },
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(bottom = 8.dp, start = 8.dp)
-        )
+            QuotientRemainderSourcesMenu(
+                sources = sources.ifEmpty { fallbackSources },
+                modifier = Modifier
+                    .lessonFooter(Alignment.BottomStart)
+                    .padding(bottom = 8.dp, start = 8.dp)
+            )
+        }
     }
 }
 

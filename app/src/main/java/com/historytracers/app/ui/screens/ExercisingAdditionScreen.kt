@@ -46,6 +46,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
+import com.historytracers.app.ui.components.LessonNavRow
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import android.graphics.RectF
 
 private const val EXERCISING_ADDITION_SMARTPHONE_FILE = "17d2f17e-bb6a-4058-9caa-4d05353758c7"
 private const val EXERCISING_ADDITION_CONTENT_ID = "223d60dc-f520-46fb-bba1-8479e95bc9c5"
@@ -209,6 +215,7 @@ fun ExercisingAdditionScreen(
     val bs = bodyExerciseStringsForLanguage(LocalAppLanguage.current)
     val handColor = remember(skinColor) { parseHexColor(skinColor) }
     val handPath = remember { buildHandPath() }
+    val handBounds = remember(handPath) { RectF().also { handPath.computeBounds(it, true) } }
     val footPathResult = remember { buildFootPath() }
     val footPath = footPathResult.first
     val footBounds = footPathResult.second
@@ -229,6 +236,8 @@ fun ExercisingAdditionScreen(
     fun cycleTime() = 2400f - sliderPos
 
     val scope = rememberCoroutineScope()
+    val localDensity = LocalDensity.current
+    var sourcesHeight by remember { mutableStateOf(56.dp) }
     val clapProgress = remember { Animatable(0f) }
     val footZoomProgress = remember { Animatable(0f) }
 
@@ -358,16 +367,35 @@ fun ExercisingAdditionScreen(
                 }
             }
 
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            // Very short windows: the whole page scrolls. Otherwise only the instruction scrolls,
+            // and the sum, the figure, the counters and the buttons always stay visible.
+            val shortWindow = maxHeight < 360.dp
+            val figureHeight = (maxHeight * 0.3f).coerceIn(110.dp, 240.dp)
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(if (shortWindow) Modifier.verticalScroll(rememberScrollState()) else Modifier),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
             Text(
                 text = bs.exercisingAdditionInstruction,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .then(
+                        if (shortWindow) Modifier
+                        else Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
+                    )
                     .padding(horizontal = 8.dp, vertical = 4.dp)
             )
 
+            // The sum and the figure side by side, so both fit on small phones.
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
             Column(
-                modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 if (problem.nextValue != 0) {
@@ -433,15 +461,19 @@ fun ExercisingAdditionScreen(
 
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
                     .weight(1f)
+                    .height(figureHeight)
             ) {
                 Canvas(
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    val s = minOf(size.width / 600f, size.height / 600f)
-                    val cx = size.width * 0.5f + 90f * density
-                    val cy = size.height * 0.5f
+                    // Hands in the upper part and feet in the lower part, fitted to the canvas
+                    // from their real bounds, so the figure never leaves its area on any screen.
+                    val hbw = handBounds.width()
+                    val hbh = handBounds.height()
+                    val handScale = minOf(size.height * 0.42f / hbh, size.width / (hbw * 2.6f))
+                    val s = handScale / 0.7f
+                    val cx = size.width * 0.5f - handBounds.centerX() * handScale
 
                     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                         color = handColor.hashCode()
@@ -449,13 +481,16 @@ fun ExercisingAdditionScreen(
                         strokeJoin = Paint.Join.ROUND
                     }
 
-                    val footScale = s * (0.125f / 0.6f) * 0.7f
-                    val footY = cy + 60f * s + 30f * density - 70f * density + 20f * density + 20f * density
-                    val footBaseX = cx - 20f * density
-                    val handY = cy - 200f * s - 140f * density + 10f * density + 10f * density
+                    val fbw = footBounds.maxX - footBounds.minX
+                    val fbh = footBounds.maxY - footBounds.minY
+                    val footScale = minOf(size.height * 0.32f / fbh, size.width / (fbw * 5f))
+                    val footY = size.height * 0.8f
+                    val footBaseX = size.width * 0.5f
+                    val handY = size.height * 0.24f - handBounds.centerY() * handScale
+                    val footGap = fbw * 0.7f * footScale
 
-                    val restOff = 120f * s
-                    val handDownOff = 58f * s * 0.7f + 20f * density
+                    val restOff = hbw * 0.65f * handScale
+                    val handDownOff = size.height * 0.14f
                     val prog = clapProgress.value
 
                     val leftOff: Float
@@ -513,7 +548,7 @@ fun ExercisingAdditionScreen(
                     if (phase == ExercisePhase.STEP_RESULT && isPlaying) {
                         val p = footZoomProgress.value
                         val stepPhase = if (p < 0.5f) p * 2f else (1f - (p - 0.5f) * 2f)
-                        val rise = -40f * s * stepPhase
+                        val rise = -size.height * 0.1f * stepPhase
                         val zoom = 1f + stepPhase * 0.1f
                         val isJumpPhase = stepsCompleted + jumpsCompleted >= 9 && problem.result > 9
                         if (isJumpPhase && stepsCompleted + jumpsCompleted == 9) {
@@ -535,25 +570,25 @@ fun ExercisingAdditionScreen(
                         rightYOff = 0f
                     }
 
-                    drawFoot(-45f * s, mirrorX = true, leftZoom, leftYOff)
-                    drawFoot(45f * s, mirrorX = false, rightZoom, rightYOff)
+                    drawFoot(-footGap, mirrorX = true, leftZoom, leftYOff)
+                    drawFoot(footGap, mirrorX = false, rightZoom, rightYOff)
                 }
+            }
             }
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxWidth().offset(y = -100.dp).padding(horizontal = 16.dp, vertical = 4.dp)
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
             ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                // Wraps on narrow phones or large fonts instead of overflowing.
+                LessonNavRow {
                     Text("${bs.clapCounter} $clapCompleted", style = MaterialTheme.typography.bodySmall)
                     Text("${bs.stepsCounter} $stepsCompleted", style = MaterialTheme.typography.bodySmall)
                     Text("${bs.jumpsCounter} $jumpsCompleted", style = MaterialTheme.typography.bodySmall)
                 }
 
                 Row(
+                    modifier = Modifier.fillMaxWidth().widthIn(max = 360.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -562,16 +597,13 @@ fun ExercisingAdditionScreen(
                         value = sliderPos,
                         onValueChange = { if (!isPlaying) sliderPos = it },
                         valueRange = 400f..2000f,
-                        modifier = Modifier.width(180.dp),
+                        modifier = Modifier.weight(1f),
                         enabled = !isPlaying
                     )
                     Text(bs.fast, style = MaterialTheme.typography.bodySmall)
                 }
 
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                LessonNavRow {
                     FilledTonalButton(
                         onClick = { newProblem() },
                         shape = RoundedCornerShape(24.dp),
@@ -606,6 +638,11 @@ fun ExercisingAdditionScreen(
                         )
                     }
                 }
+
+                // Room for the Sources menu (measured: it grows with the font scale).
+                Spacer(Modifier.height(sourcesHeight))
+            }
+            }
             }
         }
 
@@ -625,6 +662,7 @@ fun ExercisingAdditionScreen(
         Box(
             modifier = Modifier
                 .align(Alignment.BottomStart)
+                .onSizeChanged { sourcesHeight = with(localDensity) { it.height.toDp() } }
                 .padding(bottom = 8.dp, start = 8.dp)
         ) {
             val uriHandler = LocalUriHandler.current

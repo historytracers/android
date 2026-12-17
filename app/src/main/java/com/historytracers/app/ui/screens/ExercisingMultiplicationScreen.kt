@@ -46,6 +46,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
+import com.historytracers.app.ui.components.LessonNavRow
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import android.graphics.RectF
 
 private const val EXERCISING_MULTIPLICATION_SMARTPHONE_FILE = "ce9a05a1-14e4-4e61-81f9-68a07b0b0c45"
 private const val EXERCISING_MULTIPLICATION_CONTENT_ID = "a50253c2-c8ad-4374-95e9-47661834102f"
@@ -180,6 +186,7 @@ fun RelationshipScreen(
     val mcs = miscStringsForLanguage(LocalAppLanguage.current)
     val handColor = remember(skinColor) { parseHexColor(skinColor) }
     val handPath = remember { buildHandPath() }
+    val handBounds = remember(handPath) { RectF().also { handPath.computeBounds(it, true) } }
     val footPath = remember {
         val scale = 0.1f
         val flipY = true
@@ -223,6 +230,10 @@ fun RelationshipScreen(
     var showMainTextSubmenu by remember { mutableStateOf(false) }
 
     val scope = rememberCoroutineScope()
+
+    val localDensity = LocalDensity.current
+
+    var sourcesHeight by remember { mutableStateOf(56.dp) }
     val clapProgress = remember { Animatable(0f) }
     val footZoomProgress = remember { Animatable(0f) }
     val handHorizontalProgress = remember { Animatable(0f) }
@@ -462,19 +473,35 @@ fun RelationshipScreen(
                 }
             }
 
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            // Very short windows: the whole page scrolls. Otherwise only the text scrolls, and the
+            // multiplication, the figure, the controls and the buttons always stay visible.
+            val shortWindow = maxHeight < 360.dp
+            val figureHeight = (maxHeight * 0.3f).coerceIn(110.dp, 240.dp)
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .offset(y = (-10).dp),
+                    .fillMaxSize()
+                    .then(if (shortWindow) Modifier.verticalScroll(rememberScrollState()) else Modifier),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
                     text = bs.relationshipReinforce,
                     style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(
+                            if (shortWindow) Modifier
+                            else Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
+                        )
+                        .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
                 )
 
-                Spacer(Modifier.height(8.dp))
+                // The multiplication and the figure side by side, so both fit on small phones.
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically
@@ -517,15 +544,20 @@ fun RelationshipScreen(
 
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
                     .weight(1f)
+                    .height(figureHeight)
             ) {
                 Canvas(
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    val s = minOf(size.width / 600f, size.height / 600f)
-                    val cx = size.width * 0.5f + 90f * density - 20f * density
-                    val cy = size.height * 0.5f
+                    // Hands in the upper part and feet in the lower part, fitted to the canvas
+                    // from their real bounds (with room for the hands to spread), so the figure
+                    // never leaves its area on any screen.
+                    val hbw = handBounds.width()
+                    val hbh = handBounds.height()
+                    val handScale = minOf(size.height * 0.42f / hbh, size.width / (hbw * 3.6f))
+                    val s = handScale / 0.7f
+                    val cx = size.width * 0.5f - handBounds.centerX() * handScale
 
                     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                         color = handColor.hashCode()
@@ -533,12 +565,15 @@ fun RelationshipScreen(
                         strokeJoin = Paint.Join.ROUND
                     }
 
-                    val footScale = s * (0.125f / 0.6f) * 0.7f
-                    val footY = cy + 60f * s + 30f * density - 70f * density + 20f * density + 20f * density + 20f * density - 70f * density + 20f * density - 10f * density
-                    val footBaseX = cx - 20f * density
-                    val handY = cy - 200f * s - 140f * density + 10f * density + 10f * density + 20f * density + 40f * density - 70f * density + 20f * density + 10f * density
+                    val fbw = footMaxX - footMinX
+                    val fbh = footMaxY - footMinY
+                    val footScale = minOf(size.height * 0.32f / fbh, size.width / (fbw * 5f))
+                    val footY = size.height * 0.8f
+                    val footBaseX = size.width * 0.5f
+                    val handY = size.height * 0.24f - handBounds.centerY() * handScale
+                    val footGap = fbw * 0.7f * footScale
 
-                    val restOff = 120f * s
+                    val restOff = hbw * 0.6f * handScale
                     val prog = clapProgress.value
                     val handHorizProg = handHorizontalProgress.value
                     val handSpreadProg = handSpreadProgress.value
@@ -595,7 +630,7 @@ fun RelationshipScreen(
 
                     val p = footZoomProgress.value
                     val stepPhase = if (p < 0.5f) p * 2f else (1f - (p - 0.5f) * 2f)
-                    val rise = -40f * s * stepPhase
+                    val rise = -size.height * 0.1f * stepPhase
                     val zoom = 1f + stepPhase * 0.1f
 
                     if (isPlaying && p > 0f) {
@@ -617,22 +652,21 @@ fun RelationshipScreen(
                         rightYOff = 0f
                     }
 
-                    drawFoot(-45f * s, mirrorX = true, leftZoom, leftYOff)
-                    drawFoot(45f * s, mirrorX = false, rightZoom, rightYOff)
+                    drawFoot(-footGap, mirrorX = true, leftZoom, leftYOff)
+                    drawFoot(footGap, mirrorX = false, rightZoom, rightYOff)
                 }
             }
+                }
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .fillMaxWidth()
-.offset(y = (-50).dp)
-                .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.offset(y = (-40).dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text("${mcs.multiplicationTable}:", style = MaterialTheme.typography.bodySmall)
 
@@ -678,24 +712,20 @@ fun RelationshipScreen(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.offset(y = (-40).dp)
+                    modifier = Modifier.fillMaxWidth().widthIn(max = 360.dp)
                 ) {
                     Text(bs.slowly, style = MaterialTheme.typography.bodySmall)
                     Slider(
                         value = sliderPos,
                         onValueChange = { if (!isPlaying) sliderPos = it },
                         valueRange = 600f..1600f,
-                        modifier = Modifier.width(150.dp),
+                        modifier = Modifier.weight(1f),
                         enabled = !isPlaying
                     )
                     Text(bs.fast, style = MaterialTheme.typography.bodySmall)
                 }
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.offset(y = (-40).dp)
-            ) {
+                LessonNavRow {
                 FilledTonalButton(
                     onClick = { newMultiplication() },
                         shape = RoundedCornerShape(24.dp),
@@ -730,6 +760,11 @@ fun RelationshipScreen(
                         )
                     }
                 }
+
+                // Room for the Sources menu (measured: it grows with the font scale).
+                Spacer(Modifier.height(sourcesHeight))
+            }
+            }
             }
         }
 
@@ -749,6 +784,7 @@ fun RelationshipScreen(
         Box(
             modifier = Modifier
                 .align(Alignment.BottomStart)
+                .onSizeChanged { sourcesHeight = with(localDensity) { it.height.toDp() } }
                 .padding(bottom = 8.dp, start = 8.dp)
         ) {
             val uriHandler = LocalUriHandler.current

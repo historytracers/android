@@ -8,6 +8,7 @@ import android.content.Context
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Matrix
+import android.graphics.RectF
 import android.media.AudioAttributes
 import android.media.SoundPool
 import android.widget.Toast
@@ -30,6 +31,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.platform.LocalUriHandler
 import com.historytracers.app.R
 import com.historytracers.app.data.UserPreferences
@@ -103,6 +108,7 @@ fun ClapScreen(
     val handColor = remember(skinColor) { parseHexColor(skinColor) }
 
     val handPath = remember { buildAndroidPath() }
+    val handBounds = remember(handPath) { RectF().also { handPath.computeBounds(it, true) } }
 
     var clapCount by remember { mutableIntStateOf(5) }
     var sliderPos by remember { mutableFloatStateOf(1200f) }
@@ -114,6 +120,8 @@ fun ClapScreen(
     var showSourcesMenu by remember { mutableStateOf(false) }
     var showMainTextSubmenu by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val localDensity = LocalDensity.current
+    var sourcesHeight by remember { mutableStateOf(56.dp) }
 
     val animationProgress = remember { Animatable(0f) }
 
@@ -162,14 +170,29 @@ fun ClapScreen(
                 }
             }
 
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            // Very short windows (landscape, split screen): the whole page scrolls instead of
+            // squeezing the controls. Otherwise only the instructions scroll, so the hands, the
+            // controls and the play button always stay visible.
+            val shortWindow = maxHeight < 340.dp
+            val handsMaxHeight = (maxHeight * 0.16f).coerceIn(56.dp, 160.dp)
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(16.dp),
+                    .then(if (shortWindow) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(if (maxHeight < 560.dp) 6.dp else 12.dp)
             ) {
-
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(
+                            if (shortWindow) Modifier
+                            else Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                 Text(
                     text = bs.clapReinforce,
                     style = MaterialTheme.typography.bodyMedium,
@@ -187,20 +210,22 @@ fun ClapScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(horizontal = 8.dp)
                 )
+                }
 
                 Canvas(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .aspectRatio(3f)
-                            .offset(y = (-50).dp)
+                            .heightIn(max = handsMaxHeight)
+                            .aspectRatio(3f, matchHeightConstraintsFirst = true)
                     ) {
-                        val canvasW = 600f
-                        val canvasH = 600f
-                        val s = minOf(size.width / canvasW, size.height / canvasH) * 1.8f
-                        val cx = size.width * 0.5f + 70f * density
-                        val cy = size.height * 0.6f
+                        // Fit both hands (apart, before the clap) inside the canvas on any screen.
+                        val bw = handBounds.width()
+                        val bh = handBounds.height()
+                        val s = minOf(size.height * 0.95f / bh, size.width / (bw * 2.3f))
+                        val cx = size.width * 0.5f - handBounds.centerX() * s
+                        val cy = size.height * 0.5f - handBounds.centerY() * s
 
-                        val restOff = 140f * s
+                        val restOff = bw * 0.65f * s
                         val prog = animationProgress.value
 
                         val leftOff = -restOff + restOff * prog
@@ -226,8 +251,6 @@ fun ClapScreen(
                         right.addPath(handPath, rightMatrix)
                         drawContext.canvas.nativeCanvas.drawPath(right, paint)
                     }
-
-                Spacer(Modifier.height(20.dp))
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -261,6 +284,7 @@ fun ClapScreen(
                 }
 
                 Row(
+                    modifier = Modifier.widthIn(max = 360.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -269,7 +293,7 @@ fun ClapScreen(
                         value = sliderPos,
                         onValueChange = { if (!isPlaying) sliderPos = it },
                         valueRange = 400f..2000f,
-                        modifier = Modifier.width(200.dp),
+                        modifier = Modifier.weight(1f),
                         enabled = !isPlaying
                     )
                     Text(bs.speedFast, style = MaterialTheme.typography.bodySmall)
@@ -336,6 +360,11 @@ fun ClapScreen(
                         fontWeight = FontWeight.Bold
                     )
                 }
+
+                // Room for the Sources menu (measured: it grows with the font scale), so it
+                // never covers the play button.
+                Spacer(Modifier.height(sourcesHeight))
+            }
             }
         }
 
@@ -355,6 +384,7 @@ fun ClapScreen(
         Box(
             modifier = Modifier
                 .align(Alignment.BottomStart)
+                .onSizeChanged { sourcesHeight = with(localDensity) { it.height.toDp() } }
                 .padding(bottom = 8.dp, start = 8.dp)
         ) {
             val uriHandler = LocalUriHandler.current

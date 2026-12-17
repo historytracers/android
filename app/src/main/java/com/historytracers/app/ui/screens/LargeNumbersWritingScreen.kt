@@ -47,6 +47,7 @@ import com.historytracers.app.ui.theme.OnButtonYellow
 import kotlin.math.abs
 import kotlin.math.sqrt
 import com.historytracers.app.ui.components.safeOpenUri
+import com.historytracers.app.ui.components.LessonNavRow
 
 private const val COLUMNS = 9
 private const val SOROBAN_UPPER = 1
@@ -328,84 +329,96 @@ fun LargeNumbersWritingScreen(
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
 
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                ) {
+                // Each mode keeps its button and label together; the options wrap on narrow phones.
+                LessonNavRow(modifier = Modifier.padding(bottom = 8.dp)) {
                     val modeEnabled = !hasInteracted || showCongrats.value
-                    FilledIconButton(
-                        onClick = {
-                            abacusMode = "soroban"
-                            state.value = List(COLUMNS) { LnColumnState() }
-                        },
-                        enabled = modeEnabled,
-                        modifier = Modifier.size(48.dp),
-                        shape = RoundedCornerShape(24),
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = if (abacusMode == "soroban") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
-                        )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        FilledIconButton(
+                            onClick = {
+                                abacusMode = "soroban"
+                                state.value = List(COLUMNS) { LnColumnState() }
+                            },
+                            enabled = modeEnabled,
+                            modifier = Modifier.size(48.dp),
+                            shape = RoundedCornerShape(24),
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = if (abacusMode == "soroban") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
+                            )
+                        ) {
+                            Text(
+                                text = "S",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = if (abacusMode == "soroban") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                         Text(
-                            text = "S",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = if (abacusMode == "soroban") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
+                            text = aws.sorobanMode,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
                         )
                     }
-                    Text(
-                        text = aws.sorobanMode,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                    FilledIconButton(
-                        onClick = {
-                            abacusMode = "suanpan"
-                            state.value = List(COLUMNS) { LnColumnState() }
-                        },
-                        enabled = modeEnabled,
-                        modifier = Modifier.size(48.dp),
-                        shape = RoundedCornerShape(24),
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = if (abacusMode == "suanpan") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
-                        )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        FilledIconButton(
+                            onClick = {
+                                abacusMode = "suanpan"
+                                state.value = List(COLUMNS) { LnColumnState() }
+                            },
+                            enabled = modeEnabled,
+                            modifier = Modifier.size(48.dp),
+                            shape = RoundedCornerShape(24),
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = if (abacusMode == "suanpan") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
+                            )
+                        ) {
+                            Text(
+                                text = "S",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = if (abacusMode == "suanpan") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                         Text(
-                            text = "S",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = if (abacusMode == "suanpan") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
+                            text = aws.suanpanMode,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
                         )
                     }
-                    Text(
-                        text = aws.suanpanMode,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                    FilledIconButton(
-                        onClick = {
-                            abacusMode = "schyoty"
-                            schyotyBeads.value = List(9) { 0 }
-                        },
-                        enabled = modeEnabled,
-                        modifier = Modifier.size(48.dp),
-                        shape = RoundedCornerShape(24),
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = if (abacusMode == "schyoty") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
-                        )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        FilledIconButton(
+                            onClick = {
+                                abacusMode = "schyoty"
+                                schyotyBeads.value = List(9) { 0 }
+                            },
+                            enabled = modeEnabled,
+                            modifier = Modifier.size(48.dp),
+                            shape = RoundedCornerShape(24),
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = if (abacusMode == "schyoty") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
+                            )
+                        ) {
+                            Text(
+                                text = "Sc",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = if (abacusMode == "schyoty") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                         Text(
-                            text = "Sc",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = if (abacusMode == "schyoty") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
+                            text = aws.schyoty,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
                         )
                     }
-                    Text(
-                        text = aws.schyoty,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
                 }
 
                 if (abacusMode in listOf("soroban", "suanpan")) {

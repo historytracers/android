@@ -45,6 +45,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
+import com.historytracers.app.ui.components.LessonNavRow
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import android.graphics.RectF
 
 private const val EXERCISING_MULTIPLICATION_L2_SMARTPHONE_FILE = "2889922e-2026-4f45-a2d3-67dcd2ea9945"
 private const val EXERCISING_MULTIPLICATION_L2_CONTENT_ID = "a1bf621b-99a0-48b1-9cb3-16feb8b70237"
@@ -115,6 +121,7 @@ fun ExercisingMultiplicationL2Screen(
     val mcs = miscStringsForLanguage(LocalAppLanguage.current)
     val handColor = remember(skinColor) { parseHexColor(skinColor) }
     val handPath = remember { buildHandPath() }
+    val handBounds = remember(handPath) { RectF().also { handPath.computeBounds(it, true) } }
 
     var problem by remember { mutableStateOf(generateProblem(-1)) }
     var selectedTable by remember { mutableIntStateOf(-1) }
@@ -125,6 +132,8 @@ fun ExercisingMultiplicationL2Screen(
     var showSourcesMenu by remember { mutableStateOf(false) }
     var showMainTextSubmenu by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val localDensity = LocalDensity.current
+    var sourcesHeight by remember { mutableStateOf(56.dp) }
     val handUpDownProgress = remember { Animatable(0f) }
     val clapProgress = remember { Animatable(0f) }
 
@@ -221,17 +230,35 @@ fun ExercisingMultiplicationL2Screen(
             }
         }
 
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        // Very short windows: the whole page scrolls. Otherwise only the description scrolls,
+        // and the multiplication, the hands, the controls and the buttons always stay visible.
+        val shortWindow = maxHeight < 360.dp
+        val figureHeight = (maxHeight * 0.26f).coerceIn(100.dp, 220.dp)
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (shortWindow) Modifier.verticalScroll(rememberScrollState()) else Modifier),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 text = bs.exercisingMultiplicationL2Description,
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (shortWindow) Modifier
+                        else Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
+                    )
+                    .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
             )
 
-            Spacer(Modifier.height(8.dp))
+            // The multiplication and the hands side by side, so both fit on small phones.
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
 
             Row(
                 verticalAlignment = Alignment.CenterVertically
@@ -270,19 +297,23 @@ fun ExercisingMultiplicationL2Screen(
                     textAlign = TextAlign.Center
                 )
             }
-        }
+            }
 
         Box(
             modifier = Modifier
-                .fillMaxWidth()
                 .weight(1f)
+                .height(figureHeight)
         ) {
             Canvas(
                 modifier = Modifier.fillMaxSize()
             ) {
-                val s = minOf(size.width / 600f, size.height / 600f)
-                val cx = size.width * 0.5f + 90f * density - 20f * density
-                val cy = size.height * 0.5f
+                // Hands fitted to the canvas from their real bounds, leaving room above them for
+                // the up-and-down movement.
+                val hbw = handBounds.width()
+                val hbh = handBounds.height()
+                val handScale = minOf(size.height * 0.55f / hbh, size.width / (hbw * 2.6f))
+                val s = handScale / 0.7f
+                val cx = size.width * 0.5f - handBounds.centerX() * handScale
 
                 val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     color = handColor.hashCode()
@@ -290,8 +321,8 @@ fun ExercisingMultiplicationL2Screen(
                     strokeJoin = Paint.Join.ROUND
                 }
 
-                val handY = cy - 200f * s - 140f * density + 10f * density + 10f * density + 20f * density + 40f * density - 70f * density + 30f * density + 30f * density + 30f * density
-                val restOff = 120f * s
+                val handY = size.height * 0.68f - handBounds.centerY() * handScale
+                val restOff = hbw * 0.65f * handScale
                 val upDownProg = handUpDownProgress.value
                 val clapProg = clapProgress.value
 
@@ -307,7 +338,7 @@ fun ExercisingMultiplicationL2Screen(
                     rightYOff = 0f
                 } else if (upDownProg > 0f) {
                     val phase = if (upDownProg < 0.5f) upDownProg * 2f else (1f - (upDownProg - 0.5f) * 2f)
-                    val upY = -80f * s * phase
+                    val upY = -size.height * 0.36f * phase
                     leftOff = -restOff
                     rightOff = restOff
                     leftYOff = upY
@@ -334,18 +365,17 @@ fun ExercisingMultiplicationL2Screen(
                 drawContext.canvas.nativeCanvas.drawPath(right, paint)
             }
         }
+            }
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .offset(y = (-70).dp)
                     .padding(horizontal = 16.dp, vertical = 4.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.offset(y = (-40).dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text("${mcs.multiplicationTable}:", style = MaterialTheme.typography.bodySmall)
 
@@ -387,24 +417,20 @@ fun ExercisingMultiplicationL2Screen(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.offset(y = (-40).dp)
+                modifier = Modifier.fillMaxWidth().widthIn(max = 360.dp)
             ) {
                 Text(bs.slowly, style = MaterialTheme.typography.bodySmall)
                 Slider(
                     value = sliderPos,
                     onValueChange = { if (!isPlaying) sliderPos = it },
                     valueRange = 600f..1600f,
-                    modifier = Modifier.width(150.dp),
+                    modifier = Modifier.weight(1f),
                     enabled = !isPlaying
                 )
                 Text(bs.fast, style = MaterialTheme.typography.bodySmall)
             }
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.offset(y = (-30).dp)
-            ) {
+            LessonNavRow {
                 FilledTonalButton(
                     onClick = { newMultiplication() },
                     shape = RoundedCornerShape(24.dp),
@@ -439,6 +465,11 @@ fun ExercisingMultiplicationL2Screen(
                     )
                 }
             }
+
+            // Room for the Sources menu (measured: it grows with the font scale).
+            Spacer(Modifier.height(sourcesHeight))
+        }
+        }
         }
     }
 
@@ -458,6 +489,7 @@ fun ExercisingMultiplicationL2Screen(
         Box(
             modifier = Modifier
                 .align(Alignment.BottomStart)
+                .onSizeChanged { sourcesHeight = with(localDensity) { it.height.toDp() } }
                 .padding(bottom = 8.dp, start = 8.dp)
         ) {
             val uriHandler = LocalUriHandler.current

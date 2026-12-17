@@ -39,6 +39,10 @@ import com.historytracers.app.ui.features.sunTzuAdditionScreenStringsForLanguage
 import com.historytracers.common.HTSource
 import com.historytracers.common.SMGameFile
 import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonNavRow
+import androidx.compose.foundation.layout.heightIn
 
 private const val SMARTPHONE_GAME_FILE = "7ff76010-87ec-45aa-9914-2672556caf19"
 private const val HISTORYTRACERS_ORIGIN = "https://www.historytracers.org/"
@@ -270,7 +274,7 @@ private fun SunTzuAdditionContent(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
             when {
                 game == null && error == null -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -290,6 +294,7 @@ private fun SunTzuAdditionContent(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
+                        .heightIn(min = viewportHeight)
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -305,10 +310,8 @@ private fun SunTzuAdditionContent(
 
                     Spacer(Modifier.height(16.dp))
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    Spacer(Modifier.weight(1f))
+                    LessonNavRow {
                         if (onNavigatePrev != null) {
                             FilledTonalButton(
                                 onClick = onNavigatePrev,
@@ -358,7 +361,7 @@ private fun SunTzuAdditionContent(
                         }
                     }
 
-                    Spacer(Modifier.height(72.dp))
+                    LessonFooterSpacer()
                 }
             }
 
@@ -367,7 +370,7 @@ private fun SunTzuAdditionContent(
                     text = smileEmoji(node.smile),
                     fontSize = 40.sp,
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
+                        .lessonFooter(Alignment.BottomEnd)
                         .padding(bottom = 8.dp, end = 8.dp)
                 )
             }
@@ -375,7 +378,7 @@ private fun SunTzuAdditionContent(
             content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                 SunTzuSourcesMenu(
                     sources = sources,
-                    modifier = Modifier.align(Alignment.BottomStart)
+                    modifier = Modifier.lessonFooter(Alignment.BottomStart)
                 )
             }
         }

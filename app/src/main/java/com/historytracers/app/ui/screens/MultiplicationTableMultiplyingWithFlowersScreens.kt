@@ -44,6 +44,10 @@ import com.historytracers.app.ui.features.multiplicationTableMultiplyingWithFlow
 import com.historytracers.common.HTSource
 import com.historytracers.common.SMGameContent
 import com.historytracers.common.SMGameFile
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonNavRow
+import androidx.compose.foundation.layout.heightIn
 
 private const val SMARTPHONE_GAME_FILE = "600c0c57-4120-478f-b5fa-66e7ecb6372d"
 private const val HISTORYTRACERS_ORIGIN = "https://www.historytracers.org/"
@@ -331,7 +335,7 @@ private fun MultiplicationTableMultiplyingWithFlowersGameContent(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
             when {
                 game == null && error == null -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -354,6 +358,7 @@ private fun MultiplicationTableMultiplyingWithFlowersGameContent(
                             if (fitsOnScreen) Modifier
                             else Modifier.verticalScroll(rememberScrollState())
                         )
+                        .heightIn(min = viewportHeight)
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -418,10 +423,7 @@ private fun MultiplicationTableMultiplyingWithFlowersGameContent(
 
                     Spacer(Modifier.height(if (fitsOnScreen) 12.dp else 24.dp))
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    LessonNavRow {
                         if (onNavigatePrev != null) {
                             FilledTonalButton(
                                 onClick = onNavigatePrev,
@@ -471,7 +473,7 @@ private fun MultiplicationTableMultiplyingWithFlowersGameContent(
                         }
                     }
 
-                    Spacer(Modifier.height(if (fitsOnScreen) 8.dp else 48.dp))
+                    LessonFooterSpacer()
                 }
             }
 
@@ -480,7 +482,7 @@ private fun MultiplicationTableMultiplyingWithFlowersGameContent(
                     text = smileEmoji(node.smile),
                     fontSize = 40.sp,
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
+                        .lessonFooter(Alignment.BottomEnd)
                         .padding(bottom = 8.dp, end = 8.dp)
                 )
             }
@@ -488,7 +490,7 @@ private fun MultiplicationTableMultiplyingWithFlowersGameContent(
             content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                 MultiplicationTableMultiplyingWithFlowersSourcesMenu(
                     sources = sources,
-                    modifier = Modifier.align(Alignment.BottomStart)
+                    modifier = Modifier.lessonFooter(Alignment.BottomStart)
                 )
             }
         }
