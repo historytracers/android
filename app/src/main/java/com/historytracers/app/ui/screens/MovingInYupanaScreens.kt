@@ -2,6 +2,7 @@
 package com.historytracers.app.ui.screens
 
 import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonFooterSpacer
 import com.historytracers.app.ui.components.BackArrowIcon
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -377,6 +378,7 @@ private fun YupanaMovementContent(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
+                    .heightIn(min = viewportHeight)
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -597,63 +599,66 @@ private fun YupanaMovementContent(
                         )
                     }
 
-                    Spacer(Modifier.height(24.dp))
+                }
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (prevLabel != null && onNavigatePrev != null) {
-                            FilledTonalButton(
-                                onClick = onNavigatePrev,
-                                colors = ButtonDefaults.filledTonalButtonColors(
-                                    containerColor = Color(0xFF4CAF50),
-                                    contentColor = Color.White
-                                )
-                            ) {
-                                Icon(
-                                    Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(text = prevLabel, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                        if (nextLabel != null && onNavigateNext != null) {
-                            FilledTonalButton(
-                                onClick = onNavigateNext,
-                                colors = ButtonDefaults.filledTonalButtonColors(
-                                    containerColor = Color(0xFF4CAF50),
-                                    contentColor = Color.White
-                                )
-                            ) {
-                                Icon(
-                                    Icons.AutoMirrored.Filled.ArrowForward,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(text = nextLabel, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                    }
+                Spacer(Modifier.height(16.dp))
+                // Free space goes above the buttons, so they sit right above the Sources menu.
+                Spacer(Modifier.weight(1f))
 
-                    if (onNavigateToYupana != null) {
-                        Spacer(Modifier.height(16.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (prevLabel != null && onNavigatePrev != null) {
                         FilledTonalButton(
-                            onClick = onNavigateToYupana,
+                            onClick = onNavigatePrev,
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = Color(0xFF4CAF50),
                                 contentColor = Color.White
                             )
                         ) {
-                            Text(text = ys.yupana, fontWeight = FontWeight.Bold)
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = null,
+                                modifier = Modifier.size(24.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(text = prevLabel, fontWeight = FontWeight.Bold)
                         }
                     }
-
-                    Spacer(Modifier.height(48.dp))
+                    if (nextLabel != null && onNavigateNext != null) {
+                        FilledTonalButton(
+                            onClick = onNavigateNext,
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = Color(0xFF4CAF50),
+                                contentColor = Color.White
+                            )
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowForward,
+                                contentDescription = null,
+                                modifier = Modifier.size(24.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(text = nextLabel, fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
+
+                if (onNavigateToYupana != null) {
+                    Spacer(Modifier.height(16.dp))
+                    FilledTonalButton(
+                        onClick = onNavigateToYupana,
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = Color(0xFF4CAF50),
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Text(text = ys.yupana, fontWeight = FontWeight.Bold)
+                    }
+                }
+
+                LessonFooterSpacer()
             }
 
             Box(

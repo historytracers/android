@@ -2,6 +2,8 @@
 package com.historytracers.app.ui.screens
 
 import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import com.historytracers.app.ui.components.LessonNavRow
 import com.historytracers.app.ui.components.BackArrowIcon
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -87,6 +89,21 @@ private val boneFingerTipNudges = listOf(
     Offset(-44f, 0f),
 )
 
+/**
+ * Sources of the whole lesson, shown on every screen of the group so Previous/Next always sit
+ * right above the Sources menu, at the same height on every screen.
+ */
+@Composable
+private fun boneSources(): List<BoneSource> {
+    val s = LocalUiStrings.current
+    return listOf(
+        BoneSource("González Redondo, Francisco A., et al. (2010)", GONZALEZ_REDONDO_2010_URL),
+        BoneSource("González Redondo, Francisco A. (2024)", GONZALEZ_REDONDO_2024_URL),
+        BoneSource("Puente, Francisco Barriga (2020)", BARRIGA_2020_URL),
+        BoneSource(s.common.originalText, ORIGINAL_TEXT_URL)
+    )
+}
+
 @Composable
 fun CountingWithBonesIntroScreen(
     onNavigateBack: () -> Unit = {},
@@ -94,26 +111,22 @@ fun CountingWithBonesIntroScreen(
 ) {
     val s = LocalUiStrings.current
     val xs = countingWithBonesScreenStringsForLanguage(LocalAppLanguage.current)
-    val sources = listOf(
-        BoneSource("González Redondo, Francisco A., et al. (2010)", GONZALEZ_REDONDO_2010_URL),
-        BoneSource("González Redondo, Francisco A. (2024)", GONZALEZ_REDONDO_2024_URL),
-        BoneSource("Puente, Francisco Barriga (2020)", BARRIGA_2020_URL),
-        BoneSource(s.common.originalText, ORIGINAL_TEXT_URL)
-    )
+    val sources = boneSources()
 
-    LessonFrame {
-        Column(modifier = Modifier.fillMaxSize()) {
-            BoneTopBar(
-                title = xs.title,
-                contentId = BONE_INTRO_CONTENT_ID,
-                onNavigateBack = onNavigateBack,
-                backDescription = s.common.back
-            )
+    Column(modifier = Modifier.fillMaxSize()) {
+        BoneTopBar(
+            title = xs.title,
+            contentId = BONE_INTRO_CONTENT_ID,
+            onNavigateBack = onNavigateBack,
+            backDescription = s.common.back
+        )
 
+        LessonFrame {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
+                    .heightIn(min = viewportHeight)
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -142,30 +155,34 @@ fun CountingWithBonesIntroScreen(
                 )
 
                 Spacer(Modifier.height(24.dp))
-                FilledTonalButton(
-                    onClick = onNavigateNext,
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = Color(0xFF4CAF50),
-                        contentColor = Color.White
-                    )
-                ) {
-                    Text(s.common.next, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.width(8.dp))
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp)
-                    )
+                // Free space goes above the buttons, so they sit right above the Sources menu.
+                Spacer(Modifier.weight(1f))
+                LessonNavRow {
+                    FilledTonalButton(
+                        onClick = onNavigateNext,
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = Color(0xFF4CAF50),
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Text(s.common.next, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(8.dp))
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
                 }
 
-                Spacer(Modifier.height(48.dp))
+                LessonFooterSpacer()
             }
-        }
 
-        BoneSourcesMenu(
-            sources = sources,
-            modifier = Modifier.lessonFooter(Alignment.BottomStart)
-        )
+            BoneSourcesMenu(
+                sources = sources,
+                modifier = Modifier.lessonFooter(Alignment.BottomStart)
+            )
+        }
     }
 }
 
@@ -209,184 +226,191 @@ fun CountingWithBonesGameScreen(
             showNextLevelAudio = won
         )
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = xs.prompt,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(Modifier.height(12.dp))
-
+        LessonFrame {
             Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = viewportHeight)
+                    .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                handDigits.withIndex().chunked(2).forEach { rowHands ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(120.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (rowHands.size == 1) Spacer(Modifier.weight(1f))
-                        rowHands.forEach { (index, digit) ->
-                            BoneHand(
-                                count = digit,
-                                isLeft = index % 2 == 0,
-                                contentDescription = String.format(xs.raisedHandDesc, digit),
-                                modifier = Modifier
-                                    .weight(if (rowHands.size == 1) 2f else 1f)
-                                    .fillMaxHeight()
-                            )
-                        }
-                        if (rowHands.size == 1) Spacer(Modifier.weight(1f))
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                BoneWithMarks(
-                    markCount = marks,
-                    contentDescription = String.format(xs.boneDesc, marks),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(96.dp)
-                )
-
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    IconButton(
-                        onClick = { if (!won && marks < target) marks++ },
-                        enabled = !won && marks < target
-                    ) {
-                        Icon(
-                            Icons.Filled.KeyboardArrowUp,
-                            contentDescription = xs.addMark,
-                            tint = Color(0xFF2E7D32),
-                            modifier = Modifier.size(40.dp)
-                        )
-                    }
-                    IconButton(
-                        onClick = { if (!won && marks > 0) marks-- },
-                        enabled = !won && marks > 0
-                    ) {
-                        Icon(
-                            Icons.Filled.KeyboardArrowDown,
-                            contentDescription = xs.removeMark,
-                            tint = Color(0xFF1565C0),
-                            modifier = Modifier.size(40.dp)
-                        )
-                    }
-                }
-            }
-
-            if (won) {
-                Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "\uD83C\uDFC5 ${xs.congrats} \uD83C\uDFC5",
-                    color = Color(0xFF2E7D32),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Bold,
+                    text = xs.prompt,
+                    style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
                 )
-                if (level == MAX_BONE_LEVELS) {
+
+                Spacer(Modifier.height(12.dp))
+
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    handDigits.withIndex().chunked(2).forEach { rowHands ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(120.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (rowHands.size == 1) Spacer(Modifier.weight(1f))
+                            rowHands.forEach { (index, digit) ->
+                                BoneHand(
+                                    count = digit,
+                                    isLeft = index % 2 == 0,
+                                    contentDescription = String.format(xs.raisedHandDesc, digit),
+                                    modifier = Modifier
+                                        .weight(if (rowHands.size == 1) 2f else 1f)
+                                        .fillMaxHeight()
+                                )
+                            }
+                            if (rowHands.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(8.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    BoneWithMarks(
+                        markCount = marks,
+                        contentDescription = String.format(xs.boneDesc, marks),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(96.dp)
+                    )
+
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        IconButton(
+                            onClick = { if (!won && marks < target) marks++ },
+                            enabled = !won && marks < target
+                        ) {
+                            Icon(
+                                Icons.Filled.KeyboardArrowUp,
+                                contentDescription = xs.addMark,
+                                tint = Color(0xFF2E7D32),
+                                modifier = Modifier.size(40.dp)
+                            )
+                        }
+                        IconButton(
+                            onClick = { if (!won && marks > 0) marks-- },
+                            enabled = !won && marks > 0
+                        ) {
+                            Icon(
+                                Icons.Filled.KeyboardArrowDown,
+                                contentDescription = xs.removeMark,
+                                tint = Color(0xFF1565C0),
+                                modifier = Modifier.size(40.dp)
+                            )
+                        }
+                    }
+                }
+
+                if (won) {
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "\uD83C\uDF89 ${xs.allLevelsCongrats} \uD83C\uDF89",
+                        text = "\uD83C\uDFC5 ${xs.congrats} \uD83C\uDFC5",
                         color = Color(0xFF2E7D32),
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )
+                    if (level == MAX_BONE_LEVELS) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = "\uD83C\uDF89 ${xs.allLevelsCongrats} \uD83C\uDF89",
+                            color = Color(0xFF2E7D32),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                 }
-            }
 
-            if (won) {
+                if (won) {
+                    Spacer(Modifier.height(16.dp))
+                    FilledTonalButton(
+                        onClick = {
+                            if (level < MAX_BONE_LEVELS) newChallenge(level + 1) else onNavigateNext()
+                        },
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = Color(0xFF4CAF50),
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Text(s.common.nextLevel, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(8.dp))
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                }
+
                 Spacer(Modifier.height(16.dp))
-                FilledTonalButton(
-                    onClick = {
-                        if (level < MAX_BONE_LEVELS) newChallenge(level + 1) else onNavigateNext()
-                    },
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = Color(0xFF4CAF50),
-                        contentColor = Color.White
-                    )
-                ) {
-                    Text(s.common.nextLevel, fontWeight = FontWeight.Bold)
+
+                OutlinedButton(onClick = { newChallenge(level) }) {
+                    Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp)
-                    )
+                    Text(xs.newRound, fontWeight = FontWeight.Bold)
                 }
+
+                Spacer(Modifier.height(24.dp))
+                // Free space goes above Previous/Next, so they always sit at the bottom.
+                Spacer(Modifier.weight(1f))
+
+                LessonNavRow {
+                    FilledTonalButton(
+                        onClick = onNavigatePrev,
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = Color(0xFF4CAF50),
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(s.common.previous, fontWeight = FontWeight.Bold)
+                    }
+                    FilledTonalButton(
+                        onClick = onNavigateNext,
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = Color(0xFF4CAF50),
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Text(s.common.next, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(8.dp))
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                }
+
+                LessonFooterSpacer()
             }
 
-            Spacer(Modifier.height(16.dp))
-
-            OutlinedButton(onClick = { newChallenge(level) }) {
-                Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(xs.newRound, fontWeight = FontWeight.Bold)
-            }
-
-            Spacer(Modifier.height(24.dp))
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                FilledTonalButton(
-                    onClick = onNavigatePrev,
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = Color(0xFF4CAF50),
-                        contentColor = Color.White
-                    )
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(s.common.previous, fontWeight = FontWeight.Bold)
-                }
-                FilledTonalButton(
-                    onClick = onNavigateNext,
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = Color(0xFF4CAF50),
-                        contentColor = Color.White
-                    )
-                ) {
-                    Text(s.common.next, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.width(8.dp))
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(48.dp))
+            BoneSourcesMenu(
+                sources = boneSources(),
+                modifier = Modifier.lessonFooter(Alignment.BottomStart)
+            )
         }
     }
 }
@@ -416,52 +440,59 @@ fun CountingWithBonesPracticeScreen(
             backDescription = s.common.back
         )
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            BoneSectionTitle(xs.practiceTitle)
-            BodyText(xs.practiceText)
-
-            Spacer(Modifier.height(24.dp))
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically
+        LessonFrame {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = viewportHeight)
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                BoneSectionTitle(xs.practiceTitle)
+                BodyText(xs.practiceText)
+
+                Spacer(Modifier.height(24.dp))
+                // Free space goes above the buttons, so they always sit at the bottom.
+                Spacer(Modifier.weight(1f))
+
+                LessonNavRow {
+                    FilledTonalButton(
+                        onClick = onNavigatePrev,
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = Color(0xFF4CAF50),
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(s.common.previous, fontWeight = FontWeight.Bold)
+                    }
+                }
+
+                Spacer(Modifier.height(16.dp))
+
                 FilledTonalButton(
-                    onClick = onNavigatePrev,
+                    onClick = onNavigateToFirstSteps,
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = Color(0xFF4CAF50),
                         contentColor = Color.White
                     )
                 ) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(s.common.previous, fontWeight = FontWeight.Bold)
+                    Text(hts.firstSteps, fontWeight = FontWeight.Bold)
                 }
+
+                LessonFooterSpacer()
             }
 
-            Spacer(Modifier.height(16.dp))
-
-            FilledTonalButton(
-                onClick = onNavigateToFirstSteps,
-                colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = Color(0xFF4CAF50),
-                    contentColor = Color.White
-                )
-            ) {
-                Text(hts.firstSteps, fontWeight = FontWeight.Bold)
-            }
-
-            Spacer(Modifier.height(48.dp))
+            BoneSourcesMenu(
+                sources = boneSources(),
+                modifier = Modifier.lessonFooter(Alignment.BottomStart)
+            )
         }
     }
 }

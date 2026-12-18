@@ -402,7 +402,8 @@ private fun AcFrame(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = viewportHeight),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Spacer(Modifier.height(12.dp))
@@ -410,6 +411,8 @@ private fun AcFrame(
                 content()
 
                 Spacer(Modifier.height(20.dp))
+                // Free space goes above the buttons, so they sit right above the Sources menu.
+                Spacer(Modifier.weight(1f))
 
                 if (onNavigatePrev != null || onNavigateNext != null) {
                     Row(

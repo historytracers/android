@@ -2,6 +2,7 @@
 package com.historytracers.app.ui.screens
 
 import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonFooterSpacer
 import com.historytracers.app.ui.components.BackArrowIcon
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -248,6 +249,7 @@ fun MatchingTablesRulesScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
+                            .heightIn(min = viewportHeight)
                             .padding(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -259,6 +261,7 @@ fun MatchingTablesRulesScreen(
 
                         Spacer(Modifier.height(16.dp))
 
+                        Spacer(Modifier.weight(1f))
                         FilledTonalButton(
                             onClick = onNavigateNext,
                             colors = ButtonDefaults.filledTonalButtonColors(
@@ -275,7 +278,7 @@ fun MatchingTablesRulesScreen(
                             )
                         }
 
-                        Spacer(Modifier.height(48.dp))
+                        LessonFooterSpacer()
                     }
 
                     content.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->

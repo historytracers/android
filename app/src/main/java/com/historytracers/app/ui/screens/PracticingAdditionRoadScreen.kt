@@ -221,63 +221,68 @@ private fun RoadIntroFrame(
             }
         }
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Spacer(Modifier.height(16.dp))
+        LessonFrame {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = viewportHeight),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Spacer(Modifier.height(16.dp))
 
-            content()
+                content()
 
-            Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(20.dp))
+                // Free space goes above the buttons, so they always sit at the bottom.
+                Spacer(Modifier.weight(1f))
 
-            if (onNavigatePrev != null || onNavigateNext != null) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (onNavigatePrev != null) {
-                        FilledTonalButton(
-                            onClick = onNavigatePrev,
-                            shape = RoundedCornerShape(24.dp),
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = AddGreen,
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text(s.common.previous, fontWeight = FontWeight.Bold)
+                if (onNavigatePrev != null || onNavigateNext != null) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (onNavigatePrev != null) {
+                            FilledTonalButton(
+                                onClick = onNavigatePrev,
+                                shape = RoundedCornerShape(24.dp),
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = AddGreen,
+                                    contentColor = Color.White
+                                )
+                            ) {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(s.common.previous, fontWeight = FontWeight.Bold)
+                            }
                         }
-                    }
-                    if (onNavigateNext != null) {
-                        FilledTonalButton(
-                            onClick = onNavigateNext,
-                            shape = RoundedCornerShape(24.dp),
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = AddGreen,
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Text(nextLabel ?: s.common.next, fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.width(6.dp))
-                            Icon(
-                                Icons.AutoMirrored.Filled.ArrowForward,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
+                        if (onNavigateNext != null) {
+                            FilledTonalButton(
+                                onClick = onNavigateNext,
+                                shape = RoundedCornerShape(24.dp),
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = AddGreen,
+                                    contentColor = Color.White
+                                )
+                            ) {
+                                Text(nextLabel ?: s.common.next, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.width(6.dp))
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowForward,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                         }
                     }
                 }
-            }
 
-            Spacer(Modifier.height(32.dp))
+                LessonFooterSpacer()
+            }
         }
     }
 }

@@ -349,7 +349,7 @@ private fun MultiplicationTableMyBodyGameContent(
                             .then(
                                 if (fitsOnScreen) {
                                     Modifier
-                                        .weight(1f, fill = false)
+                                        .weight(1f)
                                         .verticalScroll(rememberScrollState())
                                 } else {
                                     Modifier

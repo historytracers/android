@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonFooterSpacer
 import com.historytracers.app.ui.components.BackArrowIcon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -190,11 +192,12 @@ fun PracticingMultiplicationWithChosenNumbersRulesScreen(
                     text = "${s.common.error}: ${s.common.unsupportedContentType}",
                     modifier = Modifier.padding(16.dp)
                 )
-                else -> Box(modifier = Modifier.fillMaxSize()) {
+                else -> LessonFrame {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
+                            .heightIn(min = viewportHeight)
                             .padding(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -206,6 +209,7 @@ fun PracticingMultiplicationWithChosenNumbersRulesScreen(
 
                         Spacer(Modifier.height(16.dp))
 
+                        Spacer(Modifier.weight(1f))
                         FilledTonalButton(
                             onClick = onNavigateNext,
                             colors = ButtonDefaults.filledTonalButtonColors(
@@ -222,13 +226,13 @@ fun PracticingMultiplicationWithChosenNumbersRulesScreen(
                             )
                         }
 
-                        Spacer(Modifier.height(48.dp))
+                        LessonFooterSpacer()
                     }
 
                     content.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                         TypedValuesSourcesMenu(
                             sources = sources,
-                            modifier = Modifier.align(Alignment.BottomStart)
+                            modifier = Modifier.lessonFooter(Alignment.BottomStart)
                         )
                     }
                 }

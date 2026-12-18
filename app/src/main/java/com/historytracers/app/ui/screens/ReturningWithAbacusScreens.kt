@@ -358,7 +358,7 @@ private fun ReturningWithAbacusContent(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(bottom = 64.dp)
+                            .padding(bottom = 8.dp)
                     ) {
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
