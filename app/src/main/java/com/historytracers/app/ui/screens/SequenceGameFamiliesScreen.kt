@@ -26,6 +26,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -198,67 +200,40 @@ fun SequenceGameFamiliesScreen(
             }
 
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                val fontScale = LocalDensity.current.fontScale
-                // Below ~480 dp the board leaves no usable room for the intro, so
-                // fall back to a normally scrolling page (AGENTS.md: short windows).
-                val compact = maxHeight < 480.dp || fontScale > 1.3f
-
-                if (compact) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(top = 8.dp, bottom = 24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        FamiliesGameIntro(contentText = contentText)
-                        Spacer(Modifier.height(16.dp))
-                        FamiliesGameBoard(
-                            level = level,
-                            rangeMin = rangeMin,
-                            rangeMax = rangeMax,
-                            sequence = sequence,
-                            missingIndex = missingIndex,
-                            guess = guess,
-                            completed = completed,
-                            feedbackMessage = feedbackMessage,
-                            isFeedbackPositive = isFeedbackPositive,
-                            onAdjustGuess = { adjustGuess(it) },
-                            onNewGame = { startRound() },
-                            onNextLevel = { toggleLevel() }
-                        )
-                    }
-                } else {
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f, fill = false)
-                                .verticalScroll(rememberScrollState())
-                                .padding(vertical = 8.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            FamiliesGameIntro(contentText = contentText)
-                        }
-                        FamiliesGameBoard(
-                            level = level,
-                            rangeMin = rangeMin,
-                            rangeMax = rangeMax,
-                            sequence = sequence,
-                            missingIndex = missingIndex,
-                            guess = guess,
-                            completed = completed,
-                            feedbackMessage = feedbackMessage,
-                            isFeedbackPositive = isFeedbackPositive,
-                            onAdjustGuess = { adjustGuess(it) },
-                            onNewGame = { startRound() },
-                            onNextLevel = { toggleLevel() }
-                        )
-                        Spacer(Modifier.height(16.dp))
-                    }
+                val viewportHeight = maxHeight
+                // The number boxes shrink on short screens so the intro and the board
+                // fit together without scrolling on ordinary phones.
+                val boxSize = (viewportHeight * 0.11f).coerceIn(64.dp, 88.dp)
+                // One page: the intro is always shown whole and the board comes after
+                // it. When both fit, nothing scrolls and the board rests above the
+                // Sources menu; when they do not, the whole page scrolls instead of
+                // letting the board cover (cut) the text.
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .heightIn(min = viewportHeight)
+                        .padding(top = 8.dp, bottom = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    FamiliesGameIntro(contentText = contentText)
+                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.weight(1f))
+                    FamiliesGameBoard(
+                        level = level,
+                        rangeMin = rangeMin,
+                        rangeMax = rangeMax,
+                        sequence = sequence,
+                        missingIndex = missingIndex,
+                        guess = guess,
+                        completed = completed,
+                        feedbackMessage = feedbackMessage,
+                        isFeedbackPositive = isFeedbackPositive,
+                        boxSize = boxSize,
+                        onAdjustGuess = { adjustGuess(it) },
+                        onNewGame = { startRound() },
+                        onNextLevel = { toggleLevel() }
+                    )
                 }
             }
         }
@@ -367,6 +342,7 @@ private fun FamiliesGameBoard(
     completed: Boolean,
     feedbackMessage: String,
     isFeedbackPositive: Boolean,
+    boxSize: androidx.compose.ui.unit.Dp,
     onAdjustGuess: (Int) -> Unit,
     onNewGame: () -> Unit,
     onNextLevel: () -> Unit,
@@ -384,7 +360,7 @@ private fun FamiliesGameBoard(
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(bottom = 8.dp)
+            modifier = Modifier.padding(bottom = 6.dp)
         )
 
         Row(
@@ -395,7 +371,7 @@ private fun FamiliesGameBoard(
                 val isMissing = i == missingIndex
                 Box(
                     modifier = Modifier
-                        .size(88.dp)
+                        .size(boxSize)
                         .clip(RoundedCornerShape(16.dp))
                         .background(
                             if (isMissing) ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
@@ -417,7 +393,7 @@ private fun FamiliesGameBoard(
             }
         }
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(8.dp))
 
         Text(
             text = "${s.common.number} ${guess?.toString() ?: "?"}",
@@ -426,47 +402,67 @@ private fun FamiliesGameBoard(
             color = MaterialTheme.colorScheme.primary
         )
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(12.dp))
 
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(24.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            FilledIconButton(
-                onClick = { onAdjustGuess(-1) },
-                enabled = !completed && (guess == null || guess > rangeMin),
-                modifier = Modifier.size(64.dp),
-                shape = CircleShape,
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = ButtonYellow,
-                    contentColor = OnButtonYellow
-                )
+        // The arrows and the feedback message share one slot that is always as tall
+        // as the largest of them, so a message never makes the board grow and cover
+        // (cut) the text above it. The arrows are disabled once the round is won.
+        val showFeedback = feedbackMessage.isNotEmpty()
+        Box(contentAlignment = Alignment.Center) {
+            Row(
+                modifier = Modifier
+                    .alpha(if (showFeedback) 0f else 1f)
+                    .then(if (showFeedback) Modifier.clearAndSetSemantics {} else Modifier),
+                horizontalArrangement = Arrangement.spacedBy(24.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    Icons.Filled.KeyboardArrowDown,
-                    contentDescription = xs.downArrow,
-                    modifier = Modifier.size(36.dp)
+                FilledIconButton(
+                    onClick = { onAdjustGuess(-1) },
+                    enabled = !completed && (guess == null || guess > rangeMin),
+                    modifier = Modifier.size(64.dp),
+                    shape = CircleShape,
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = ButtonYellow,
+                        contentColor = OnButtonYellow
+                    )
+                ) {
+                    Icon(
+                        Icons.Filled.KeyboardArrowDown,
+                        contentDescription = xs.downArrow,
+                        modifier = Modifier.size(36.dp)
+                    )
+                }
+                FilledIconButton(
+                    onClick = { onAdjustGuess(1) },
+                    enabled = !completed && (guess == null || guess < rangeMax),
+                    modifier = Modifier.size(64.dp),
+                    shape = CircleShape,
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = ButtonYellow,
+                        contentColor = OnButtonYellow
+                    )
+                ) {
+                    Icon(
+                        Icons.Filled.KeyboardArrowUp,
+                        contentDescription = xs.upArrow,
+                        modifier = Modifier.size(36.dp)
+                    )
+                }
+            }
+            // Invisible copies reserve the height of every possible message.
+            for (reserved in listOf(xs.completionMessage, "${s.common.levelCompleteMax} \uD83C\uDF89")) {
+                FamiliesFeedbackText(
+                    text = reserved,
+                    positive = true,
+                    modifier = Modifier.alpha(0f).clearAndSetSemantics {}
                 )
             }
-            FilledIconButton(
-                onClick = { onAdjustGuess(1) },
-                enabled = !completed && (guess == null || guess < rangeMax),
-                modifier = Modifier.size(64.dp),
-                shape = CircleShape,
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = ButtonYellow,
-                    contentColor = OnButtonYellow
-                )
-            ) {
-                Icon(
-                    Icons.Filled.KeyboardArrowUp,
-                    contentDescription = xs.upArrow,
-                    modifier = Modifier.size(36.dp)
-                )
+            if (showFeedback) {
+                FamiliesFeedbackText(text = feedbackMessage, positive = isFeedbackPositive)
             }
         }
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(12.dp))
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -505,18 +501,21 @@ private fun FamiliesGameBoard(
                 )
             }
         }
-
-        Spacer(Modifier.height(16.dp))
-
-        if (feedbackMessage.isNotEmpty()) {
-            Text(
-                text = feedbackMessage,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = if (isFeedbackPositive) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
-            )
-        }
     }
+}
+
+@Composable
+private fun FamiliesFeedbackText(
+    text: String,
+    positive: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.Bold,
+        color = if (positive) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
+        textAlign = TextAlign.Center,
+        modifier = modifier.padding(horizontal = 24.dp)
+    )
 }
