@@ -2,6 +2,7 @@
 package com.historytracers.app.ui.screens
 
 import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.ReservedMessage
 import com.historytracers.app.ui.components.BackArrowIcon
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -171,26 +172,21 @@ fun ClapScreen(
             }
 
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            // Very short windows (landscape, split screen): the whole page scrolls instead of
-            // squeezing the controls. Otherwise only the instructions scroll, so the hands, the
-            // controls and the play button always stay visible.
-            val shortWindow = maxHeight < 340.dp
+            // The instructions are always shown whole: when the page does not fit, the whole page
+            // scrolls instead of squeezing (cutting) the text. The completion message has a slot
+            // reserved below the controls, so it never covers them.
             val handsMaxHeight = (maxHeight * 0.16f).coerceIn(56.dp, 160.dp)
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .then(if (shortWindow) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(if (maxHeight < 560.dp) 6.dp else 12.dp)
             ) {
                 Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .then(
-                            if (shortWindow) Modifier
-                            else Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
-                        ),
+                        .fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                 Text(
@@ -361,23 +357,16 @@ fun ClapScreen(
                     )
                 }
 
+                ReservedMessage(
+                    text = if (showCompletionMessage) bs.exercisingHandsCompletionMessage else null,
+                    reserved = listOf(bs.exercisingHandsCompletionMessage),
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+
                 // Room for the Sources menu (measured: it grows with the font scale), so it
                 // never covers the play button.
             }
             }
-        }
-
-        if (showCompletionMessage) {
-            Text(
-                text = bs.exercisingHandsCompletionMessage,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF2E7D32),
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 70.dp)
-            )
         }
 
         Box(

@@ -49,6 +49,7 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.ReservedSlot
 import com.historytracers.app.ui.components.LessonFooterSpacer
 import androidx.compose.foundation.layout.heightIn
 
@@ -139,23 +140,19 @@ fun SorobanWritingScreen(
     }
 
     LessonFrame {
-        // Only the instruction scrolls, so the abacus, the values and the button stay visible.
-        // Very short windows (landscape, split screen) scroll the whole page instead.
-        val shortWindow = viewportHeight < 360.dp
+        // The instruction is always shown whole: when the page does not fit, the whole page
+        // scrolls instead of squeezing (cutting) the text. The congratulation has a slot
+        // reserved from the start, so showing it never moves or covers anything.
         val abacusMaxHeight = viewportHeight * 0.32f
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .then(if (shortWindow) Modifier.verticalScroll(rememberScrollState()) else Modifier),
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .then(
-                        if (shortWindow) Modifier
-                        else Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
-                    )
             ) {
             val instruction = instructionText
             if (instruction != null) {
@@ -380,7 +377,7 @@ fun SorobanWritingScreen(
                 )
             }
 
-            if (showCongrats.value) {
+            ReservedSlot(visible = showCongrats.value) {
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 ${hts.congratulationTitle} \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89",

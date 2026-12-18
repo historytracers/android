@@ -46,6 +46,8 @@ import com.historytracers.common.SMGameContent
 import com.historytracers.common.SMGameFile
 import com.historytracers.app.ui.components.LessonFooterSpacer
 import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.abacusContent
+import com.historytracers.app.ui.components.rememberAbacusFit
 import com.historytracers.app.ui.components.LessonNavRow
 import androidx.compose.foundation.layout.heightIn
 
@@ -336,6 +338,10 @@ private fun MultiplicationTableMultiplyingWithFlowersGameContent(
         }
 
         LessonFrame {
+            // The table screen sizes the table from the height the text leaves free, so
+            // the table never squeezes (cuts) the lesson text; below the minimum the page
+            // scrolls (AGENTS.md: no game may cover, overlap or cut text or buttons).
+            val tableFit = rememberAbacusFit(viewportHeight, minAbacusHeight = 190.dp)
             when {
                 game == null && error == null -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -355,10 +361,10 @@ private fun MultiplicationTableMultiplyingWithFlowersGameContent(
                     modifier = Modifier
                         .fillMaxSize()
                         .then(
-                            if (fitsOnScreen) Modifier
-                            else Modifier.verticalScroll(rememberScrollState())
+                            if (showTable) Modifier.verticalScroll(rememberScrollState()).abacusContent(tableFit)
+                            else if (fitsOnScreen) Modifier.heightIn(min = viewportHeight)
+                            else Modifier.verticalScroll(rememberScrollState()).heightIn(min = viewportHeight)
                         )
-                        .heightIn(min = viewportHeight)
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -369,7 +375,7 @@ private fun MultiplicationTableMultiplyingWithFlowersGameContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .then(
-                                if (fitsOnScreen) {
+                                if (fitsOnScreen && !showTable) {
                                     Modifier
                                         .weight(1f)
                                         .verticalScroll(rememberScrollState())
@@ -417,7 +423,8 @@ private fun MultiplicationTableMultiplyingWithFlowersGameContent(
                     if (showTable) {
                         MultiplicationTableVisualizer(
                             factor = TABLE_OF_SIX,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
+                            fit = tableFit
                         )
                     }
 

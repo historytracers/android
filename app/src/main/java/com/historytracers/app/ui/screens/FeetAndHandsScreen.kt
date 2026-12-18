@@ -2,6 +2,7 @@
 package com.historytracers.app.ui.screens
 
 import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.ReservedMessage
 import com.historytracers.app.ui.components.BackArrowIcon
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -269,23 +270,19 @@ fun FeetAndHandsScreen(
         }
 
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        // Very short windows: the whole page scrolls. Otherwise only the instructions scroll and
-        // the mode buttons, the figure and the controls always stay visible.
-        val shortWindow = maxHeight < 360.dp
+        // The instructions are always shown whole: when the page does not fit, the whole page
+        // scrolls instead of squeezing (cutting) the text. The completion message has a slot
+        // reserved below the controls, so it never covers them.
         val figureHeight = (maxHeight * 0.24f).coerceIn(80.dp, 220.dp)
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .then(if (shortWindow) Modifier.verticalScroll(rememberScrollState()) else Modifier),
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(
-                    if (shortWindow) Modifier
-                    else Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
-                )
         ) {
         Text(
             text = bs.feetAndHandsReinforce,
@@ -619,23 +616,16 @@ fun FeetAndHandsScreen(
                     }
                 }
 
+                ReservedMessage(
+                    text = if (showCompletionMessage) bs.exercisingFeetAndHandsCompletionMessage else null,
+                    reserved = listOf(bs.exercisingFeetAndHandsCompletionMessage),
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+
                 // Room for the Sources menu (measured: it grows with the font scale).
             }
             }
         }
-        }
-
-        if (showCompletionMessage) {
-            Text(
-                text = bs.exercisingFeetAndHandsCompletionMessage,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF2E7D32),
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 40.dp)
-            )
         }
 
         Box(

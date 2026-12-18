@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalConfiguration
@@ -117,14 +118,19 @@ fun multiplicationTableFitsOnScreen(): Boolean =
 @Composable
 fun MultiplicationTableVisualizer(
     factor: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    fit: AbacusFit? = null
 ) {
     val vs = multiplicationTableVisualizerStringsForLanguage(LocalAppLanguage.current)
     // The panels scale with the screen instead of using a fixed height, so the
     // lesson text and the navigation buttons stay visible without scrolling.
-    val panelHeight = (LocalConfiguration.current.screenHeightDp * 0.34f)
-        .dp
-        .coerceIn(190.dp, 340.dp)
+    // With a [fit] (from `rememberAbacusFit`, as in the abacus games) the panels
+    // take only the height the rest of the page leaves free, so they never
+    // squeeze (cut) the lesson text above them; below the minimum the page scrolls.
+    val panelHeight = fit?.maxAbacusHeight?.coerceAtMost(340.dp)
+        ?: (LocalConfiguration.current.screenHeightDp * 0.34f)
+            .dp
+            .coerceIn(190.dp, 340.dp)
 
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
@@ -195,7 +201,8 @@ fun MultiplicationTableVisualizer(
         Spacer(Modifier.height(10.dp))
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth()
+                .then(if (fit != null) Modifier.onSizeChanged { fit.abacusPx = it.height } else Modifier),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Box(

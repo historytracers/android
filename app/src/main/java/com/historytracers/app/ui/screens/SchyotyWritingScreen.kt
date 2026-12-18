@@ -47,6 +47,7 @@ import kotlin.math.abs
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.ReservedSlot
 import com.historytracers.app.ui.components.LessonFooterSpacer
 import androidx.compose.foundation.layout.heightIn
 
@@ -130,23 +131,19 @@ fun SchyotyWritingScreen(
         }
 
         LessonFrame {
-            // Only the instruction scrolls, so the abacus, the value and the button stay visible.
-            // Very short windows (landscape, split screen) scroll the whole page instead.
-            val shortWindow = viewportHeight < 360.dp
+            // The instruction is always shown whole: when the page does not fit, the whole page
+            // scrolls instead of squeezing (cutting) the text. The congratulation has a slot
+            // reserved from the start, so showing it never moves or covers anything.
             val abacusMaxHeight = viewportHeight * 0.34f
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .then(if (shortWindow) Modifier.verticalScroll(rememberScrollState()) else Modifier),
+                    .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .then(
-                            if (shortWindow) Modifier
-                            else Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
-                        ),
+                        .fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                 val instruction = instructionText
@@ -223,7 +220,7 @@ fun SchyotyWritingScreen(
                     )
                 }
 
-                if (showCongrats.value) {
+                ReservedSlot(visible = showCongrats.value) {
                     Spacer(Modifier.height(16.dp))
                     Text(
                         text = "\u2705 ${s.common.correct}!",

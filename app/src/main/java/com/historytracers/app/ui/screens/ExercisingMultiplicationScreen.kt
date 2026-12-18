@@ -2,6 +2,7 @@
 package com.historytracers.app.ui.screens
 
 import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.ReservedMessage
 import com.historytracers.app.ui.components.BackArrowIcon
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -474,14 +475,14 @@ fun RelationshipScreen(
             }
 
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            // Very short windows: the whole page scrolls. Otherwise only the text scrolls, and the
-            // multiplication, the figure, the controls and the buttons always stay visible.
-            val shortWindow = maxHeight < 360.dp
+            // The instructions are always shown whole: when the page does not fit, the whole page
+            // scrolls instead of squeezing (cutting) the text. The completion message has a slot
+            // reserved below the controls, so it never covers them.
             val figureHeight = (maxHeight * 0.3f).coerceIn(110.dp, 240.dp)
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .then(if (shortWindow) Modifier.verticalScroll(rememberScrollState()) else Modifier),
+                    .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
@@ -489,10 +490,6 @@ fun RelationshipScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .then(
-                            if (shortWindow) Modifier
-                            else Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
-                        )
                         .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
                 )
 
@@ -761,23 +758,16 @@ fun RelationshipScreen(
                     }
                 }
 
+                ReservedMessage(
+                    text = if (isDone && !isPlaying) bs.exercisingAdditionCompletionMessage else null,
+                    reserved = listOf(bs.exercisingAdditionCompletionMessage),
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+
                 // Room for the Sources menu (measured: it grows with the font scale).
             }
             }
             }
-        }
-
-        if (isDone && !isPlaying) {
-            Text(
-                text = bs.exercisingAdditionCompletionMessage,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF2E7D32),
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 35.dp)
-            )
         }
 
         Box(
