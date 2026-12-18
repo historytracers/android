@@ -1929,9 +1929,9 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                navController.popBackToOrigin(
+                                navController.popBackBeforeClass(
                                     Screen.DivisionAndRemainderIntro.route,
-                                    fallback = Screen.DivisionAndRemainderIntro.route
+                                    fallback = Screen.LongDivision.route
                                 )
                             },
                             onNavigateToLongDivision = {
@@ -1975,9 +1975,9 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                navController.popBackToOrigin(
+                                navController.popBackBeforeClass(
                                     Screen.WritingQuotientAndRemainderIntro.route,
-                                    fallback = Screen.WritingQuotientAndRemainderIntro.route
+                                    fallback = Screen.LongDivision.route
                                 )
                             },
                             onNavigateToLongDivision = {
@@ -2007,9 +2007,9 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                navController.popBackToOrigin(
+                                navController.popBackBeforeClass(
                                     Screen.ChoosingDividendAndDivisorIntro.route,
-                                    fallback = Screen.ChoosingDividendAndDivisorIntro.route
+                                    fallback = Screen.LongDivision.route
                                 )
                             },
                             onNavigateToLongDivision = {
@@ -2041,9 +2041,9 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                navController.popBackToOrigin(
+                                navController.popBackBeforeClass(
                                     Screen.MultiplicationDivisionRelationshipIntro.route,
-                                    fallback = Screen.MultiplicationDivisionRelationshipIntro.route
+                                    fallback = Screen.LongDivision.route
                                 )
                             },
                             onNavigatePrev = {
@@ -2062,9 +2062,9 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                navController.popBackToOrigin(
+                                navController.popBackBeforeClass(
                                     Screen.MultiplicationDivisionRelationshipIntro.route,
-                                    fallback = Screen.MultiplicationDivisionRelationshipIntro.route
+                                    fallback = Screen.LongDivision.route
                                 )
                             },
                             onNavigatePrev = {
@@ -2083,9 +2083,9 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                navController.popBackToOrigin(
+                                navController.popBackBeforeClass(
                                     Screen.MultiplicationDivisionRelationshipIntro.route,
-                                    fallback = Screen.MultiplicationDivisionRelationshipIntro.route
+                                    fallback = Screen.LongDivision.route
                                 )
                             },
                             onNavigatePrev = {
@@ -2104,9 +2104,9 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                navController.popBackToOrigin(
+                                navController.popBackBeforeClass(
                                     Screen.MultiplicationDivisionRelationshipIntro.route,
-                                    fallback = Screen.MultiplicationDivisionRelationshipIntro.route
+                                    fallback = Screen.LongDivision.route
                                 )
                             },
                             onNavigatePrev = {
@@ -2125,9 +2125,9 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                navController.popBackToOrigin(
+                                navController.popBackBeforeClass(
                                     Screen.MultiplicationDivisionRelationshipIntro.route,
-                                    fallback = Screen.MultiplicationDivisionRelationshipIntro.route
+                                    fallback = Screen.LongDivision.route
                                 )
                             },
                             onNavigatePrev = {
@@ -2146,9 +2146,9 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                navController.popBackToOrigin(
+                                navController.popBackBeforeClass(
                                     Screen.MultiplicationDivisionRelationshipIntro.route,
-                                    fallback = Screen.MultiplicationDivisionRelationshipIntro.route
+                                    fallback = Screen.LongDivision.route
                                 )
                             },
                             onNavigatePrev = {
@@ -2167,9 +2167,9 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                navController.popBackToOrigin(
+                                navController.popBackBeforeClass(
                                     Screen.MultiplicationDivisionRelationshipIntro.route,
-                                    fallback = Screen.MultiplicationDivisionRelationshipIntro.route
+                                    fallback = Screen.LongDivision.route
                                 )
                             },
                             onNavigatePrev = {
@@ -2207,9 +2207,9 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                navController.popBackToOrigin(
+                                navController.popBackBeforeClass(
                                     Screen.DivisionRecipeIntro.route,
-                                    fallback = Screen.DivisionRecipeIntro.route
+                                    fallback = Screen.LongDivision.route
                                 )
                             },
                             onNavigatePrev = {
@@ -2228,9 +2228,9 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                navController.popBackToOrigin(
+                                navController.popBackBeforeClass(
                                     Screen.DivisionRecipeIntro.route,
-                                    fallback = Screen.DivisionRecipeIntro.route
+                                    fallback = Screen.LongDivision.route
                                 )
                             },
                             onNavigatePrev = {
@@ -2249,9 +2249,9 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                navController.popBackToOrigin(
+                                navController.popBackBeforeClass(
                                     Screen.DivisionRecipeIntro.route,
-                                    fallback = Screen.DivisionRecipeIntro.route
+                                    fallback = Screen.LongDivision.route
                                 )
                             },
                             onNavigatePrev = {
@@ -2270,9 +2270,9 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                navController.popBackToOrigin(
+                                navController.popBackBeforeClass(
                                     Screen.DivisionRecipeIntro.route,
-                                    fallback = Screen.DivisionRecipeIntro.route
+                                    fallback = Screen.LongDivision.route
                                 )
                             },
                             onNavigatePrev = {
@@ -2291,9 +2291,9 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                navController.popBackToOrigin(
+                                navController.popBackBeforeClass(
                                     Screen.DivisionRecipeIntro.route,
-                                    fallback = Screen.DivisionRecipeIntro.route
+                                    fallback = Screen.LongDivision.route
                                 )
                             },
                             onNavigatePrev = {
@@ -2312,9 +2312,9 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                navController.popBackToOrigin(
+                                navController.popBackBeforeClass(
                                     Screen.DivisionRecipeIntro.route,
-                                    fallback = Screen.DivisionRecipeIntro.route
+                                    fallback = Screen.LongDivision.route
                                 )
                             },
                             onNavigatePrev = {
@@ -2333,9 +2333,9 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                navController.popBackToOrigin(
+                                navController.popBackBeforeClass(
                                     Screen.DivisionRecipeIntro.route,
-                                    fallback = Screen.DivisionRecipeIntro.route
+                                    fallback = Screen.LongDivision.route
                                 )
                             },
                             onNavigatePrev = {
@@ -2373,9 +2373,9 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                navController.popBackToOrigin(
+                                navController.popBackBeforeClass(
                                     Screen.ExtendedDivisionRecipeIntro.route,
-                                    fallback = Screen.ExtendedDivisionRecipeIntro.route
+                                    fallback = Screen.LongDivision.route
                                 )
                             },
                             onNavigatePrev = {
@@ -2394,9 +2394,9 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                navController.popBackToOrigin(
+                                navController.popBackBeforeClass(
                                     Screen.ExtendedDivisionRecipeIntro.route,
-                                    fallback = Screen.ExtendedDivisionRecipeIntro.route
+                                    fallback = Screen.LongDivision.route
                                 )
                             },
                             onNavigatePrev = {
@@ -2415,9 +2415,9 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                navController.popBackToOrigin(
+                                navController.popBackBeforeClass(
                                     Screen.ExtendedDivisionRecipeIntro.route,
-                                    fallback = Screen.ExtendedDivisionRecipeIntro.route
+                                    fallback = Screen.LongDivision.route
                                 )
                             },
                             onNavigatePrev = {
@@ -2436,9 +2436,9 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                navController.popBackToOrigin(
+                                navController.popBackBeforeClass(
                                     Screen.ExtendedDivisionRecipeIntro.route,
-                                    fallback = Screen.ExtendedDivisionRecipeIntro.route
+                                    fallback = Screen.LongDivision.route
                                 )
                             },
                             onNavigatePrev = {
@@ -2457,9 +2457,9 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                navController.popBackToOrigin(
+                                navController.popBackBeforeClass(
                                     Screen.ExtendedDivisionRecipeIntro.route,
-                                    fallback = Screen.ExtendedDivisionRecipeIntro.route
+                                    fallback = Screen.LongDivision.route
                                 )
                             },
                             onNavigatePrev = {
@@ -2481,9 +2481,9 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                navController.popBackToOrigin(
+                                navController.popBackBeforeClass(
                                     Screen.WritingTheQuotientIntro.route,
-                                    fallback = Screen.WritingTheQuotientIntro.route
+                                    fallback = Screen.LongDivision.route
                                 )
                             },
                             onNavigateToLongDivision = {
@@ -3477,11 +3477,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack(Screen.BuildingLikeAMesoamericanIntro.route, false)) {
-                                    if (!navController.popBackStack(Screen.AnotherWayToCount.route, false)) {
-                                        navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                    }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.BuildingLikeAMesoamericanIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigateToAnotherWayToCount = {
                                 if (!navController.popBackStack(Screen.AnotherWayToCount.route, false)) {
@@ -3509,11 +3508,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack(Screen.BuildingLikeEtruscanRomansIntro.route, false)) {
-                                    if (!navController.popBackStack(Screen.AnotherWayToCount.route, false)) {
-                                        navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                    }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.BuildingLikeEtruscanRomansIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigateToAnotherWayToCount = {
                                 if (!navController.popBackStack(Screen.AnotherWayToCount.route, false)) {
@@ -3539,9 +3537,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.EtruscanRomanTensIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.EtruscanRomanTensIntro.route, false)) {
@@ -3556,9 +3555,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.EtruscanRomanTensIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.EtruscanRomanTensLikeBefore.route, false)) {
@@ -3573,9 +3573,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.EtruscanRomanTensIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.EtruscanRomanTensBetween.route, false)) {
@@ -3590,9 +3591,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.EtruscanRomanTensIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.EtruscanRomanTensNothingChanges.route, false)) {
@@ -3607,9 +3609,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.EtruscanRomanTensIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.EtruscanRomanTensThinking.route, false)) {
@@ -3624,9 +3627,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.EtruscanRomanTensIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.EtruscanRomanTensTenNotOne.route, false)) {
@@ -3641,9 +3645,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.EtruscanRomanTensIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.EtruscanRomanTensAndNow.route, false)) {
@@ -3674,9 +3679,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.HundredsAndThousandsIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.HundredsAndThousandsIntro.route, false)) {
@@ -3691,9 +3697,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.HundredsAndThousandsIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.HundredsAndThousandsAppend.route, false)) {
@@ -3708,9 +3715,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.HundredsAndThousandsIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.HundredsAndThousandsNewOrders.route, false)) {
@@ -3725,9 +3733,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.HundredsAndThousandsIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.HundredsAndThousandsThinking.route, false)) {
@@ -3742,9 +3751,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.HundredsAndThousandsIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.HundredsAndThousandsContinue.route, false)) {
@@ -3759,9 +3769,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.HundredsAndThousandsIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.HundredsAndThousandsModify.route, false)) {
@@ -3776,9 +3787,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.HundredsAndThousandsIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.HundredsAndThousandsNewOldLogic.route, false)) {
@@ -3825,9 +3837,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.MesoamericanOrdersIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.MesoamericanOrdersIntro.route, false)) {
@@ -3842,9 +3855,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.MesoamericanOrdersIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.MesoamericanOrdersFirstValue.route, false)) {
@@ -3859,9 +3873,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.MesoamericanOrdersIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.MesoamericanOrdersLastValue.route, false)) {
@@ -3876,9 +3891,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.MesoamericanOrdersIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.MesoamericanOrdersAncientCalendar.route, false)) {
@@ -3893,9 +3909,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.MesoamericanOrdersIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.MesoamericanOrdersDifferent.route, false)) {
@@ -3910,9 +3927,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.MesoamericanOrdersIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.MesoamericanOrdersNextOrders.route, false)) {
@@ -3927,9 +3945,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.MesoamericanOrdersIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.MesoamericanOrdersThinking.route, false)) {
@@ -3944,9 +3963,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.MesoamericanOrdersIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.MesoamericanOrdersNotLikeThis.route, false)) {
@@ -3977,9 +3997,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.TextOrNumberIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.TextOrNumberIntro.route, false)) {
@@ -3994,9 +4015,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.TextOrNumberIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.TextOrNumberMemory.route, false)) {
@@ -4011,9 +4033,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.TextOrNumberIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.TextOrNumberToday.route, false)) {
@@ -4028,9 +4051,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.TextOrNumberIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.TextOrNumberOrigin.route, false)) {
@@ -4045,9 +4069,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.TextOrNumberIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.TextOrNumberWhatWeSee.route, false)) {
@@ -4062,9 +4087,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.TextOrNumberIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.TextOrNumberThinking.route, false)) {
@@ -4079,9 +4105,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.TextOrNumberIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.TextOrNumberBorrowing.route, false)) {
@@ -4112,9 +4139,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.MissingNumbersIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.MissingNumbersIntro.route, false)) {
@@ -4129,9 +4157,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.MissingNumbersIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.MissingNumbersOneByOne.route, false)) {
@@ -4146,9 +4175,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.MissingNumbersIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.MissingNumbersDifferentSymbols.route, false)) {
@@ -4163,9 +4193,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.MissingNumbersIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.MissingNumbersNextNumbers.route, false)) {
@@ -4180,9 +4211,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.MissingNumbersIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.MissingNumbersThinking.route, false)) {
@@ -4197,9 +4229,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.MissingNumbersIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.MissingNumbersLackOfEvidence.route, false)) {
@@ -4214,9 +4247,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.MissingNumbersIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.MissingNumbersNumberTen.route, false)) {
@@ -4247,9 +4281,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.IPreferThisIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.IPreferThisIntro.route, false)) {
@@ -4264,9 +4299,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.IPreferThisIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.IPreferThisNumberBefore.route, false)) {
@@ -4281,9 +4317,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.IPreferThisIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.IPreferThisNumberFour.route, false)) {
@@ -4298,9 +4335,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.IPreferThisIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.IPreferThisNumberNine.route, false)) {
@@ -4315,9 +4353,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.IPreferThisIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.IPreferThisThinking.route, false)) {
@@ -4332,9 +4371,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.IPreferThisIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.IPreferThisOrientation.route, false)) {
@@ -4365,9 +4405,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.QuipusIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.QuipusIntro.route, false)) {
@@ -4382,9 +4423,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.QuipusIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.QuipusOneOfTheFirst.route, false)) {
@@ -4399,9 +4441,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.QuipusIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.QuipusHowItWorks.route, false)) {
@@ -4416,9 +4459,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.QuipusIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.QuipusSmallNumbers.route, false)) {
@@ -4433,9 +4477,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.QuipusIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.QuipusLargeNumbers.route, false)) {
@@ -4450,9 +4495,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.QuipusIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.QuipusQuestion.route, false)) {
@@ -4486,11 +4532,10 @@ fun AppNavigation() {
                             onScoreChanged = { newScore -> counter = newScore },
                             restoreStep = navController.previousBackStackEntry == null,
                             onNavigateBack = {
-                                if (!navController.popBackStack(Screen.PracticingWithQuipusIntro.route, false)) {
-                                    if (!navController.popBackStack(Screen.AnotherWayToCount.route, false)) {
-                                        navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                    }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.PracticingWithQuipusIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigateToAnotherWayToCount = {
                                 if (!navController.popBackStack(Screen.AnotherWayToCount.route, false)) {
@@ -6969,9 +7014,10 @@ fun AppNavigation() {
                     composable(Screen.EqualSameGroupDifferent.route) {
                         EqualSameGroupDifferentScreen(
                             onNavigateBack = {
-                                if (!navController.popBackStack(Screen.EqualSameGroupDifferentIntro.route, false)) {
-                                    navController.navigate(Screen.EqualSameGroupDifferentIntro.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.EqualSameGroupDifferentIntro.route,
+                                    fallback = Screen.IAmNotLikeYou.route
+                                )
                             },
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
@@ -9569,11 +9615,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack(Screen.QuipuOnTheYupanaIntro.route, false)) {
-                                    if (!navController.popBackStack(Screen.AnotherWayToCount.route, false)) {
-                                        navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                    }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.QuipuOnTheYupanaIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigateToAnotherWayToCount = {
                                 if (!navController.popBackStack(Screen.AnotherWayToCount.route, false)) {
@@ -9602,9 +9647,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.MesoamericanSymbolsIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.MesoamericanSymbolsIntro.route, false)) {
@@ -9619,9 +9665,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.MesoamericanSymbolsIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.MesoamericanSymbolsSystem.route, false)) {
@@ -9636,9 +9683,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.MesoamericanSymbolsIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.MesoamericanSymbolsThree.route, false)) {
@@ -9653,9 +9701,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.MesoamericanSymbolsIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.MesoamericanSymbolsZero.route, false)) {
@@ -9670,9 +9719,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.MesoamericanSymbolsIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.MesoamericanSymbolsVertical.route, false)) {
@@ -9687,9 +9737,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.MesoamericanSymbolsIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.MesoamericanSymbolsWrite.route, false)) {
@@ -9704,9 +9755,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.MesoamericanSymbolsIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.MesoamericanSymbolsThinking.route, false)) {
@@ -9737,9 +9789,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.OvercomingLimitsIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.OvercomingLimitsIntro.route, false)) {
@@ -9754,9 +9807,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.OvercomingLimitsIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.OvercomingLimitsPreviousNumbers.route, false)) {
@@ -9771,9 +9825,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.OvercomingLimitsIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.OvercomingLimitsNextFive.route, false)) {
@@ -9788,9 +9843,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.OvercomingLimitsIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.OvercomingLimitsLogic.route, false)) {
@@ -9805,9 +9861,10 @@ fun AppNavigation() {
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
                             onNavigateBack = {
-                                if (!navController.popBackStack()) {
-                                    navController.navigate(Screen.AnotherWayToCount.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.OvercomingLimitsIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             onNavigatePrev = {
                                 if (!navController.popBackStack(Screen.OvercomingLimitsLastFoot.route, false)) {
@@ -10329,9 +10386,10 @@ fun AppNavigation() {
                     composable(Screen.LargeNumbersWriting.route) {
                         LargeNumbersWritingScreen(
                             onNavigateBack = {
-                                if (!navController.popBackStack(Screen.LargeNumbersWritingIntro.route, false)) {
-                                    navController.navigate(Screen.LargeNumbersWritingIntro.route) { launchSingleTop = true }
-                                }
+                                navController.popBackBeforeClass(
+                                    Screen.LargeNumbersWritingIntro.route,
+                                    fallback = Screen.AnotherWayToCount.route
+                                )
                             },
                             currentScore = counter,
                             onScoreChanged = { newScore -> counter = newScore },
@@ -13333,6 +13391,22 @@ private fun NavController.popBackToOrigin(vararg origins: String, fallback: Stri
     origins.forEach { origin ->
         if (popBackStack(origin, false)) return
     }
+    navigate(fallback) {
+        popUpTo(0) { inclusive = true }
+        launchSingleTop = true
+    }
+}
+
+/**
+ * Leaves the whole class from any of its screens: pops [firstRoute] (the
+ * class's first screen) inclusive, so the user lands on the screen with the
+ * circular class buttons that opened it (its hub or Latest Addition), never on
+ * the previous screen of the class. When the class's first screen is not on
+ * the back stack (e.g. the app resumed on an inner screen), it opens [fallback].
+ */
+private fun NavController.popBackBeforeClass(firstRoute: String, fallback: String) {
+    val classOpen = runCatching { getBackStackEntry(firstRoute) }.isSuccess
+    if (classOpen && popBackStack(firstRoute, true) && currentBackStackEntry != null) return
     navigate(fallback) {
         popUpTo(0) { inclusive = true }
         launchSingleTop = true
