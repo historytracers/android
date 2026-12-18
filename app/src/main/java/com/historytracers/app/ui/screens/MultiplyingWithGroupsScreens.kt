@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.BackArrowIcon
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -146,7 +147,7 @@ fun MultiplyingWithGroupsRulesScreen(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -178,7 +179,7 @@ fun MultiplyingWithGroupsRulesScreen(
             }
 
             MultiplyingWithGroupsSourcesMenu(
-                modifier = Modifier.align(Alignment.BottomStart)
+                modifier = Modifier.lessonFooter(Alignment.BottomStart)
             )
         }
     }
@@ -314,7 +315,7 @@ fun MultiplyingWithGroupsGameScreen(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -420,7 +421,7 @@ fun MultiplyingWithGroupsGameScreen(
             }
 
             MultiplyingWithGroupsSourcesMenu(
-                modifier = Modifier.align(Alignment.BottomStart)
+                modifier = Modifier.lessonFooter(Alignment.BottomStart)
             )
         }
     }

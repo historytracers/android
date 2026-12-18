@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.BackArrowIcon
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -371,11 +372,7 @@ private fun YupanaMovementContent(
             )
         }
     ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
+        LessonFrame(modifier = Modifier.padding(padding)) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -661,7 +658,7 @@ private fun YupanaMovementContent(
 
             Box(
                 modifier = Modifier
-                    .align(Alignment.BottomStart)
+                    .lessonFooter(Alignment.BottomStart)
                     .padding(bottom = 8.dp, start = 8.dp)
             ) {
                 Column(

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.BackArrowIcon
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -275,7 +276,7 @@ private fun ReturningWithAbacusContent(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    LessonFrame {
         Column(modifier = Modifier.fillMaxSize()) {
             Surface(
                 tonalElevation = 3.dp,
@@ -422,7 +423,7 @@ private fun ReturningWithAbacusContent(
                 text = rwaSmileEmoji(node.smile),
                 fontSize = 40.sp,
                 modifier = Modifier
-                    .align(Alignment.BottomEnd)
+                    .lessonFooter(Alignment.BottomEnd)
                     .padding(bottom = 8.dp, end = 8.dp)
             )
         }
@@ -430,7 +431,7 @@ private fun ReturningWithAbacusContent(
         content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
             ReturningWithAbacusSourcesMenu(
                 sources = sources,
-                modifier = Modifier.align(Alignment.BottomStart)
+                modifier = Modifier.lessonFooter(Alignment.BottomStart)
             )
         }
     }

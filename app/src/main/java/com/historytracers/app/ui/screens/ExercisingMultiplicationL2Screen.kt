@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.BackArrowIcon
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -133,7 +134,6 @@ fun ExercisingMultiplicationL2Screen(
     var showMainTextSubmenu by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val localDensity = LocalDensity.current
-    var sourcesHeight by remember { mutableStateOf(56.dp) }
     val handUpDownProgress = remember { Animatable(0f) }
     val clapProgress = remember { Animatable(0f) }
 
@@ -203,7 +203,7 @@ fun ExercisingMultiplicationL2Screen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    LessonFrame {
         Column(modifier = Modifier.fillMaxSize()) {
         Surface(
             tonalElevation = 3.dp,
@@ -467,7 +467,6 @@ fun ExercisingMultiplicationL2Screen(
             }
 
             // Room for the Sources menu (measured: it grows with the font scale).
-            Spacer(Modifier.height(sourcesHeight))
         }
         }
         }
@@ -488,8 +487,7 @@ fun ExercisingMultiplicationL2Screen(
 
         Box(
             modifier = Modifier
-                .align(Alignment.BottomStart)
-                .onSizeChanged { sourcesHeight = with(localDensity) { it.height.toDp() } }
+                .lessonFooter(Alignment.BottomStart)
                 .padding(bottom = 8.dp, start = 8.dp)
         ) {
             val uriHandler = LocalUriHandler.current

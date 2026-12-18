@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.BackArrowIcon
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -299,7 +300,7 @@ fun PracticingMultiplicationYupanaScreen(
 
     LaunchedEffect(Unit) { setupExercise() }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    LessonFrame {
         Column(modifier = Modifier.fillMaxSize()) {
             Surface(tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), horizontalArrangement = Arrangement.Start, verticalAlignment = Alignment.CenterVertically) {
@@ -409,7 +410,7 @@ fun PracticingMultiplicationYupanaScreen(
             }
         }
         if (!finalCongratsShown) {
-            Box(modifier = Modifier.align(Alignment.BottomStart).padding(bottom = 8.dp, start = 8.dp)) {
+            Box(modifier = Modifier.lessonFooter(Alignment.BottomStart).padding(bottom = 8.dp, start = 8.dp)) {
                 val uriHandler = LocalUriHandler.current; val ctx = LocalContext.current
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { showSourcesMenu = true }.padding(8.dp)) {
                     Icon(Icons.Filled.Book, contentDescription = null, modifier = Modifier.size(32.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)

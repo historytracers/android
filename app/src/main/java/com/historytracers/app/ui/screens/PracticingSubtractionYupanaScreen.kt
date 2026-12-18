@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.BackArrowIcon
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -453,7 +454,7 @@ fun PracticingSubtractionYupanaScreen(
 
     LaunchedEffect(Unit) { startExercise() }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    LessonFrame {
         Column(modifier = Modifier.fillMaxSize()) {
             Surface(tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
                 Row(
@@ -632,7 +633,7 @@ fun PracticingSubtractionYupanaScreen(
         }
 
         if (!finalCongratsShown) {
-            Box(modifier = Modifier.align(Alignment.BottomStart).padding(bottom = 8.dp, start = 8.dp)) {
+            Box(modifier = Modifier.lessonFooter(Alignment.BottomStart).padding(bottom = 8.dp, start = 8.dp)) {
                 val uriHandler = LocalUriHandler.current
                 val ctx = LocalContext.current
                 Column(

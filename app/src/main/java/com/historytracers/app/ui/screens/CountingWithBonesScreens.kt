@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.BackArrowIcon
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -100,7 +101,7 @@ fun CountingWithBonesIntroScreen(
         BoneSource(s.common.originalText, ORIGINAL_TEXT_URL)
     )
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    LessonFrame {
         Column(modifier = Modifier.fillMaxSize()) {
             BoneTopBar(
                 title = xs.title,
@@ -163,7 +164,7 @@ fun CountingWithBonesIntroScreen(
 
         BoneSourcesMenu(
             sources = sources,
-            modifier = Modifier.align(Alignment.BottomStart)
+            modifier = Modifier.lessonFooter(Alignment.BottomStart)
         )
     }
 }

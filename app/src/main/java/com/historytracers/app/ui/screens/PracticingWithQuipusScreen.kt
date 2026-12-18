@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.BackArrowIcon
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -491,9 +492,9 @@ fun PracticingWithQuipusScreen(
             }
         }
 
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
             val fontScale = LocalDensity.current.fontScale
-            val compact = maxHeight < 480.dp || fontScale > 1.3f
+            val compact = viewportHeight < 480.dp || fontScale > 1.3f
             Column(
                 modifier = if (compact) {
                     Modifier
@@ -679,7 +680,7 @@ fun PracticingWithQuipusScreen(
             }
 
             PracticingWithQuipusSourcesMenu(
-                modifier = Modifier.align(Alignment.BottomStart)
+                modifier = Modifier.lessonFooter(Alignment.BottomStart)
             )
         }
     }

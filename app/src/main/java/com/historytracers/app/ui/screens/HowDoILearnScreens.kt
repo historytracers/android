@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
 import com.historytracers.app.ui.components.BackArrowIcon
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -208,8 +213,12 @@ private val chartColors = listOf(
     Color(0xFFCC0066)
 )
 
+private val MIN_CHART_SIZE = 120.dp
+private val MAX_CHART_SIZE = 240.dp
+
 @Composable
 private fun MultipleIntelligencesChart(
+    chartSize: Dp,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -218,8 +227,7 @@ private fun MultipleIntelligencesChart(
     ) {
         Canvas(
             modifier = Modifier
-                .widthIn(max = 240.dp)
-                .aspectRatio(1f)
+                .size(chartSize)
         ) {
             val radius = size.minDimension / 2f
             val center = this.center
@@ -364,6 +372,13 @@ private fun HowDoILearnGameContent(
         }
 
         LessonFrame {
+            val density = LocalDensity.current
+            val bodyHeight = viewportHeight
+            // Measured parts of the chart screen: the pie is sized to the room they leave, so the
+            // heading, the pie, the legend and Previous/Next fit without scrolling.
+            var chartHeaderPx by remember { mutableIntStateOf(0) }
+            var chartLegendPx by remember { mutableIntStateOf(0) }
+            var navRowPx by remember { mutableIntStateOf(0) }
             when {
                 game == null && error == null -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -389,13 +404,27 @@ private fun HowDoILearnGameContent(
                 ) {
                     if (contentId == CHART_CONTENT_ID) {
                         val chartTexts = content.text.orEmpty()
-                        chartTexts.take(1).forEach { text ->
-                            if (text.format?.contains("markdown") == true) {
-                                MarkdownText(text = text.text ?: "")
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .onSizeChanged { chartHeaderPx = it.height }
+                        ) {
+                            chartTexts.take(1).forEach { text ->
+                                if (text.format?.contains("markdown") == true) {
+                                    MarkdownText(text = text.text ?: "")
+                                }
                             }
                         }
                         Spacer(Modifier.height(8.dp))
+                        // Fixed room around the pie: page padding (32), spacers (8 + 8 + 24 + 8)
+                        // and the pie's own vertical padding (16).
+                        val measured = with(density) {
+                            (chartHeaderPx + chartLegendPx + navRowPx).toDp()
+                        }
+                        val chartSize = (bodyHeight - measured - 96.dp)
+                            .coerceIn(MIN_CHART_SIZE, MAX_CHART_SIZE)
                         MultipleIntelligencesChart(
+                            chartSize = chartSize,
                             modifier = Modifier.padding(vertical = 8.dp)
                         )
                         Spacer(Modifier.height(8.dp))
@@ -405,7 +434,9 @@ private fun HowDoILearnGameContent(
                             .filter { it.isNotEmpty() }
                         MultipleIntelligencesLegend(
                             labels = labels,
-                            modifier = Modifier.padding(top = 8.dp)
+                            modifier = Modifier
+                                .onSizeChanged { chartLegendPx = it.height }
+                                .padding(top = 8.dp)
                         )
                     } else {
                         content.text?.forEach { text ->
@@ -429,7 +460,7 @@ private fun HowDoILearnGameContent(
                     Spacer(Modifier.height(24.dp))
 
                     Spacer(Modifier.weight(1f))
-                    LessonNavRow {
+                    LessonNavRow(modifier = Modifier.onSizeChanged { navRowPx = it.height }) {
                         if (onNavigatePrev != null) {
                             FilledTonalButton(
                                 onClick = onNavigatePrev,

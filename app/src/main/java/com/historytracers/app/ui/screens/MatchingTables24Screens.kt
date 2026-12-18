@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.BackArrowIcon
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -231,7 +232,7 @@ fun MatchingTables24RulesScreen(
                     text = "${s.common.error}: ${s.common.unsupportedContentType}",
                     modifier = Modifier.padding(16.dp)
                 )
-                else -> Box(modifier = Modifier.fillMaxSize()) {
+                else -> LessonFrame {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -269,7 +270,7 @@ fun MatchingTables24RulesScreen(
                     content.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                         MatchingTables24SourcesMenu(
                             sources = sources,
-                            modifier = Modifier.align(Alignment.BottomStart)
+                            modifier = Modifier.lessonFooter(Alignment.BottomStart)
                         )
                     }
                 }
@@ -445,7 +446,7 @@ fun MatchingTables24GameScreen(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
             when {
                 game == null && error == null -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -662,7 +663,7 @@ fun MatchingTables24GameScreen(
             content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                 MatchingTables24SourcesMenu(
                     sources = sources,
-                    modifier = Modifier.align(Alignment.BottomStart)
+                    modifier = Modifier.lessonFooter(Alignment.BottomStart)
                 )
             }
         }
