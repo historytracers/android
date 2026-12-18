@@ -22,15 +22,15 @@ val EnFirstStepsScreenStrings = FirstStepsScreenStrings(
     building = "Building Game",
     sequenceGameOrders = "Sequence Game (Orders)",
     sequenceGameFamilies = "Sequence Game (Families)",
-    whereAreThey = "Where Are The Numbers?",
-    limitsMinMax = "Limits (min and max)",
+    whereAreThey = "Where Are the Numbers?",
+    limitsMinMax = "Limits (Min and Max)",
     ordersUnits = "Units",
     ordersTens = "Tens",
     ordersMore = "..",
     firstHands = "The First Ones (Hands)",
     firstVoice = "The First Ones (Voice)",
     countingWithBones = "Counting with Bones",
-    weHaveZero = "We Have Zero",
+    weHaveZero = "The Zero",
 )
 
 val PtFirstStepsScreenStrings = FirstStepsScreenStrings(
@@ -45,7 +45,7 @@ val PtFirstStepsScreenStrings = FirstStepsScreenStrings(
     firstHands = "Os primeiros (m\u00e3os)",
     firstVoice = "Os primeiros (voz)",
     countingWithBones = "Contando com ossos",
-    weHaveZero = "Temos zero",
+    weHaveZero = "O zero",
 )
 
 val EsFirstStepsScreenStrings = FirstStepsScreenStrings(
@@ -60,7 +60,7 @@ val EsFirstStepsScreenStrings = FirstStepsScreenStrings(
     firstHands = "Los primeros (manos)",
     firstVoice = "Los primeros (voz)",
     countingWithBones = "Contando con huesos",
-    weHaveZero = "Tenemos cero",
+    weHaveZero = "El cero",
 )
 
 val LocalFirstStepsScreenStrings = staticCompositionLocalOf { EnFirstStepsScreenStrings }

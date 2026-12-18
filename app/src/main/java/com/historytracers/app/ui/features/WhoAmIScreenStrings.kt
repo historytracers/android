@@ -11,19 +11,19 @@ data class WhoAmIScreenStrings(
 
 val EnWhoAmIScreenStrings = WhoAmIScreenStrings(
     learningInLayers = "Learning in Layers",
-    howDoILearn = "How Do I Learn?",
+    howDoILearn = "How Do We Learn?",
     sunTzuAndLearning = "Sun Tzu and Learning",
 )
 
 val PtWhoAmIScreenStrings = WhoAmIScreenStrings(
     learningInLayers = "Aprendendo em camadas",
-    howDoILearn = "Como eu aprendo?",
+    howDoILearn = "Como aprendemos?",
     sunTzuAndLearning = "Sun Tzu e a aprendizagem",
 )
 
 val EsWhoAmIScreenStrings = WhoAmIScreenStrings(
     learningInLayers = "Aprendiendo en capas",
-    howDoILearn = "\u00bfC\u00f3mo aprendo?",
+    howDoILearn = "\u00bfC\u00f3mo aprendemos?",
     sunTzuAndLearning = "Sun Tzu y el aprendizaje",
 )
 

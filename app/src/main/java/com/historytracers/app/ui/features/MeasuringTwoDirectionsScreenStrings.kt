@@ -18,7 +18,7 @@ data class MeasuringTwoDirectionsScreenStrings(
 )
 
 val EnMeasuringTwoDirectionsScreenStrings = MeasuringTwoDirectionsScreenStrings(
-    title = "Measuring in two directions",
+    title = "Measuring in Two Directions",
     wrongAnswerMessage = "This is not the expected answer. But you have learned something new, so we are going to reward you with 1 point in your score.",
     scoreDoubledMessage = "Great! Because you answered correctly, your score for this screen will be doubled. Keep paying attention and learning!",
     labelOne = "1",

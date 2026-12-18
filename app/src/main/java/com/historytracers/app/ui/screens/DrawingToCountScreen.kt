@@ -114,7 +114,7 @@ fun DrawingToCountScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(ys.handsOnYupana) },
+                title = { Text(xs.title) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         BackArrowIcon()

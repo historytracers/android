@@ -29,7 +29,6 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
-import com.historytracers.app.ui.features.practicingAdditionStringsForLanguage
 import com.historytracers.app.ui.features.yupanaScreenStringsForLanguage
 import com.historytracers.app.ui.features.yupanaSharedStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
@@ -58,7 +57,6 @@ fun YupanaScreen(
     val s = LocalUiStrings.current
     val xs = yupanaScreenStringsForLanguage(LocalAppLanguage.current)
     val ys = yupanaSharedStringsForLanguage(LocalAppLanguage.current)
-    val pas = practicingAdditionStringsForLanguage(LocalAppLanguage.current)
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
     val completedSections by preferences.completedYupanaSections.collectAsState(initial = emptySet())
@@ -209,7 +207,7 @@ fun YupanaScreen(
                 Spacer(Modifier.height(24.dp))
 
                 Text(
-                    text = pas.practicingAddition,
+                    text = xs.practicingAdditionYupana,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Normal,
                     textAlign = TextAlign.Center,

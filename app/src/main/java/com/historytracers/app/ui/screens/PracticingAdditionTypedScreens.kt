@@ -196,7 +196,7 @@ fun PracticingAdditionTypedIntroScreen(
                     BackArrowIcon()
                 }
                 AutoSizeTitleText(
-                    text = xs.introTitle,
+                    text = xs.title,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
                 )
                 ScreenAudioButton(

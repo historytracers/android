@@ -304,7 +304,7 @@ fun PracticingMultiplicationYupanaScreen(
             Surface(tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), horizontalArrangement = Arrangement.Start, verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onNavigateBack) { BackArrowIcon() }
-                    Text(text = ys.multiplyingWithYupana, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 8.dp).weight(1f))
+                    Text(text = xs.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 8.dp).weight(1f))
                     ScreenAudioButton(
                         lessonId = MULTIPLYING_YUPANA_SMARTPHONE_FILE,
                         contentId = MULTIPLYING_YUPANA_CONTENT_ID

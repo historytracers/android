@@ -16,26 +16,26 @@ val EnMeasuringScreenStrings = MeasuringScreenStrings(
     compareExpression = "15 < 16",
     biggerOrSmaller = "Bigger or Smaller",
     compareSymbols = "> <",
-    greaterOrSmallerGame = "Greater or smaller (The Game)",
-    measuringOneDirection = "Measuring in one direction",
-    measuringTwoDirections = "Measuring in two directions",
+    greaterOrSmallerGame = "Greater or Smaller (The Game)",
+    measuringOneDirection = "Measuring in One Direction",
+    measuringTwoDirections = "Measuring in Two Directions",
 )
 
 val PtMeasuringScreenStrings = MeasuringScreenStrings(
     compareExpression = "15 < 16",
     biggerOrSmaller = "Maior ou Menor",
     compareSymbols = "> <",
-    greaterOrSmallerGame = "Maior ou menor (O Jogo)",
-    measuringOneDirection = "Medindo em uma dire\u00e7\u00e3o",
-    measuringTwoDirections = "Medindo em duas dire\u00e7\u00f5es",
+    greaterOrSmallerGame = "Maior ou Menor (O Jogo)",
+    measuringOneDirection = "Medindo em uma direção",
+    measuringTwoDirections = "Medindo em duas direções",
 )
 
 val EsMeasuringScreenStrings = MeasuringScreenStrings(
     compareExpression = "15 < 16",
     biggerOrSmaller = "Mayor o Menor",
     compareSymbols = "> <",
-    greaterOrSmallerGame = "Mayor o menor (El Juego)",
-    measuringOneDirection = "Midiendo en una direcci\u00f3n",
+    greaterOrSmallerGame = "Mayor o Menor (El Juego)",
+    measuringOneDirection = "Midiendo en una dirección",
     measuringTwoDirections = "Midiendo en dos direcciones",
 )
 
