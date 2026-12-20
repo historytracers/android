@@ -2,6 +2,10 @@
 package com.historytracers.app.ui.screens
 
 import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.AbacusFit
+import com.historytracers.app.ui.components.rememberAbacusFit
+import com.historytracers.app.ui.components.abacusContent
+import androidx.compose.ui.layout.onSizeChanged
 import com.historytracers.app.ui.components.BackArrowIcon
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -35,6 +39,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.historytracers.app.data.ContentRepository
 import com.historytracers.app.data.ContentResult
 import com.historytracers.app.data.UserPreferences
@@ -201,9 +206,11 @@ fun SequenceGameFamiliesScreen(
 
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val viewportHeight = maxHeight
-                // The number boxes shrink on short screens so the intro and the board
-                // fit together without scrolling on ordinary phones.
-                val boxSize = (viewportHeight * 0.11f).coerceIn(64.dp, 88.dp)
+                // The number boxes are the flexible part: they take the height the rest of the
+                // page leaves free (up to 88 dp), so the intro, the arrows and the New Game /
+                // Next Level buttons fit above the Sources menu without scrolling.
+                val boardFit = rememberAbacusFit(viewportHeight, minAbacusHeight = 48.dp)
+                val boxSize = minOf(88.dp, boardFit.maxAbacusHeight)
                 // One page: the intro is always shown whole and the board comes after
                 // it. When both fit, nothing scrolls and the board rests above the
                 // Sources menu; when they do not, the whole page scrolls instead of
@@ -213,6 +220,7 @@ fun SequenceGameFamiliesScreen(
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                         .heightIn(min = viewportHeight)
+                        .abacusContent(boardFit)
                         .padding(top = 8.dp, bottom = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -230,6 +238,7 @@ fun SequenceGameFamiliesScreen(
                         feedbackMessage = feedbackMessage,
                         isFeedbackPositive = isFeedbackPositive,
                         boxSize = boxSize,
+                        boxFit = boardFit,
                         onAdjustGuess = { adjustGuess(it) },
                         onNewGame = { startRound() },
                         onNextLevel = { toggleLevel() }
@@ -343,6 +352,7 @@ private fun FamiliesGameBoard(
     feedbackMessage: String,
     isFeedbackPositive: Boolean,
     boxSize: androidx.compose.ui.unit.Dp,
+    boxFit: AbacusFit,
     onAdjustGuess: (Int) -> Unit,
     onNewGame: () -> Unit,
     onNextLevel: () -> Unit,
@@ -350,6 +360,8 @@ private fun FamiliesGameBoard(
 ) {
     val s = LocalUiStrings.current
     val xs = sequenceGameFamiliesScreenStringsForLanguage(LocalAppLanguage.current)
+    // A fixed size: tying it to the boxes would change the space the boxes are sized from.
+    val arrowSize = 52.dp
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -365,7 +377,8 @@ private fun FamiliesGameBoard(
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.onSizeChanged { boxFit.abacusPx = it.height }
         ) {
             for (i in 0..2) {
                 val isMissing = i == missingIndex
@@ -386,6 +399,7 @@ private fun FamiliesGameBoard(
                     Text(
                         text = if (isMissing) (guess?.toString() ?: "?") else "${sequence[i]}",
                         style = MaterialTheme.typography.displayLarge,
+                        fontSize = (boxSize.value * 0.62f).sp,
                         fontWeight = FontWeight.Bold,
                         color = if (isMissing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                     )
@@ -393,7 +407,7 @@ private fun FamiliesGameBoard(
             }
         }
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
 
         Text(
             text = "${s.common.number} ${guess?.toString() ?: "?"}",
@@ -402,7 +416,7 @@ private fun FamiliesGameBoard(
             color = MaterialTheme.colorScheme.primary
         )
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(6.dp))
 
         // The arrows and the feedback message share one slot that is always as tall
         // as the largest of them, so a message never makes the board grow and cover
@@ -419,7 +433,7 @@ private fun FamiliesGameBoard(
                 FilledIconButton(
                     onClick = { onAdjustGuess(-1) },
                     enabled = !completed && (guess == null || guess > rangeMin),
-                    modifier = Modifier.size(64.dp),
+                    modifier = Modifier.size(arrowSize),
                     shape = CircleShape,
                     colors = IconButtonDefaults.filledIconButtonColors(
                         containerColor = ButtonYellow,
@@ -435,7 +449,7 @@ private fun FamiliesGameBoard(
                 FilledIconButton(
                     onClick = { onAdjustGuess(1) },
                     enabled = !completed && (guess == null || guess < rangeMax),
-                    modifier = Modifier.size(64.dp),
+                    modifier = Modifier.size(arrowSize),
                     shape = CircleShape,
                     colors = IconButtonDefaults.filledIconButtonColors(
                         containerColor = ButtonYellow,
@@ -462,7 +476,7 @@ private fun FamiliesGameBoard(
             }
         }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(6.dp))
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),

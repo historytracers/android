@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import com.historytracers.app.data.ContentRepository
 import com.historytracers.app.data.ContentResult
 import com.historytracers.app.data.UserPreferences
@@ -47,8 +48,14 @@ import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.features.practicingSubtractionScreenStringsForLanguage
 import kotlin.random.Random
 import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.rememberAbacusFit
+import com.historytracers.app.ui.components.abacusContent
+import androidx.compose.ui.layout.onSizeChanged
+import com.historytracers.app.ui.components.ReservedSlot
 import com.historytracers.app.ui.components.LessonFooterSpacer
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 
 private const val SUB_SMARTPHONE_FILE = "8bd1066b-e02b-46bf-96a0-527b2a037889"
 private const val SUB_CONTENT_ID = "da5625b3-e086-4c94-b583-34b189a07855"
@@ -214,11 +221,11 @@ private fun subOrderName(column: Int): String {
 }
 
 @Composable
-private fun RowScope.SubTextCell(text: String, active: Boolean, struck: Boolean = false) {
+private fun RowScope.SubTextCell(text: String, active: Boolean, struck: Boolean = false, height: Dp = 36.dp) {
     Box(
         modifier = Modifier
             .weight(1f)
-            .height(42.dp)
+            .height(height)
             .then(
                 if (active) Modifier.background(SubActiveCell, RoundedCornerShape(4.dp))
                 else Modifier
@@ -237,11 +244,11 @@ private fun RowScope.SubTextCell(text: String, active: Boolean, struck: Boolean 
 }
 
 @Composable
-private fun RowScope.SubOpCell(text: String) {
+private fun RowScope.SubOpCell(text: String, height: Dp = 36.dp) {
     Box(
         modifier = Modifier
             .width(24.dp)
-            .height(42.dp),
+            .height(height),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -255,34 +262,37 @@ private fun RowScope.SubOpCell(text: String) {
 }
 
 @Composable
-private fun SubBoard(state: SubState) {
+private fun SubBoard(state: SubState, rowHeight: Dp = 36.dp) {
     Column(modifier = Modifier.fillMaxWidth()) {
         // Regrouped minuend, written above the original digits.
         Row(Modifier.fillMaxWidth()) {
-            SubOpCell("")
+            SubOpCell("", rowHeight)
             for (order in SUB_DIGITS downTo 0) {
                 SubTextCell(
                     text = state.regroup[order]?.toString() ?: "",
-                    active = order == state.column
+                    active = order == state.column,
+                    height = rowHeight
                 )
             }
         }
         Row(Modifier.fillMaxWidth()) {
-            SubOpCell("")
+            SubOpCell("", rowHeight)
             for (order in SUB_DIGITS downTo 0) {
                 SubTextCell(
                     text = if (order < SUB_DIGITS) state.topDigits[order].toString() else "",
                     active = order == state.column,
-                    struck = state.regroup.containsKey(order)
+                    struck = state.regroup.containsKey(order),
+                    height = rowHeight
                 )
             }
         }
         Row(Modifier.fillMaxWidth()) {
-            SubOpCell("-")
+            SubOpCell("-", rowHeight)
             for (order in SUB_DIGITS downTo 0) {
                 SubTextCell(
                     text = if (order < SUB_DIGITS) state.bottomDigits[order].toString() else "",
-                    active = order == state.column
+                    active = order == state.column,
+                    height = rowHeight
                 )
             }
         }
@@ -296,14 +306,14 @@ private fun SubBoard(state: SubState) {
             )
         }
         Row(Modifier.fillMaxWidth()) {
-            SubOpCell("")
+            SubOpCell("", rowHeight)
             for (order in SUB_DIGITS downTo 0) {
                 val result = when {
                     state.results[order] != null -> state.results[order].toString()
                     order == state.column && state.started -> state.liveResult.toString()
                     else -> ""
                 }
-                SubTextCell(text = result, active = order == state.column)
+                SubTextCell(text = result, active = order == state.column, height = rowHeight)
             }
         }
     }
@@ -315,14 +325,15 @@ private fun SubSquare(
     removed: Int,
     bottomDigit: Int,
     inTen: Boolean,
-    alwaysBase: Boolean
+    alwaysBase: Boolean,
+    size: Dp = 24.dp
 ) {
     val isRemoved = !alwaysBase && index < removed
     val isComplement = inTen && index >= bottomDigit
 
     Box(
         modifier = Modifier
-            .size(24.dp)
+            .size(size)
             .background(
                 if (isRemoved) SubRemovedSquare else SubBaseSquare,
                 RoundedCornerShape(4.dp)
@@ -367,8 +378,14 @@ private fun SubColumnSquares(state: SubState) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(2.dp))
 
+        // All the squares stay on one line: they get smaller instead of wrapping onto a
+        // second line that would push the equation and its note off the screen.
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val gaps = if (state.borrowed) 9 * 2 + 6 + (state.base - 10) * 4 + 4 else (state.base - 1) * 4
+            val squareSize = ((maxWidth - 32.dp - gaps.dp) / state.base.coerceAtLeast(1))
+                .coerceIn(12.dp, 24.dp)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -398,7 +415,8 @@ private fun SubColumnSquares(state: SubState) {
                             removed = state.removed,
                             bottomDigit = state.bottomDigit,
                             inTen = true,
-                            alwaysBase = false
+                            alwaysBase = false,
+                            size = squareSize
                         )
                     }
                 }
@@ -408,7 +426,8 @@ private fun SubColumnSquares(state: SubState) {
                         removed = state.removed,
                         bottomDigit = state.bottomDigit,
                         inTen = false,
-                        alwaysBase = true
+                        alwaysBase = true,
+                        size = squareSize
                     )
                 }
             } else {
@@ -418,13 +437,15 @@ private fun SubColumnSquares(state: SubState) {
                         removed = state.removed,
                         bottomDigit = state.bottomDigit,
                         inTen = false,
-                        alwaysBase = false
+                        alwaysBase = false,
+                        size = squareSize
                     )
                 }
             }
         }
+        }
 
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(2.dp))
 
         Text(
             text = "${state.base} - ${state.removed} = ${state.base - state.removed}",
@@ -432,7 +453,7 @@ private fun SubColumnSquares(state: SubState) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(2.dp))
 
         Text(
             text = note,
@@ -545,15 +566,19 @@ fun PracticingSubtractionScreen(
         }
 
         LessonFrame {
+            // The board rows are the flexible part: they get shorter (down to 28 dp) when the page
+            // is tall, so the squares, their note and the arrows stay on screen.
+            val boardFit = rememberAbacusFit(viewportHeight, minAbacusHeight = 28.dp * 4 + 2.dp)
+            val rowHeight = ((boardFit.maxAbacusHeight - 2.dp) / 4).coerceIn(28.dp, 36.dp)
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(lessonScrollState)
                     .heightIn(min = viewportHeight)
-                    .padding(16.dp),
+                    .abacusContent(boardFit)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Spacer(Modifier.height(8.dp))
 
                 val instruction = instructionText
                 if (instruction != null) {
@@ -568,7 +593,7 @@ fun PracticingSubtractionScreen(
                     )
                 }
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(6.dp))
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (order in 0 until SUB_DIGITS) {
@@ -596,104 +621,118 @@ fun PracticingSubtractionScreen(
                     }
                 }
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(6.dp))
 
-                Text(
-                    text = question,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 8.dp)
-                )
-
-                if (note.isNotEmpty()) {
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = note,
-                        style = MaterialTheme.typography.bodySmall,
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 8.dp)
-                    )
+                // Once the column is answered the step question no longer applies, so the
+                // explanation takes its place instead of pushing the button below the board.
+                val explanationShown = state.answered && !lastColumnDone
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    ReservedSlot(visible = !explanationShown, modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = question,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 8.dp)
+                        )
+        
+                        if (note.isNotEmpty()) {
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                text = note,
+                                style = MaterialTheme.typography.bodySmall,
+                                textAlign = TextAlign.Center,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 8.dp)
+                            )
+                        }
+                    }
+                    if (explanationShown) {
+                        Text(
+                            text = feedback,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            color = SubGreenDark,
+                            modifier = Modifier.padding(horizontal = 8.dp)
+                        )
+                    }
                 }
 
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(6.dp))
 
                 Surface(
                     shape = RoundedCornerShape(16.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier.fillMaxWidth()
+                        .onSizeChanged { boardFit.abacusPx = it.height }
                 ) {
-                    SubBoard(state = state)
+                    SubBoard(state = state, rowHeight = rowHeight)
                 }
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(6.dp))
 
                 SubColumnSquares(state = state)
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(8.dp))
 
-                if (!state.answered) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        FilledTonalButton(
-                            onClick = { state = state.change(-1) },
-                            shape = RoundedCornerShape(24.dp),
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = SubGreen,
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Icon(
-                                Icons.Filled.KeyboardArrowUp,
-                                contentDescription = xs.returnSquare,
-                                modifier = Modifier.size(28.dp)
-                            )
-                        }
-                        FilledTonalButton(
-                            onClick = { state = state.change(1) },
-                            shape = RoundedCornerShape(24.dp),
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = SubGreen,
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Icon(
-                                Icons.Filled.KeyboardArrowDown,
-                                contentDescription = xs.removeSquare,
-                                modifier = Modifier.size(28.dp)
-                            )
+                // The arrows and the feedback share one slot: once the column is answered the
+                // arrows no longer apply, so the explanation and the next-column button take
+                // their place instead of growing the page below them.
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    ReservedSlot(visible = !state.answered) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            FilledTonalButton(
+                                onClick = { state = state.change(-1) },
+                                shape = RoundedCornerShape(24.dp),
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = SubGreen,
+                                    contentColor = Color.White
+                                )
+                            ) {
+                                Icon(
+                                    Icons.Filled.KeyboardArrowUp,
+                                    contentDescription = xs.returnSquare,
+                                    modifier = Modifier.size(28.dp)
+                                )
+                            }
+                            FilledTonalButton(
+                                onClick = { state = state.change(1) },
+                                shape = RoundedCornerShape(24.dp),
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = SubGreen,
+                                    contentColor = Color.White
+                                )
+                            ) {
+                                Icon(
+                                    Icons.Filled.KeyboardArrowDown,
+                                    contentDescription = xs.removeSquare,
+                                    modifier = Modifier.size(28.dp)
+                                )
+                            }
                         }
                     }
-                }
-
-                if (feedback.isNotEmpty() && !lastColumnDone) {
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        text = feedback,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                        color = SubGreenDark,
-                        modifier = Modifier.padding(horizontal = 8.dp)
-                    )
-                }
-
-                if (state.answered) {
-                    Spacer(Modifier.height(12.dp))
-                    FilledTonalButton(
-                        onClick = { state = state.next() },
-                        shape = RoundedCornerShape(24.dp),
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = SubGreen,
-                            contentColor = Color.White
-                        )
-                    ) {
-                        Text(
-                            text = if (lastColumnDone) xs.newProblem else xs.nextColumn,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 8.dp)
-                        )
+                    if (state.answered) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            FilledTonalButton(
+                                onClick = { state = state.next() },
+                                shape = RoundedCornerShape(24.dp),
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = SubGreen,
+                                    contentColor = Color.White
+                                )
+                            ) {
+                                Text(
+                                    text = if (lastColumnDone) xs.newProblem else xs.nextColumn,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 8.dp)
+                                )
+                            }
+                        }
                     }
                 }
 

@@ -264,6 +264,7 @@ private fun CalculationCard(
 private fun TimesTableCard(
     set: ResultSet,
     xs: TheResultIsScreenStrings,
+    fit: AbacusFit,
     modifier: Modifier = Modifier
 ) {
     val m = set.multiple
@@ -273,6 +274,9 @@ private fun TimesTableCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
+            // Like the calculation card, the table takes only the height the page leaves free.
+            .height(minOf(TABLE_NATURAL_HEIGHT, fit.maxAbacusHeight))
+            .onSizeChanged { fit.abacusPx = it.height }
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
@@ -289,6 +293,8 @@ private fun TimesTableCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .weight(1f)
+                        .heightIn(max = 36.dp)
                         .padding(vertical = 3.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -309,7 +315,7 @@ private fun TimesTableCell(
 ) {
     Box(
         modifier = modifier
-            .height(30.dp)
+            .fillMaxHeight()
             .background(NumCellBg, RoundedCornerShape(6.dp))
             .border(1.dp, CellBorder, RoundedCornerShape(6.dp)),
         contentAlignment = Alignment.Center
@@ -451,7 +457,7 @@ fun TheResultIsScreen(
                         fit = boardFit
                     )
                 } else {
-                    TimesTableCard(set = set, xs = xs)
+                    TimesTableCard(set = set, xs = xs, fit = boardFit)
                 }
 
                 Spacer(Modifier.height(12.dp))
@@ -590,3 +596,6 @@ fun TheResultIsScreen(
 
 /** Natural height of the calculation card: three 88 dp rows, two 8 dp gaps and 12 dp padding. */
 private val CARD_NATURAL_HEIGHT = 88.dp * 3 + 8.dp * 2 + 24.dp
+
+/** Natural height of the times-table card: title, gap, five 36 dp rows and 12 dp padding. */
+private val TABLE_NATURAL_HEIGHT = 28.dp + 10.dp + 36.dp * 5 + 24.dp
