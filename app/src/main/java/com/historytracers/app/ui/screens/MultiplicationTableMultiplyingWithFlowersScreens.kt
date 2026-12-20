@@ -361,7 +361,7 @@ private fun MultiplicationTableMultiplyingWithFlowersGameContent(
                     modifier = Modifier
                         .fillMaxSize()
                         .then(
-                            if (showTable) Modifier.verticalScroll(rememberScrollState()).abacusContent(tableFit)
+                            if (showTable) Modifier.verticalScroll(lessonScrollState).abacusContent(tableFit)
                             else if (fitsOnScreen) Modifier.heightIn(min = viewportHeight)
                             else Modifier.verticalScroll(rememberScrollState()).heightIn(min = viewportHeight)
                         )

@@ -337,7 +337,7 @@ private fun DrawingAndCoutingGameContent(
                 else -> Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(lessonScrollState)
                         .heightIn(min = viewportHeight)
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally

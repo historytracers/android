@@ -47,6 +47,7 @@ import com.historytracers.app.ui.features.hubTitleStringsForLanguage
 import com.historytracers.app.ui.features.practicingAdditionTypedScreenStringsForLanguage
 import kotlin.random.Random
 import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonNavRow
 import com.historytracers.app.ui.components.LessonFooterSpacer
 import androidx.compose.foundation.layout.heightIn
 
@@ -210,7 +211,7 @@ fun PracticingAdditionTypedIntroScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(lessonScrollState)
                     .heightIn(min = viewportHeight),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -258,21 +259,23 @@ fun PracticingAdditionTypedIntroScreen(
                 // Free space goes above the button, so it always sits at the bottom.
                 Spacer(Modifier.weight(1f))
 
-                FilledTonalButton(
-                    onClick = onNavigateNext,
-                    shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = TypedGreen,
-                        contentColor = Color.White
-                    )
-                ) {
-                    Text(xs.start, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.width(6.dp))
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
+                LessonNavRow {
+                    FilledTonalButton(
+                        onClick = onNavigateNext,
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = TypedGreen,
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Text(xs.start, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(6.dp))
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
 
                 LessonFooterSpacer()

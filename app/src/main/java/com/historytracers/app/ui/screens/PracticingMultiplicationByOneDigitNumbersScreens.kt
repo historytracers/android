@@ -2,6 +2,7 @@
 package com.historytracers.app.ui.screens
 
 import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonNavRow
 import com.historytracers.app.ui.components.LessonFooterSpacer
 import com.historytracers.app.ui.components.BackArrowIcon
 import android.content.ClipData
@@ -239,7 +240,7 @@ fun PracticingMultiplicationByOneDigitNumbersRulesScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
+                            .verticalScroll(lessonScrollState)
                             .heightIn(min = viewportHeight)
                             .padding(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
@@ -253,20 +254,22 @@ fun PracticingMultiplicationByOneDigitNumbersRulesScreen(
                         Spacer(Modifier.height(16.dp))
 
                         Spacer(Modifier.weight(1f))
-                        FilledTonalButton(
-                            onClick = onNavigateNext,
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = Color(0xFF4CAF50),
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Text(s.common.next, fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.width(8.dp))
-                            Icon(
-                                Icons.AutoMirrored.Filled.ArrowForward,
-                                contentDescription = null,
-                                modifier = Modifier.size(24.dp)
-                            )
+                        LessonNavRow {
+                            FilledTonalButton(
+                                onClick = onNavigateNext,
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = Color(0xFF4CAF50),
+                                    contentColor = Color.White
+                                )
+                            ) {
+                                Text(s.common.next, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.width(8.dp))
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowForward,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
                         }
 
                         LessonFooterSpacer()

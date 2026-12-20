@@ -339,7 +339,7 @@ private fun MultiplicationTableMyBodyGameContent(
                     modifier = Modifier
                         .fillMaxSize()
                         .then(
-                            if (wantsVisualizer) Modifier.verticalScroll(rememberScrollState()).abacusContent(tableFit)
+                            if (wantsVisualizer) Modifier.verticalScroll(lessonScrollState).abacusContent(tableFit)
                             else if (fitsOnScreen) Modifier.heightIn(min = viewportHeight)
                             else Modifier.verticalScroll(rememberScrollState()).heightIn(min = viewportHeight)
                         )

@@ -2,6 +2,7 @@
 package com.historytracers.app.ui.screens
 
 import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonNavRow
 import androidx.compose.foundation.layout.heightIn
 import com.historytracers.app.ui.components.LessonFooterSpacer
 import com.historytracers.app.ui.components.BackArrowIcon
@@ -153,7 +154,7 @@ fun MultiplyingWithGroupsRulesScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(lessonScrollState)
                     .heightIn(min = viewportHeight)
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -163,6 +164,7 @@ fun MultiplyingWithGroupsRulesScreen(
                 Spacer(Modifier.height(24.dp))
 
                 Spacer(Modifier.weight(1f))
+                LessonNavRow {
                 FilledTonalButton(
                     onClick = onNavigateNext,
                     colors = ButtonDefaults.filledTonalButtonColors(
@@ -177,6 +179,7 @@ fun MultiplyingWithGroupsRulesScreen(
                         contentDescription = null,
                         modifier = Modifier.size(24.dp)
                     )
+                }
                 }
 
                 LessonFooterSpacer()

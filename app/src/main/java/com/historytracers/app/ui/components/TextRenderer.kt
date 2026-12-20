@@ -66,7 +66,7 @@ private fun HtmlWithImages(text: String, imgDesc: String?) {
             contentDescription = imgDesc,
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = 480.dp)
+                .lessonImage(480.dp)
                 .padding(vertical = 8.dp),
             contentScale = ContentScale.Fit,
             loading = {

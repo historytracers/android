@@ -12,13 +12,28 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import com.historytracers.app.ui.LocalAppLanguage
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -39,6 +54,61 @@ private fun footerSpaceOf(footerHeights: Map<Alignment, Int>, density: Density):
 
 private val MIN_FOOTER_SPACE = 16.dp
 
+/** Images never shrink below this to make a lesson page fit; past it the page scrolls. */
+private val LESSON_IMAGE_MIN_HEIGHT = 140.dp
+
+/**
+ * Shared height limit for the images of one lesson page. A lesson page whose text and image
+ * are a little taller than the screen would otherwise show Previous/Next cut at the edge of the
+ * body, right above the Sources menu, as if the Sources strip covered them. The images are the
+ * flexible part: they shrink until the page fits (or reach [LESSON_IMAGE_MIN_HEIGHT]).
+ */
+@Stable
+class LessonImageFit internal constructor() {
+    /** Height limit in px for each image, or null while the page fits at the natural size. */
+    internal var capPx by mutableStateOf<Int?>(null)
+
+    /** Current height (px) of every image on the page, keyed by image. */
+    internal val heights = mutableStateMapOf<Any, Int>()
+
+    /** Extra space (px) put above Previous/Next to move them fully below the edge; see [LessonNavRow]. */
+    internal var navPushPx by mutableStateOf(0)
+
+    /** Window y (px) of the top of the body area. */
+    internal var bodyTopPx by mutableStateOf(0f)
+
+    /** Height (px) of the body area. */
+    internal var bodyHeightPx by mutableStateOf(0)
+
+    internal var scrollState: ScrollState? = null
+
+    /** Window top (px, at scroll 0, without the push) and height of the Previous/Next row, -1 when absent. */
+    internal var navTopPx by mutableStateOf(-1)
+    internal var navHeightPx by mutableStateOf(0)
+}
+
+/** Provided by [LessonFrame]; null outside a lesson page. */
+val LocalLessonImageFit = compositionLocalOf<LessonImageFit?> { null }
+
+/**
+ * For an image of a lesson page: limits it to [maxHeight] and to the page's shared limit, and
+ * reports its height to [LessonFrame].
+ */
+@Composable
+fun Modifier.lessonImage(maxHeight: Dp): Modifier {
+    val fit = LocalLessonImageFit.current ?: return this.heightIn(max = maxHeight)
+    val key = remember { Any() }
+    DisposableEffect(fit, key) { onDispose { fit.heights.remove(key) } }
+    val capPx = fit.capPx
+    val limit = if (capPx == null) maxHeight else {
+        val cap = with(LocalDensity.current) { capPx.toDp() }
+        if (cap < maxHeight) cap else maxHeight
+    }
+    return this
+        .onSizeChanged { fit.heights[key] = it.height }
+        .heightIn(max = limit)
+}
+
 /**
  * Scope of [LessonFrame]. The lesson body is laid out in the area **above** the bottom row
  * (Sources menu and smile): that row has its own strip below the body, so text, figures and
@@ -53,7 +123,13 @@ class LessonFrameScope internal constructor(
      */
     val viewportHeight: Dp,
     private val footerHeights: MutableMap<Alignment, Int>,
-    private val density: Density
+    private val density: Density,
+    /**
+     * Scroll state of the page body: pass it to the body's `verticalScroll(...)`. The frame reads
+     * how far the page overflows and shrinks its images ([ResponsiveImage], images of
+     * `TextRenderer`) until Previous/Next fit above the Sources menu (see [LessonImageFit]).
+     */
+    val lessonScrollState: ScrollState
 ) : BoxScope by boxScope {
 
     /** Height of the strip reserved below the body for the Sources menu and the smile. */
@@ -91,9 +167,44 @@ fun LessonFrame(
 ) {
     val footerHeights = remember { mutableStateMapOf<Alignment, Int>() }
     val density = LocalDensity.current
+    val scrollState = rememberScrollState()
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val footerSpace = footerSpaceOf(footerHeights, density)
         val bodyHeight = (maxHeight - footerSpace).coerceAtLeast(0.dp)
+        // A new size or language starts again from the images' natural size.
+        val imageFit = remember(bodyHeight, LocalAppLanguage.current) { LessonImageFit() }
+        imageFit.scrollState = scrollState
+        LaunchedEffect(imageFit) {
+            val minPx = with(density) { LESSON_IMAGE_MIN_HEIGHT.roundToPx() }
+            snapshotFlow { (scrollState.maxValue - imageFit.navPushPx) to imageFit.heights.values.toList() }
+                .collect { (overflow, heights) ->
+                    if (overflow <= 0 || heights.isEmpty()) return@collect
+                    // Take the overflow from the images, shared equally, never below the minimum:
+                    // past that the page scrolls as before.
+                    val target = (heights.max() - (overflow + heights.size - 1) / heights.size)
+                        .coerceAtLeast(minPx)
+                    val current = imageFit.capPx
+                    if (current == null || target < current) imageFit.capPx = target
+                }
+        }
+        LaunchedEffect(imageFit) {
+            val gapPx = with(density) { 16.dp.roundToPx() }
+            val minImagePx = with(density) { LESSON_IMAGE_MIN_HEIGHT.roundToPx() }
+            snapshotFlow {
+                listOf(imageFit.navTopPx - imageFit.bodyTopPx.toInt(), imageFit.navHeightPx, imageFit.bodyHeightPx,
+                    scrollState.maxValue - imageFit.navPushPx,
+                    // 1 while the images can still shrink: they go first.
+                    if (imageFit.heights.values.any { it > minImagePx + 1 }) 1 else 0)
+            }.collect { values ->
+                val (top, height, viewport, overflow, imagesCanShrink) = values
+                if (imageFit.navTopPx < 0 || viewport <= 0) return@collect
+                val bottom = top + height
+                val push = if (imagesCanShrink == 0 && overflow > 0 && top < viewport && bottom > viewport) {
+                    viewport - top + gapPx
+                } else 0
+                if (push != imageFit.navPushPx) imageFit.navPushPx = push
+            }
+        }
         // The body area stops where the Sources/smile strip begins. The footer items are
         // emitted inside it (so screens keep one content lambda) and moved down into the strip
         // by lessonFooter(); nothing clips here, so they stay visible and tappable.
@@ -102,9 +213,15 @@ fun LessonFrame(
                 .align(Alignment.TopStart)
                 .fillMaxWidth()
                 .height(bodyHeight)
+                .onGloballyPositioned {
+                    imageFit.bodyTopPx = it.positionInWindow().y
+                    imageFit.bodyHeightPx = it.size.height
+                }
         ) {
-            val scope = LessonFrameScope(this, bodyHeight, footerHeights, density)
-            scope.content()
+            val scope = LessonFrameScope(this, bodyHeight, footerHeights, density, scrollState)
+            CompositionLocalProvider(LocalLessonImageFit provides imageFit) {
+                scope.content()
+            }
         }
     }
 }
@@ -120,8 +237,24 @@ fun LessonNavRow(
     spacing: Dp = 16.dp,
     content: @Composable () -> Unit
 ) {
+    val fit = LocalLessonImageFit.current
+    // A page that is still too tall once its images reached their minimum (long text, tables
+    // or figures drawn by a WebView) scrolls. If the edge of the body would then fall across
+    // Previous/Next, they would look cut by the Sources strip: move them fully below the edge
+    // instead, so they appear whole once the user scrolls.
+    val pushModifier = if (fit == null) Modifier else {
+        val pushDp = with(LocalDensity.current) { fit.navPushPx.toDp() }
+        Modifier
+            .onGloballyPositioned { coords ->
+                val scroll = fit.scrollState ?: return@onGloballyPositioned
+                // Window top of the row at scroll 0; the push is padding inside it.
+                fit.navTopPx = (coords.positionInWindow().y + scroll.value).toInt()
+                fit.navHeightPx = coords.size.height - fit.navPushPx
+            }
+            .padding(top = pushDp)
+    }
     FlowRow(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.then(pushModifier).fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(spacing, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
