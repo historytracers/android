@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.rememberDropdownFieldWidth
 import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.ReservedMessage
 import com.historytracers.app.ui.components.ScreenBackButton
@@ -110,7 +111,7 @@ private fun generateProblem(table: Int): MultiplicationProblemL2 {
     return MultiplicationProblemL2(top, bottom, top * bottom)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ExercisingMultiplicationL2Screen(
     skinColor: String = "#A5672C",
@@ -368,13 +369,17 @@ fun ExercisingMultiplicationL2Screen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            // Wraps the field under the label when both do not fit (small phones, large fonts),
+            // so the field always keeps the width of its longest option.
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text("${mcs.multiplicationTable}:", style = MaterialTheme.typography.bodySmall)
+                Text("${mcs.multiplicationTable}:", style = MaterialTheme.typography.bodySmall, modifier = Modifier.align(Alignment.CenterVertically))
 
                 var expanded by remember { mutableStateOf(false) }
+                // Wide enough for the longest option ("Randomly" in each language).
+                val tableFieldWidth = rememberDropdownFieldWidth(listOf(bs.randomly), MaterialTheme.typography.bodyMedium)
                 ExposedDropdownMenuBox(
                     expanded = expanded,
                     onExpandedChange = { if (!isPlaying) expanded = !expanded }
@@ -387,7 +392,7 @@ fun ExercisingMultiplicationL2Screen(
                         textStyle = MaterialTheme.typography.bodyMedium,
                         singleLine = true,
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                        modifier = Modifier.menuAnchor().width(120.dp)
+                        modifier = Modifier.menuAnchor().width(tableFieldWidth)
                     )
                     ExposedDropdownMenu(
                         expanded = expanded,
