@@ -699,7 +699,7 @@ fun PracticingAdditionYupanaScreen(
                             else -> advanceToNextRow()
                         }
                     },
-                    enabled = rowCompleted,
+                    enabled = rowCompleted && !finalCongratsShown,
                     shape = RoundedCornerShape(24.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = ButtonYellow,
