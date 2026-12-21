@@ -274,6 +274,14 @@ fun SchyotyWritingScreen(
                     }
                 }
             } else {
+            // On small phones the congratulation is below the visible area: scroll to it.
+            val congratsRequester = remember { BringIntoViewRequester() }
+            LaunchedEffect(showCongrats.value) {
+                if (showCongrats.value) {
+                    withFrameNanos { }
+                    congratsRequester.bringIntoView()
+                }
+            }
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -359,7 +367,10 @@ fun SchyotyWritingScreen(
                     )
                 }
 
-                ReservedSlot(visible = showCongrats.value) {
+                ReservedSlot(
+                    visible = showCongrats.value,
+                    modifier = Modifier.bringIntoViewRequester(congratsRequester)
+                ) {
                     Spacer(Modifier.height(16.dp))
                     Text(
                         text = "\u2705 ${s.common.correct}",

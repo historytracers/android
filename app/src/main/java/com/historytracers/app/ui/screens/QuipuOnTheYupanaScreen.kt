@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.ReservedMessage
+import com.historytracers.app.ui.components.abacusContent
 import com.historytracers.app.ui.components.boardMaxHeight
+import com.historytracers.app.ui.components.rememberAbacusFit
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -63,6 +70,9 @@ private val COL_VALUES = intArrayOf(5, 3, 2, 1)
 private val LEVEL_POSITIONS = intArrayOf(1, 2, 3)
 private val LEVEL_MIN = intArrayOf(1, 10, 100)
 private val LEVEL_MAX = intArrayOf(9, 99, 999)
+private const val QUIPU_RATIO = 1.1f
+// Shorter than this, the nine knots of a digit are hard to count on the three-digit level.
+private val MIN_QUIPU_HEIGHT: Dp = 180.dp
 private const val QUIPU_ON_THE_YUPANA_FILE = "e483f23a-9bfb-4d0e-a446-775166fb4be9"
 private const val QUIPU_ON_THE_YUPANA_INTRO_CONTENT_ID = "e570c29b-f5da-4c77-83da-4107e5632e94"
 private const val ORIGINAL_TEXT_URL = "https://www.historytracers.org/index.html?page=class_content&arg=0b6ac947-9ec3-4406-a329-54ca128b5e90"
@@ -229,7 +239,7 @@ fun QuipuOnTheYupanaIntroScreen(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun QuipuOnTheYupanaScreen(
     currentScore: Int = 0,
@@ -259,6 +269,7 @@ fun QuipuOnTheYupanaScreen(
     var red by remember { mutableStateOf(emptyRed()) }
     var message by remember { mutableStateOf("") }
     var levelDone by remember { mutableStateOf(false) }
+    var overflowCount by remember { mutableIntStateOf(0) }
     var solvedLevels by remember { mutableStateOf(emptySet<Int>()) }
     var sectionMarked by remember { mutableStateOf(false) }
     var showSourcesMenu by remember { mutableStateOf(false) }
@@ -302,6 +313,7 @@ fun QuipuOnTheYupanaScreen(
         }
         if (overflowRow != null) {
             message = xs.msgOverflow.format(orderName(overflowRow))
+            overflowCount++
             return
         }
 
@@ -332,13 +344,22 @@ fun QuipuOnTheYupanaScreen(
         message = xs.msgStart
     }
 
-    // When a level is solved, show its message and the New number / Next level buttons, which are
-    // below the boards in landscape.
-    val buttonsRequester = remember { BringIntoViewRequester() }
+    // Feedback can be below the visible area (landscape, large fonts): scroll just enough to show
+    // the message, and the New number / Next level buttons when a level is solved.
+    val messageRequester = remember { BringIntoViewRequester() }
+    val doneRequester = remember { BringIntoViewRequester() }
     LaunchedEffect(levelDone) {
         if (levelDone) {
             withFrameNanos { }
-            buttonsRequester.bringIntoView()
+            messageRequester.bringIntoView()
+            // No-op on short portrait windows, where the buttons are next to the quipu.
+            doneRequester.bringIntoView()
+        }
+    }
+    LaunchedEffect(overflowCount) {
+        if (overflowCount > 0) {
+            withFrameNanos { }
+            messageRequester.bringIntoView()
         }
     }
 
@@ -372,90 +393,169 @@ fun QuipuOnTheYupanaScreen(
             // scrolled down to the buttons when the previous level was solved).
             val pageScroll = rememberScrollState()
             LaunchedEffect(level, target) { pageScroll.animateScrollTo(0) }
+            val fontScale = LocalDensity.current.fontScale
+            val bodyHeight = viewportHeight
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val pageWidth = maxWidth - 32.dp
+            val yupanaHeight = (pageWidth - 16.dp) * (480f / 860f)
+            // Wide, short windows (landscape): the quipu to read and the yupana to mark side by
+            // side, with the message and the buttons below.
+            val wide = pageWidth >= bodyHeight * 2f
+            // Stacked boards need a tall window: a quipu whose knots can be counted, the yupana,
+            // the longest message and the buttons (the last two grow with the font).
+            val stacked = !wide && bodyHeight >=
+                yupanaHeight + MIN_QUIPU_HEIGHT + 56.dp + 96.dp * fontScale +
+                88.dp * (fontScale * fontScale)
+            val fit = rememberAbacusFit(
+                bodyHeight,
+                minAbacusHeight = yupanaHeight + 8.dp + MIN_QUIPU_HEIGHT
+            )
+
+            val messageSlot: @Composable () -> Unit = {
+                // As tall as the longest message from the start, so feedback never moves the page.
+                ReservedMessage(
+                    text = message.ifEmpty { null },
+                    reserved = listOf(xs.msgStart, xs.msgReading, xs.msgLevelComplete, xs.msgAllLevels) +
+                        LEVEL_POSITIONS.indices.map { xs.msgOverflow.format(orderName(it)) },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    contentAlignment = Alignment.TopCenter,
+                    textModifier = Modifier.bringIntoViewRequester(messageRequester)
+                )
+            }
+            val newNumberButton: @Composable (Modifier) -> Unit = { buttonModifier ->
+                FilledTonalButton(
+                    onClick = { startLevel(level) },
+                    modifier = buttonModifier,
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = ButtonYellow,
+                        contentColor = OnButtonYellow
+                    )
+                ) {
+                    Text(xs.newNumber, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                }
+            }
+            val nextLevelButton: @Composable (Modifier) -> Unit = { buttonModifier ->
+                FilledTonalButton(
+                    onClick = {
+                        val next = if (level >= LEVEL_POSITIONS.size - 1) 0 else level + 1
+                        startLevel(next)
+                    },
+                    modifier = buttonModifier,
+                    enabled = levelDone,
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = ButtonYellow,
+                        contentColor = OnButtonYellow
+                    )
+                ) {
+                    Text(xs.nextLevel, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                }
+            }
+            val quipu: @Composable (Modifier) -> Unit = { boardModifier ->
+                QuipuBoard(
+                    targetDigits = targetDigits,
+                    markedDigits = markedDigits,
+                    orderLabels = orderLabels,
+                    done = levelDone,
+                    modifier = boardModifier
+                )
+            }
+
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(pageScroll)
-                    .padding(16.dp),
+                    .abacusContent(fit)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // On wide, short windows (landscape) the quipu to read and the yupana to mark sit
-                // side by side, so both are on screen together; stacked otherwise.
-                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                    if (maxWidth >= this@LessonFrame.viewportHeight * 2f) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            QuipuBoard(
-                                targetDigits = targetDigits,
-                                markedDigits = markedDigits,
-                                orderLabels = orderLabels,
-                                done = levelDone,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Spacer(Modifier.width(16.dp))
-                            YupanaBoard(red = red, onToggle = ::toggle, modifier = Modifier.weight(1.6f))
-                        }
-                    } else {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            QuipuBoard(
-                                targetDigits = targetDigits,
-                                markedDigits = markedDigits,
-                                orderLabels = orderLabels,
-                                done = levelDone
+                if (!wide && !stacked) {
+                    // Short portrait windows (small phones, large fonts): the quipu is as tall as
+                    // the yupana and the buttons next to it, so its knots stay easy to count.
+                    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                        quipu(Modifier.weight(0.3f).fillMaxHeight())
+                        Spacer(Modifier.width(8.dp))
+                        Column(modifier = Modifier.weight(0.7f)) {
+                            YupanaBoard(
+                                red = red,
+                                onToggle = ::toggle,
+                                modifier = Modifier.fillMaxWidth()
                             )
                             Spacer(Modifier.height(8.dp))
-                            YupanaBoard(red = red, onToggle = ::toggle)
+                            newNumberButton(Modifier.fillMaxWidth())
+                            nextLevelButton(Modifier.fillMaxWidth())
                         }
                     }
-                }
-
-                Spacer(Modifier.height(8.dp))
-
-                if (message.isNotEmpty()) {
-                    Text(
-                        text = message,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 8.dp)
-                    )
-                }
-
-                Spacer(Modifier.height(12.dp))
-
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.bringIntoViewRequester(buttonsRequester)
-                ) {
-                    FilledTonalButton(
-                        onClick = { startLevel(level) },
-                        shape = RoundedCornerShape(24.dp),
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = ButtonYellow,
-                            contentColor = OnButtonYellow
-                        )
-                    ) {
-                        Text(xs.newNumber, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(4.dp))
+                    messageSlot()
+                } else {
+                    if (wide) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            quipu(
+                                Modifier
+                                    .weight(1f)
+                                    // Never taller than its share of the screen; same shape.
+                                    .heightIn(max = boardMaxHeight())
+                                    .fillMaxWidth(0.78f)
+                                    .wrapContentWidth()
+                                    .aspectRatio(QUIPU_RATIO)
+                            )
+                            Spacer(Modifier.width(16.dp))
+                            YupanaBoard(
+                                red = red,
+                                onToggle = ::toggle,
+                                modifier = Modifier
+                                    .weight(1.6f)
+                                    .heightIn(max = boardMaxHeight())
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 8.dp)
+                                    .wrapContentWidth()
+                            )
+                        }
+                    } else {
+                        // The quipu takes the height the rest of the page leaves free.
+                        val naturalQuipu = pageWidth * 0.78f / QUIPU_RATIO
+                        val freeQuipu = fit.maxAbacusHeight - yupanaHeight - 8.dp
+                        Column(
+                            modifier = Modifier.onSizeChanged { fit.abacusPx = it.height },
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            quipu(
+                                Modifier
+                                    .height(if (freeQuipu < naturalQuipu) freeQuipu else naturalQuipu)
+                                    .aspectRatio(QUIPU_RATIO, matchHeightConstraintsFirst = true)
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            YupanaBoard(
+                                red = red,
+                                onToggle = ::toggle,
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
+                            )
+                        }
                     }
-                    FilledTonalButton(
-                        onClick = {
-                            val next = if (level >= LEVEL_POSITIONS.size - 1) 0 else level + 1
-                            startLevel(next)
-                        },
-                        enabled = levelDone,
-                        shape = RoundedCornerShape(24.dp),
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = ButtonYellow,
-                            contentColor = OnButtonYellow
-                        )
+                    Spacer(Modifier.height(8.dp))
+                    Column(
+                        modifier = Modifier.fillMaxWidth().bringIntoViewRequester(doneRequester),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(xs.nextLevel, fontWeight = FontWeight.Bold)
+                        messageSlot()
+                        Spacer(Modifier.height(4.dp))
+                        // Wraps to a second line instead of breaking a label (large fonts).
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(
+                                12.dp,
+                                Alignment.CenterHorizontally
+                            )
+                        ) {
+                            newNumberButton(Modifier)
+                            nextLevelButton(Modifier)
+                        }
                     }
                 }
 
                 if (onNavigateToAnotherWayToCount != null) {
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(8.dp))
                     FilledTonalButton(
                         onClick = onNavigateToAnotherWayToCount,
                         colors = ButtonDefaults.filledTonalButtonColors(
@@ -470,7 +570,7 @@ fun QuipuOnTheYupanaScreen(
                     }
                 }
 
-                Spacer(Modifier.height(16.dp))
+            }
             }
 
             Box(
@@ -531,16 +631,11 @@ private fun QuipuBoard(
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
     Canvas(
         modifier = modifier
-            // Never taller than its share of the screen (landscape); narrower then, same shape.
-            .heightIn(max = boardMaxHeight())
-            .fillMaxWidth(0.78f)
-            .wrapContentWidth()
-            .aspectRatio(1.1f)
     ) {
         val w = size.width
         val h = size.height
         val mainY = h * 0.07f
-        val cx = w * 0.62f
+        val cx = w * 0.72f
         val cordTop = mainY + h * 0.02f
         val cordBottom = h * 0.96f
         val positions = targetDigits.size
@@ -566,9 +661,13 @@ private fun QuipuBoard(
 
         val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = labelColor
-            textSize = h * 0.035f
             textAlign = Paint.Align.RIGHT
+            textSize = 12.sp.toPx()
         }
+        // Readable at any font size, but never wider than the space left of the cord.
+        val labelRight = cx - h * 0.02f * 1.5f - 4.dp.toPx()
+        val widestLabel = orderLabels.maxOfOrNull { labelPaint.measureText(it) } ?: 0f
+        if (widestLabel > labelRight) labelPaint.textSize *= labelRight / widestLabel
 
         val bandHeight = (cordBottom - cordTop) / positions
         for (p in positions - 1 downTo 0) {
@@ -577,7 +676,7 @@ private fun QuipuBoard(
             val digit = targetDigits[p]
             val marked = if (done) digit else markedDigits.getOrElse(p) { 0 }
             val gap = bandHeight / (digit + 1)
-            val radius = minOf(gap * 0.36f, w * 0.02f, h * 0.02f)
+            val radius = minOf(gap * 0.36f, h * 0.02f)
 
             for (k in 0 until digit) {
                 val cy = bandTop + gap * (k + 1)
@@ -598,8 +697,8 @@ private fun QuipuBoard(
 
             drawContext.canvas.nativeCanvas.drawText(
                 orderLabels.getOrElse(p) { "" },
-                cx - radius * 3f - w * 0.01f,
-                bandTop + bandHeight / 2f,
+                labelRight,
+                bandTop + bandHeight / 2f + labelPaint.textSize * 0.35f,
                 labelPaint
             )
         }
@@ -614,10 +713,6 @@ private fun YupanaBoard(
 ) {
     Canvas(
         modifier = modifier
-            .heightIn(max = boardMaxHeight())
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp)
-            .wrapContentWidth()
             .aspectRatio(860f / 480f)
             .pointerInput(red) {
                 detectTapGestures { offset ->

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import androidx.compose.ui.platform.LocalDensity
 import com.historytracers.app.ui.components.boardMaxHeight
 import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
@@ -607,31 +608,48 @@ internal fun AbacusApp(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         if (columnHeadings.isNotEmpty()) {
+            // The place values sit side by side: past 1.2x they would touch on a small phone.
+            val placeStyle = MaterialTheme.typography.labelSmall
+            val placeFontSize = placeStyle.fontSize *
+                minOf(1f, 1.2f / LocalDensity.current.fontScale)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp)
             ) {
+                // Same proportions as the board (28 of 860 on each side), so every heading is
+                // centered above its rod.
+                Spacer(Modifier.weight(28f))
                 columnHeadings.forEachIndexed { index, heading ->
                     Column(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight((860f - 2f * 28f) / columns),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
                             text = heading,
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF40280F)
+                            color = Color(0xFF40280F),
+                            maxLines = 1,
+                            softWrap = false,
+                            // Large fonts: spill evenly over the column instead of breaking the number.
+                            modifier = Modifier.wrapContentWidth(unbounded = true)
                         )
                         if (columnPlaces != null) {
                             Text(
                                 text = columnPlaces[index].toString(),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFF7A4A24)
+                                style = placeStyle,
+                                fontSize = placeFontSize,
+                                color = Color(0xFF7A4A24),
+                                maxLines = 1,
+                                softWrap = false,
+                                // Large fonts: spill evenly over the column instead of breaking the number.
+                                modifier = Modifier.wrapContentWidth(unbounded = true)
                             )
                         }
                     }
                 }
+                Spacer(Modifier.weight(28f))
             }
             Spacer(Modifier.height(4.dp))
         }
@@ -894,8 +912,12 @@ private fun SchyotyApp(modifier: Modifier = Modifier) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Canvas(
             modifier = Modifier
+                // Never taller than its share of the screen (landscape).
+                .heightIn(max = boardMaxHeight())
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp)
+                // A height-limited abacus gets narrower (centered) and keeps its proportions.
+                .wrapContentWidth()
                 .aspectRatio(640f / 360f)
                 .pointerInput(Unit) {
                     detectTapGestures { offset ->

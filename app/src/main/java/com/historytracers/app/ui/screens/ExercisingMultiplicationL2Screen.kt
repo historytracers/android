@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.rememberDropdownFieldWidth
 import com.historytracers.app.ui.components.LessonFrame
-import com.historytracers.app.ui.components.ReservedMessage
 import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -17,19 +15,14 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
@@ -40,19 +33,11 @@ import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.features.bodyExerciseStringsForLanguage
-import com.historytracers.app.ui.features.miscStringsForLanguage
-import com.historytracers.app.ui.theme.ButtonYellow
-import com.historytracers.app.ui.theme.OnButtonYellow
 import com.historytracers.app.ui.theme.parseHexColor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
-import com.historytracers.app.ui.components.LessonNavRow
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import android.graphics.RectF
 
 private const val EXERCISING_MULTIPLICATION_L2_SMARTPHONE_FILE = "2889922e-2026-4f45-a2d3-67dcd2ea9945"
@@ -111,7 +96,6 @@ private fun generateProblem(table: Int): MultiplicationProblemL2 {
     return MultiplicationProblemL2(top, bottom, top * bottom)
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ExercisingMultiplicationL2Screen(
     skinColor: String = "#A5672C",
@@ -121,7 +105,6 @@ fun ExercisingMultiplicationL2Screen(
 ) {
     val s = LocalUiStrings.current
     val bs = bodyExerciseStringsForLanguage(LocalAppLanguage.current)
-    val mcs = miscStringsForLanguage(LocalAppLanguage.current)
     val handColor = remember(skinColor) { parseHexColor(skinColor) }
     val handPath = remember { buildHandPath() }
     val handBounds = remember(handPath) { RectF().also { handPath.computeBounds(it, true) } }
@@ -135,7 +118,6 @@ fun ExercisingMultiplicationL2Screen(
     var showSourcesMenu by remember { mutableStateOf(false) }
     var showMainTextSubmenu by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val localDensity = LocalDensity.current
     val handUpDownProgress = remember { Animatable(0f) }
     val clapProgress = remember { Animatable(0f) }
 
@@ -230,253 +212,86 @@ fun ExercisingMultiplicationL2Screen(
             }
         }
 
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        // The instructions are always shown whole: when the page does not fit, the whole page
-        // scrolls instead of squeezing (cutting) the text. The completion message has a slot
-        // reserved below the controls, so it never covers them.
-        val figureHeight = (maxHeight * 0.26f).coerceIn(100.dp, 220.dp)
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = bs.exercisingMultiplicationL2Description,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
-            )
-
-            // The multiplication and the hands side by side, so both fit on small phones.
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(Modifier.width(35.dp))
-                Text(
-                    text = "${problem.topValue}",
-                    style = MaterialTheme.typography.headlineLarge.copy(fontSize = 26.sp),
-                    modifier = Modifier.width(35.dp),
-                    textAlign = TextAlign.Center
-                )
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(Modifier.width(35.dp), contentAlignment = Alignment.Center) {
-                    Text("×", style = MaterialTheme.typography.headlineLarge.copy(fontSize = 26.sp))
-                }
-                Text(
-                    text = "${problem.bottomValue}",
-                    style = MaterialTheme.typography.headlineLarge.copy(fontSize = 26.sp),
-                    modifier = Modifier.width(35.dp),
-                    textAlign = TextAlign.Center
-                )
-            }
-            Box(Modifier.width(120.dp)) { Divider(thickness = 4.dp) }
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(Modifier.width(35.dp))
-                Text(
-                    text = "${problem.result}",
-                    style = MaterialTheme.typography.headlineLarge.copy(fontSize = 26.sp),
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.width(35.dp),
-                    textAlign = TextAlign.Center
-                )
-            }
-            }
-
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .height(figureHeight)
-        ) {
-            Canvas(
-                modifier = Modifier.fillMaxSize()
-            ) {
-                // Hands fitted to the canvas from their real bounds, leaving room above them for
-                // the up-and-down movement.
-                val hbw = handBounds.width()
-                val hbh = handBounds.height()
-                val handScale = minOf(size.height * 0.55f / hbh, size.width / (hbw * 2.6f))
-                val s = handScale / 0.7f
-                val cx = size.width * 0.5f - handBounds.centerX() * handScale
-
-                val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = handColor.hashCode()
-                    style = Paint.Style.FILL
-                    strokeJoin = Paint.Join.ROUND
-                }
-
-                val handY = size.height * 0.68f - handBounds.centerY() * handScale
-                val restOff = hbw * 0.65f * handScale
-                val upDownProg = handUpDownProgress.value
-                val clapProg = clapProgress.value
-
-                val leftOff: Float
-                val rightOff: Float
-                val leftYOff: Float
-                val rightYOff: Float
-
-                if (clapProg > 0f) {
-                    leftOff = -restOff + restOff * clapProg
-                    rightOff = restOff - restOff * clapProg
-                    leftYOff = 0f
-                    rightYOff = 0f
-                } else if (upDownProg > 0f) {
-                    val phase = if (upDownProg < 0.5f) upDownProg * 2f else (1f - (upDownProg - 0.5f) * 2f)
-                    val upY = -size.height * 0.36f * phase
-                    leftOff = -restOff
-                    rightOff = restOff
-                    leftYOff = upY
-                    rightYOff = upY
-                } else {
-                    leftOff = -restOff
-                    rightOff = restOff
-                    leftYOff = 0f
-                    rightYOff = 0f
-                }
-
-                val leftMatrix = Matrix()
-                leftMatrix.setTranslate(cx + leftOff, handY + leftYOff)
-                leftMatrix.preScale(s * 0.7f, s * 0.7f)
-                val left = Path()
-                left.addPath(handPath, leftMatrix)
-                drawContext.canvas.nativeCanvas.drawPath(left, paint)
-
-                val rightMatrix = Matrix()
-                rightMatrix.setTranslate(cx + rightOff, handY + rightYOff)
-                rightMatrix.preScale(s * 0.7f, s * 0.7f)
-                val right = Path()
-                right.addPath(handPath, rightMatrix)
-                drawContext.canvas.nativeCanvas.drawPath(right, paint)
-            }
-        }
-            }
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp)
-        ) {
-            // Wraps the field under the label when both do not fit (small phones, large fonts),
-            // so the field always keeps the width of its longest option.
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text("${mcs.multiplicationTable}:", style = MaterialTheme.typography.bodySmall, modifier = Modifier.align(Alignment.CenterVertically))
-
-                var expanded by remember { mutableStateOf(false) }
-                // Wide enough for the longest option ("Randomly" in each language).
-                val tableFieldWidth = rememberDropdownFieldWidth(listOf(bs.randomly), MaterialTheme.typography.bodyMedium)
-                ExposedDropdownMenuBox(
-                    expanded = expanded,
-                    onExpandedChange = { if (!isPlaying) expanded = !expanded }
+            ExercisingMultiplicationBody(
+                description = bs.exercisingMultiplicationL2Description,
+                topValue = problem.topValue,
+                bottomValue = problem.bottomValue,
+                result = problem.result,
+                numberSize = 26.sp,
+                tables = listOf(4, 5),
+                selectedTable = selectedTable,
+                onTableSelected = { selectedTable = it; newMultiplication() },
+                speed = sliderPos,
+                onSpeedChange = { sliderPos = it },
+                isPlaying = isPlaying,
+                finished = isDone && !isPlaying,
+                onNewExercise = { newMultiplication() },
+                onDoExercise = { startExercise() },
+                figureFraction = 0.26f,
+                figureHeights = 100.dp..220.dp
+            ) { figureModifier ->
+                Canvas(
+                    modifier = figureModifier
                 ) {
-                    OutlinedTextField(
-                        value = if (selectedTable == -1) bs.randomly else "${selectedTable}",
-                        onValueChange = {},
-                        readOnly = true,
-                        enabled = !isPlaying,
-                        textStyle = MaterialTheme.typography.bodyMedium,
-                        singleLine = true,
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                        modifier = Modifier.menuAnchor().width(tableFieldWidth)
-                    )
-                    ExposedDropdownMenu(
-                        expanded = expanded,
-                        onDismissRequest = { expanded = false }
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text(bs.randomly) },
-                            onClick = { selectedTable = -1; expanded = false; newMultiplication() }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("4") },
-                            onClick = { selectedTable = 4; expanded = false; newMultiplication() }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("5") },
-                            onClick = { selectedTable = 5; expanded = false; newMultiplication() }
-                        )
+                    // Hands fitted to the canvas from their real bounds, leaving room above them for
+                    // the up-and-down movement.
+                    val hbw = handBounds.width()
+                    val hbh = handBounds.height()
+                    val handScale = minOf(size.height * 0.55f / hbh, size.width / (hbw * 2.6f))
+                    val s = handScale / 0.7f
+                    val cx = size.width * 0.5f - handBounds.centerX() * handScale
+
+                    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        color = handColor.hashCode()
+                        style = Paint.Style.FILL
+                        strokeJoin = Paint.Join.ROUND
                     }
+
+                    val handY = size.height * 0.68f - handBounds.centerY() * handScale
+                    val restOff = hbw * 0.65f * handScale
+                    val upDownProg = handUpDownProgress.value
+                    val clapProg = clapProgress.value
+
+                    val leftOff: Float
+                    val rightOff: Float
+                    val leftYOff: Float
+                    val rightYOff: Float
+
+                    if (clapProg > 0f) {
+                        leftOff = -restOff + restOff * clapProg
+                        rightOff = restOff - restOff * clapProg
+                        leftYOff = 0f
+                        rightYOff = 0f
+                    } else if (upDownProg > 0f) {
+                        val phase = if (upDownProg < 0.5f) upDownProg * 2f else (1f - (upDownProg - 0.5f) * 2f)
+                        val upY = -size.height * 0.36f * phase
+                        leftOff = -restOff
+                        rightOff = restOff
+                        leftYOff = upY
+                        rightYOff = upY
+                    } else {
+                        leftOff = -restOff
+                        rightOff = restOff
+                        leftYOff = 0f
+                        rightYOff = 0f
+                    }
+
+                    val leftMatrix = Matrix()
+                    leftMatrix.setTranslate(cx + leftOff, handY + leftYOff)
+                    leftMatrix.preScale(s * 0.7f, s * 0.7f)
+                    val left = Path()
+                    left.addPath(handPath, leftMatrix)
+                    drawContext.canvas.nativeCanvas.drawPath(left, paint)
+
+                    val rightMatrix = Matrix()
+                    rightMatrix.setTranslate(cx + rightOff, handY + rightYOff)
+                    rightMatrix.preScale(s * 0.7f, s * 0.7f)
+                    val right = Path()
+                    right.addPath(handPath, rightMatrix)
+                    drawContext.canvas.nativeCanvas.drawPath(right, paint)
                 }
             }
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth().widthIn(max = 360.dp)
-            ) {
-                Text(bs.slowly, style = MaterialTheme.typography.bodySmall)
-                Slider(
-                    value = sliderPos,
-                    onValueChange = { if (!isPlaying) sliderPos = it },
-                    valueRange = 600f..1600f,
-                    modifier = Modifier.weight(1f),
-                    enabled = !isPlaying
-                )
-                Text(bs.fast, style = MaterialTheme.typography.bodySmall)
-            }
-
-            LessonNavRow {
-                FilledTonalButton(
-                    onClick = { newMultiplication() },
-                    shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = ButtonYellow,
-                        contentColor = OnButtonYellow
-                    ),
-                    enabled = !isPlaying
-                ) {
-                    Text(
-                        text = s.common.newExercise,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 4.dp)
-                    )
-                }
-
-                FilledTonalButton(
-                    onClick = { startExercise() },
-                    shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = ButtonYellow,
-                        contentColor = OnButtonYellow
-                    ),
-                    enabled = !isPlaying
-                ) {
-                    Text(
-                        text = bs.doExercise,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 4.dp)
-                    )
-                }
-            }
-
-            ReservedMessage(
-                text = if (isDone && !isPlaying) bs.exercisingAdditionCompletionMessage else null,
-                reserved = listOf(bs.exercisingAdditionCompletionMessage),
-                modifier = Modifier.padding(top = 8.dp)
-            )
-
-            // Room for the Sources menu (measured: it grows with the font scale).
         }
-        }
-        }
-    }
 
         Box(
             modifier = Modifier

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -756,6 +759,7 @@ private fun AtwContent(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun AtwExercise(tool: AtwTool, onSolved: () -> Unit) {
     val s = LocalUiStrings.current
@@ -780,6 +784,23 @@ private fun AtwExercise(tool: AtwTool, onSolved: () -> Unit) {
         }
     }
 
+    // In landscape the message appears below the visible area: scroll just enough to show it and
+    // New Exercise. On a new exercise, scroll back to the proposed number and the board.
+    val targetRequester = remember { BringIntoViewRequester() }
+    val feedbackRequester = remember { BringIntoViewRequester() }
+    LaunchedEffect(solved) {
+        if (solved) {
+            withFrameNanos { }
+            feedbackRequester.bringIntoView()
+        }
+    }
+    LaunchedEffect(exerciseKey) {
+        if (exerciseKey > 0) {
+            withFrameNanos { }
+            targetRequester.bringIntoView()
+        }
+    }
+
     fun newExercise() {
         exerciseKey++
         target = randomTarget()
@@ -798,7 +819,7 @@ private fun AtwExercise(tool: AtwTool, onSolved: () -> Unit) {
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().bringIntoViewRequester(targetRequester)
         )
 
         Spacer(Modifier.height(8.dp))
@@ -901,6 +922,10 @@ private fun AtwExercise(tool: AtwTool, onSolved: () -> Unit) {
             }
         }
 
+        Column(
+            modifier = Modifier.fillMaxWidth().bringIntoViewRequester(feedbackRequester),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
         if (solved) {
             Spacer(Modifier.height(12.dp))
             Text(
@@ -919,6 +944,7 @@ private fun AtwExercise(tool: AtwTool, onSolved: () -> Unit) {
             Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
             Text(s.common.newExercise, fontWeight = FontWeight.Bold)
+        }
         }
     }
 }
