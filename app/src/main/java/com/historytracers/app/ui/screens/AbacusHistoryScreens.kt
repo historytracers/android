@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.boardMaxHeight
 import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -596,7 +597,15 @@ internal fun AbacusApp(
         onValueChange?.invoke(currentValue)
     }
 
-    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    // Never taller than its share of the screen: in landscape a full-width board would be
+    // taller than the window. The headings share the board's width, so they stay above
+    // their columns when the board gets narrower.
+    val maxBoardWidth = boardMaxHeight() * (860f / 400f) + 16.dp
+    Box(modifier = modifier, contentAlignment = Alignment.TopCenter) {
+    Column(
+        modifier = Modifier.widthIn(max = maxBoardWidth),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         if (columnHeadings.isNotEmpty()) {
             Row(
                 modifier = Modifier
@@ -800,6 +809,7 @@ internal fun AbacusApp(
                 }
             }
         }
+    }
     }
 }
 

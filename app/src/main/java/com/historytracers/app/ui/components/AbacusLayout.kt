@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -69,3 +70,15 @@ fun Modifier.abacusCanvas(fit: AbacusFit, ratio: Float): Modifier = this
     .wrapContentWidth()
     .aspectRatio(ratio)
     .onSizeChanged { fit.abacusPx = it.height }
+
+/**
+ * Tallest a bead board inside a scrolling lesson page may be: a share of the screen height, so in
+ * landscape the whole board (and the text right above it) fits on screen instead of a full-width
+ * board taller than the window. In portrait it is larger than a full-width board, so it changes
+ * nothing there. Apply it with `heightIn(max = ...)` before the board's `aspectRatio`.
+ */
+@Composable
+fun boardMaxHeight(): Dp {
+    val h = (LocalConfiguration.current.screenHeightDp * 0.4f).dp
+    return if (h < 120.dp) 120.dp else h
+}

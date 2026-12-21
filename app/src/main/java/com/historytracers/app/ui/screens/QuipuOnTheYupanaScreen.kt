@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.boardMaxHeight
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.ExperimentalFoundationApi
 import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
@@ -225,6 +229,7 @@ fun QuipuOnTheYupanaIntroScreen(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun QuipuOnTheYupanaScreen(
     currentScore: Int = 0,
@@ -327,6 +332,16 @@ fun QuipuOnTheYupanaScreen(
         message = xs.msgStart
     }
 
+    // When a level is solved, show its message and the New number / Next level buttons, which are
+    // below the boards in landscape.
+    val buttonsRequester = remember { BringIntoViewRequester() }
+    LaunchedEffect(levelDone) {
+        if (levelDone) {
+            withFrameNanos { }
+            buttonsRequester.bringIntoView()
+        }
+    }
+
     val positions = LEVEL_POSITIONS[level]
     val targetDigits = (0 until positions).map { (target / pow10(it)) % 10 }
     val markedDigits = (0 until positions).map { rowDigit(it) }
@@ -353,23 +368,45 @@ fun QuipuOnTheYupanaScreen(
         }
 
         LessonFrame {
+            // A new number starts at the top, where the quipu and the yupana are (the page was
+            // scrolled down to the buttons when the previous level was solved).
+            val pageScroll = rememberScrollState()
+            LaunchedEffect(level, target) { pageScroll.animateScrollTo(0) }
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(pageScroll)
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                QuipuBoard(
-                    targetDigits = targetDigits,
-                    markedDigits = markedDigits,
-                    orderLabels = orderLabels,
-                    done = levelDone
-                )
-
-                Spacer(Modifier.height(8.dp))
-
-                YupanaBoard(red = red, onToggle = ::toggle)
+                // On wide, short windows (landscape) the quipu to read and the yupana to mark sit
+                // side by side, so both are on screen together; stacked otherwise.
+                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                    if (maxWidth >= this@LessonFrame.viewportHeight * 2f) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            QuipuBoard(
+                                targetDigits = targetDigits,
+                                markedDigits = markedDigits,
+                                orderLabels = orderLabels,
+                                done = levelDone,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Spacer(Modifier.width(16.dp))
+                            YupanaBoard(red = red, onToggle = ::toggle, modifier = Modifier.weight(1.6f))
+                        }
+                    } else {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            QuipuBoard(
+                                targetDigits = targetDigits,
+                                markedDigits = markedDigits,
+                                orderLabels = orderLabels,
+                                done = levelDone
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            YupanaBoard(red = red, onToggle = ::toggle)
+                        }
+                    }
+                }
 
                 Spacer(Modifier.height(8.dp))
 
@@ -388,7 +425,8 @@ fun QuipuOnTheYupanaScreen(
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.bringIntoViewRequester(buttonsRequester)
                 ) {
                     FilledTonalButton(
                         onClick = { startLevel(level) },
@@ -493,7 +531,10 @@ private fun QuipuBoard(
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
     Canvas(
         modifier = modifier
+            // Never taller than its share of the screen (landscape); narrower then, same shape.
+            .heightIn(max = boardMaxHeight())
             .fillMaxWidth(0.78f)
+            .wrapContentWidth()
             .aspectRatio(1.1f)
     ) {
         val w = size.width
@@ -573,8 +614,10 @@ private fun YupanaBoard(
 ) {
     Canvas(
         modifier = modifier
+            .heightIn(max = boardMaxHeight())
             .fillMaxWidth()
             .padding(horizontal = 8.dp)
+            .wrapContentWidth()
             .aspectRatio(860f / 480f)
             .pointerInput(red) {
                 detectTapGestures { offset ->

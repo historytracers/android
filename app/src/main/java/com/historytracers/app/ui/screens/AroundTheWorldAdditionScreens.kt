@@ -1,6 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.ExperimentalFoundationApi
+import com.historytracers.app.ui.components.boardMaxHeight
 import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -614,7 +623,7 @@ private fun AtwAdditionContent(
 
                     if (tool != null) {
                         Spacer(Modifier.height(8.dp))
-                        AtwAdditionExercise(tool = tool, onSolved = { award(2) })
+                        AtwAdditionExercise(tool = tool, viewportHeight = this@LessonFrame.viewportHeight, onSolved = { award(2) })
                     }
 
                     Spacer(Modifier.height(24.dp))
@@ -750,8 +759,9 @@ private fun AtwAddTenGroupVisual() {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun AtwAdditionExercise(tool: AtwAddTool, onSolved: () -> Unit) {
+private fun AtwAdditionExercise(tool: AtwAddTool, viewportHeight: Dp, onSolved: () -> Unit) {
     val s = LocalUiStrings.current
     val xs = aroundTheWorldAdditionScreenStringsForLanguage(LocalAppLanguage.current)
 
@@ -790,6 +800,28 @@ private fun AtwAdditionExercise(tool: AtwAddTool, onSolved: () -> Unit) {
                 }
             }
         }
+    }
+
+    // When a step is completed or the sum is solved, scroll just enough to show the message and
+    // its button: in landscape they appear below the visible area of the page.
+    val feedbackRequester = remember { BringIntoViewRequester() }
+    LaunchedEffect(stepCompleted, solved) {
+        if (stepCompleted || solved) {
+            withFrameNanos { }
+            feedbackRequester.bringIntoView()
+        }
+    }
+
+    // On a new step or a new exercise, show the whole board and as much of the instruction above
+    // it as fits (in landscape the page was scrolled down to the message).
+    val boardRequester = remember { BringIntoViewRequester() }
+    var boardSize by remember { mutableStateOf(IntSize.Zero) }
+    val viewportPx = with(LocalDensity.current) { viewportHeight.roundToPx() }
+    var boardShownOnce by remember { mutableStateOf(false) }
+    LaunchedEffect(step, exerciseKey) {
+        if (!boardShownOnce) { boardShownOnce = true; return@LaunchedEffect }
+        withFrameNanos { }
+        boardRequester.bringIntoView(boardWithTextAbove(boardSize, viewportPx))
     }
 
     fun newExercise() {
@@ -855,6 +887,13 @@ private fun AtwAdditionExercise(tool: AtwAddTool, onSolved: () -> Unit) {
 
         Spacer(Modifier.height(8.dp))
 
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .bringIntoViewRequester(boardRequester)
+                .onSizeChanged { boardSize = it },
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
         when (tool) {
             AtwAddTool.BONES -> {
                 Canvas(
@@ -915,6 +954,7 @@ private fun AtwAdditionExercise(tool: AtwAddTool, onSolved: () -> Unit) {
                 AtwYupanaExercise(
                     a = a,
                     b = b,
+                    viewportHeight = viewportHeight,
                     solved = solved,
                     exerciseKey = exerciseKey,
                     onCorrect = {
@@ -989,7 +1029,12 @@ private fun AtwAdditionExercise(tool: AtwAddTool, onSolved: () -> Unit) {
                 )
             }
         }
+        }
 
+        Column(
+            modifier = Modifier.fillMaxWidth().bringIntoViewRequester(feedbackRequester),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
         if (isStepTool && stepCompleted && !solved) {
             Spacer(Modifier.height(10.dp))
             Text(
@@ -1048,16 +1093,30 @@ private fun AtwAdditionExercise(tool: AtwAddTool, onSolved: () -> Unit) {
                 )
             }
         }
+        }
     }
+}
+
+/**
+ * Area to bring into view for a board of [board] size: the board plus, above it, as much of the
+ * page (the step instruction) as the [viewportPx]-tall visible area leaves free. When the block is
+ * taller than the visible area (a value display below the board), its top part is shown.
+ */
+private fun boardWithTextAbove(board: IntSize, viewportPx: Int): Rect {
+    val shown = minOf(board.height, viewportPx)
+    val above = (viewportPx - shown).toFloat()
+    return Rect(0f, -above, board.width.toFloat(), shown.toFloat())
 }
 
 private fun toggleAtwMarker(markers: Set<Int>, column: Int): Set<Int> =
     if (column in markers) markers - column else markers + column
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun AtwYupanaExercise(
     a: Int,
     b: Int,
+    viewportHeight: Dp,
     solved: Boolean,
     exerciseKey: Int,
     onCorrect: () -> Unit
@@ -1132,6 +1191,25 @@ private fun AtwYupanaExercise(
         }
     }
 
+    // Show the feedback and Next Step as soon as they appear (below the board in landscape).
+    val feedbackRequester = remember { BringIntoViewRequester() }
+    LaunchedEffect(feedback, phaseCompleted) {
+        // Once solved, the exercise shows its own result and New Exercise: let it scroll to them.
+        if (!solved && (feedback.isNotEmpty() || phaseCompleted)) {
+            withFrameNanos { }
+            feedbackRequester.bringIntoView()
+        }
+    }
+
+    val boardRequester = remember { BringIntoViewRequester() }
+    var boardSize by remember { mutableStateOf(IntSize.Zero) }
+    val viewportPx = with(LocalDensity.current) { viewportHeight.roundToPx() }
+    LaunchedEffect(phase, exerciseKey) {
+        if (phase == 0) return@LaunchedEffect
+        withFrameNanos { }
+        boardRequester.bringIntoView(boardWithTextAbove(boardSize, viewportPx))
+    }
+
     val stepText = when (phase) {
         0 -> xs.yupanaStep1.format(a)
         1 -> xs.yupanaStep2.format(b)
@@ -1161,10 +1239,14 @@ private fun AtwYupanaExercise(
 
         Spacer(Modifier.height(8.dp))
 
+        val yupanaBoardHeight = boardMaxHeight().let { if (it < 240.dp) it else 240.dp }
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(240.dp)
+                // 240 dp, or less in landscape so the whole board fits on screen.
+                .height(yupanaBoardHeight)
+                .bringIntoViewRequester(boardRequester)
+                .onSizeChanged { boardSize = it }
                 .padding(horizontal = 8.dp)
                 .pointerInput(
                     phase,
@@ -1230,6 +1312,10 @@ private fun AtwYupanaExercise(
             )
         }
 
+        Column(
+            modifier = Modifier.fillMaxWidth().bringIntoViewRequester(feedbackRequester),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
         if (feedback.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
             Text(
@@ -1265,6 +1351,7 @@ private fun AtwYupanaExercise(
                     fontWeight = FontWeight.Bold
                 )
             }
+        }
         }
     }
 }

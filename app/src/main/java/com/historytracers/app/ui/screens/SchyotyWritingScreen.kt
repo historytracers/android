@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.ExperimentalFoundationApi
+import com.historytracers.app.ui.components.boardMaxHeight
 import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -56,6 +60,7 @@ private const val BEADS_PER_ROW = 10
 private const val SCHYOTY_WRITING_FILE = "709bba96-80e1-4983-ab97-6a37d1efa2ee"
 private const val SCHYOTY_WRITING_CONTENT_ID = "17ecb7d5-a726-4d73-8b6a-4b5a46781a51"
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SchyotyWritingScreen(
     onNavigateBack: () -> Unit = {},
@@ -133,6 +138,142 @@ fun SchyotyWritingScreen(
             // scrolls instead of squeezing (cutting) the text. The congratulation has a slot
             // reserved from the start, so showing it never moves or covers anything.
             val abacusMaxHeight = viewportHeight * 0.34f
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val bodyHeight = maxHeight
+            if (maxWidth >= bodyHeight * 2f) {
+                // Wide, short window (landscape): the instruction, the values, New Exercise and
+                // the congratulation on the left; the board on the right at the full body height,
+                // instead of a tiny board under the text.
+                val wideBoardHeight = bodyHeight - 16.dp
+                // The number to write, New Exercise and the congratulation come first, so they stay
+                // on screen next to the board; the instruction follows (the top bar has the title).
+                val congratsRequester = remember { BringIntoViewRequester() }
+                LaunchedEffect(showCongrats.value) {
+                    if (showCongrats.value) {
+                        withFrameNanos { }
+                        congratsRequester.bringIntoView()
+                    }
+                }
+                Row(modifier = Modifier.fillMaxSize()) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                Spacer(Modifier.height(8.dp))
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(40.dp),
+                        color = Color(0xFF2E241F),
+                    ) {
+                        Text(
+                            text = "${s.common.value}: $value",
+                            color = Color(0xFFF2ECD8),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                        )
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(40.dp),
+                        color = Color(0xFFFFF9E6),
+                    ) {
+                        Text(
+                            text = "${s.common.write}: ${targetValue.intValue}",
+                            color = Color(0xFF2E241F),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(12.dp))
+
+                FilledTonalButton(
+                    onClick = { newExercise() },
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = ButtonYellow,
+                        contentColor = OnButtonYellow
+                    )
+                ) {
+                    Text(
+                        text = s.common.newExercise,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 4.dp)
+                    )
+                }
+
+                ReservedSlot(
+                    visible = showCongrats.value,
+                    modifier = Modifier.bringIntoViewRequester(congratsRequester)
+                ) {
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        text = "\u2705 ${s.common.correct}",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF2E7D32),
+                        modifier = Modifier.padding(horizontal = 32.dp)
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = s.common.resetHint,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color(0xFF2E7D32),
+                        modifier = Modifier.padding(horizontal = 32.dp)
+                    )
+                }
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                val instruction = instructionText
+                if (instruction != null) {
+                    MarkdownText(
+                        text = instruction,
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
+                    )
+                } else {
+                    Text(
+                        text = xs.schyotyWritingInstruction,
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
+                    )
+                }
+                }
+
+                        LessonFooterSpacer()
+                    }
+                    Box(
+                        // Exactly the board's width, so the text column gets the rest.
+                        modifier = Modifier
+                            .width(wideBoardHeight * (640f / 360f) + 16.dp)
+                            .fillMaxHeight(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                SchyotyAbacus(
+                    modifier = Modifier.heightIn(max = wideBoardHeight),
+                    frozen = showCongrats.value,
+                    resetKey = exerciseKey,
+                    onValueChange = { value = it }
+                )
+
+                    }
+                }
+            } else {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -221,7 +362,7 @@ fun SchyotyWritingScreen(
                 ReservedSlot(visible = showCongrats.value) {
                     Spacer(Modifier.height(16.dp))
                     Text(
-                        text = "\u2705 ${s.common.correct}!",
+                        text = "\u2705 ${s.common.correct}",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF2E7D32),
@@ -237,6 +378,8 @@ fun SchyotyWritingScreen(
                 }
 
                 LessonFooterSpacer()
+            }
+            }
             }
 
             Box(
@@ -399,6 +542,8 @@ internal fun SchyotyAbacus(
 
     Canvas(
         modifier = modifier
+            // Never taller than its share of the screen (landscape), whatever the caller passes.
+            .heightIn(max = boardMaxHeight())
             .fillMaxWidth()
             .padding(horizontal = 8.dp)
             // A height-limited abacus gets narrower (centered) and keeps its proportions.
