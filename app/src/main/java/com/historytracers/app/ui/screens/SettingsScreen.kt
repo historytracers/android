@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.app.Activity
 import android.app.PendingIntent
 import android.graphics.Bitmap
@@ -124,9 +124,7 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.Start,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = onNavigateBack) {
-                        BackArrowIcon()
-                    }
+                    ScreenBackButton(onClick = onNavigateBack)
                     AutoSizeTitleText(
                         text = s.common.settings,
                         modifier = Modifier.padding(start = 8.dp)

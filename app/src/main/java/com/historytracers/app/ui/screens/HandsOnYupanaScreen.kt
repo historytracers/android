@@ -2,7 +2,7 @@
 package com.historytracers.app.ui.screens
 
 import com.historytracers.app.ui.components.LessonFrame
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -94,9 +94,7 @@ fun HandsOnYupanaScreen(
             TopAppBar(
                 title = { Text(ys.handsOnYupana) },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        BackArrowIcon()
-                    }
+                    ScreenBackButton(onClick = onNavigateBack)
                 },
                 actions = {
                     contentId?.let { id ->

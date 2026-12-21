@@ -2,7 +2,7 @@
 package com.historytracers.app.ui.screens
 
 import com.historytracers.app.ui.components.LessonFrame
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -148,9 +148,7 @@ fun SequenceGameScreen(
                     horizontalArrangement = Arrangement.Start,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = onNavigateBack) {
-                        BackArrowIcon()
-                    }
+                    ScreenBackButton(onClick = onNavigateBack)
                     AutoSizeTitleText(
                         text = hts.sequenceGame,
                         modifier = Modifier.padding(start = 8.dp).weight(1f)

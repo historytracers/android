@@ -2,7 +2,7 @@
 package com.historytracers.app.ui.screens
 
 import com.historytracers.app.ui.components.LessonFrame
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -304,7 +304,7 @@ fun PracticingMultiplicationYupanaScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             Surface(tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), horizontalArrangement = Arrangement.Start, verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onNavigateBack) { BackArrowIcon() }
+                    ScreenBackButton(onClick = onNavigateBack)
                     Text(text = xs.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 8.dp).weight(1f))
                     ScreenAudioButton(
                         lessonId = MULTIPLYING_YUPANA_SMARTPHONE_FILE,

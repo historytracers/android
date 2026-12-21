@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.navigation
 
+import com.historytracers.app.ui.components.CompactAppBarHeight
+import com.historytracers.app.ui.components.isLandscapeWindow
+import androidx.compose.ui.Alignment
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -1295,9 +1298,7 @@ fun AppNavigation() {
             Scaffold(
                 topBar = {
                     if (currentRoute !in onboardingRoutes) {
-                        TopAppBar(
-                            title = {},
-                            navigationIcon = {
+                        val appBarNavigationIcon: @Composable () -> Unit = {
                                 IconButton(onClick = {
                                     scope.launch {
                                         if (drawerState.isOpen) drawerState.close()
@@ -1306,8 +1307,8 @@ fun AppNavigation() {
                                 }) {
                                     Icon(Icons.Default.Menu, contentDescription = uiStrings.common.menu)
                                 }
-                            },
-                            actions = {
+                        }
+                        val appBarActions: @Composable RowScope.() -> Unit = {
                                 Text(
                                     text = counter.toString(),
                                     style = MaterialTheme.typography.titleMedium
@@ -1332,8 +1333,30 @@ fun AppNavigation() {
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                                 Spacer(Modifier.padding(end = 12.dp))
+                        }
+                        if (isLandscapeWindow()) {
+                            // Landscape leaves little height: a slim bar instead of the 64 dp TopAppBar.
+                            Surface(color = MaterialTheme.colorScheme.surface) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .windowInsetsPadding(TopAppBarDefaults.windowInsets)
+                                        .height(CompactAppBarHeight)
+                                        .padding(start = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    appBarNavigationIcon()
+                                    Spacer(Modifier.weight(1f))
+                                    appBarActions()
+                                }
                             }
-                        )
+                        } else {
+                            TopAppBar(
+                                title = {},
+                                navigationIcon = appBarNavigationIcon,
+                                actions = appBarActions
+                            )
+                        }
                     }
                 }
             ) { padding ->

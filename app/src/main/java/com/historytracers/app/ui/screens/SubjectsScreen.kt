@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.topBarIconButtonSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -144,7 +145,10 @@ fun SubjectsScreen(
                 .align(Alignment.TopEnd)
                 .padding(8.dp)
         ) {
-            IconButton(onClick = { showResetMenu = true }) {
+            IconButton(
+                        onClick = { showResetMenu = true },
+                        modifier = Modifier.size(topBarIconButtonSize())
+                    ) {
                 Icon(
                     Icons.Default.MoreVert,
                     contentDescription = s.common.menu,

@@ -6,7 +6,7 @@ import com.historytracers.app.ui.components.AbacusFit
 import com.historytracers.app.ui.components.rememberAbacusFit
 import com.historytracers.app.ui.components.abacusContent
 import androidx.compose.ui.layout.onSizeChanged
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -188,9 +188,7 @@ fun SequenceGameFamiliesScreen(
                     horizontalArrangement = Arrangement.Start,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = onNavigateBack) {
-                        BackArrowIcon()
-                    }
+                    ScreenBackButton(onClick = onNavigateBack)
                     AutoSizeTitleText(
                         text = xs.title,
                         modifier = Modifier.padding(start = 8.dp).weight(1f)

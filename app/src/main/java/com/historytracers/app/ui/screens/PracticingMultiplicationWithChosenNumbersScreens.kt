@@ -4,7 +4,7 @@ package com.historytracers.app.ui.screens
 import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.LessonNavRow
 import com.historytracers.app.ui.components.LessonFooterSpacer
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.ScreenBackButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -163,9 +163,7 @@ fun PracticingMultiplicationWithChosenNumbersRulesScreen(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = cs.rulesTitle,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -455,9 +453,7 @@ fun PracticingMultiplicationWithChosenNumbersGameScreen(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = cs.gameTitle,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)

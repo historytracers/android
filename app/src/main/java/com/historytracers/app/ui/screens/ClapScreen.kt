@@ -3,7 +3,7 @@ package com.historytracers.app.ui.screens
 
 import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.ReservedMessage
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -157,9 +157,7 @@ fun ClapScreen(
                     horizontalArrangement = Arrangement.Start,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = { onNavigateBack() }) {
-                        BackArrowIcon()
-                    }
+                    ScreenBackButton(onClick = { onNavigateBack() })
                     AutoSizeTitleText(
                         text = bs.exercisingHands,
                         modifier = Modifier.padding(start = 8.dp).weight(1f)
