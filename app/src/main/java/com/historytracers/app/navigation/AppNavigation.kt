@@ -13,6 +13,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Home
@@ -1216,82 +1218,85 @@ fun AppNavigation() {
             gesturesEnabled = currentRoute !in onboardingRoutes,
             drawerContent = {
                 ModalDrawerSheet {
-                    Spacer(Modifier.padding(top = 24.dp))
-                    Text(
-                        text = "History Tracers",
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                    Divider()
-                    NavigationDrawerItem(
-                        icon = { Icon(Icons.Default.Home, contentDescription = null) },
-                        label = { Text(uiStrings.common.home) },
-                        selected = currentRoute == Screen.Subjects.route,
-                        onClick = {
-                            if (!navController.popBackStack(Screen.Subjects.route, false)) {
-                                navController.navigate(Screen.Subjects.route) {
-                                    popUpTo(0) { inclusive = true }
-                                    launchSingleTop = true
+                    // Scrolls so every item (About Us, Close) stays reachable in landscape.
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                        Spacer(Modifier.padding(top = 24.dp))
+                        Text(
+                            text = "History Tracers",
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.padding(16.dp)
+                        )
+                        Divider()
+                        NavigationDrawerItem(
+                            icon = { Icon(Icons.Default.Home, contentDescription = null) },
+                            label = { Text(uiStrings.common.home) },
+                            selected = currentRoute == Screen.Subjects.route,
+                            onClick = {
+                                if (!navController.popBackStack(Screen.Subjects.route, false)) {
+                                    navController.navigate(Screen.Subjects.route) {
+                                        popUpTo(0) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
                                 }
+                                scope.launch { drawerState.close() }
                             }
-                            scope.launch { drawerState.close() }
-                        }
-                    )
-                    NavigationDrawerItem(
-                        icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                        label = { Text(uiStrings.common.settings) },
-                        selected = currentRoute == Screen.Settings.route,
-                        onClick = {
-                            navigateFromDrawer(Screen.Settings.route)
-                            scope.launch { drawerState.close() }
-                        }
-                    )
-                    NavigationDrawerItem(
-                        icon = { Icon(Icons.Default.LocalFireDepartment, contentDescription = null) },
-                        label = { Text(uiStrings.common.streak) },
-                        selected = currentRoute == Screen.Streak.route,
-                        onClick = {
-                            navigateFromDrawer(Screen.Streak.route)
-                            scope.launch { drawerState.close() }
-                        }
-                    )
-                    NavigationDrawerItem(
-                        icon = { Icon(Icons.Default.NewReleases, contentDescription = null) },
-                        label = { Text(latestAdditionStrings.title) },
-                        selected = currentRoute == Screen.LatestAddition.route,
-                        onClick = {
-                            navigateFromDrawer(Screen.LatestAddition.route)
-                            scope.launch { drawerState.close() }
-                        }
-                    )
-                    Divider()
-                    NavigationDrawerItem(
-                        icon = { Icon(Icons.Default.Star, contentDescription = null) },
-                        label = { Text(hts.isItFree) },
-                        selected = currentRoute == Screen.IsItFree.route,
-                        onClick = {
-                            navigateFromDrawer(Screen.IsItFree.route)
-                            scope.launch { drawerState.close() }
-                        }
-                    )
-                    NavigationDrawerItem(
-                        icon = { Icon(Icons.Default.Info, contentDescription = null) },
-                        label = { Text(hts.aboutUs) },
-                        selected = currentRoute == Screen.About.route,
-                        onClick = {
-                            navigateFromDrawer(Screen.About.route)
-                            scope.launch { drawerState.close() }
-                        }
-                    )
-                    Divider()
-                    NavigationDrawerItem(
-                        icon = { Icon(Icons.Default.Close, contentDescription = null) },
-                        label = { Text(uiStrings.common.close) },
-                        selected = false,
-                        onClick = {
-                            (context as? android.app.Activity)?.finishAndRemoveTask()
-                        }
-                    )
+                        )
+                        NavigationDrawerItem(
+                            icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                            label = { Text(uiStrings.common.settings) },
+                            selected = currentRoute == Screen.Settings.route,
+                            onClick = {
+                                navigateFromDrawer(Screen.Settings.route)
+                                scope.launch { drawerState.close() }
+                            }
+                        )
+                        NavigationDrawerItem(
+                            icon = { Icon(Icons.Default.LocalFireDepartment, contentDescription = null) },
+                            label = { Text(uiStrings.common.streak) },
+                            selected = currentRoute == Screen.Streak.route,
+                            onClick = {
+                                navigateFromDrawer(Screen.Streak.route)
+                                scope.launch { drawerState.close() }
+                            }
+                        )
+                        NavigationDrawerItem(
+                            icon = { Icon(Icons.Default.NewReleases, contentDescription = null) },
+                            label = { Text(latestAdditionStrings.title) },
+                            selected = currentRoute == Screen.LatestAddition.route,
+                            onClick = {
+                                navigateFromDrawer(Screen.LatestAddition.route)
+                                scope.launch { drawerState.close() }
+                            }
+                        )
+                        Divider()
+                        NavigationDrawerItem(
+                            icon = { Icon(Icons.Default.Star, contentDescription = null) },
+                            label = { Text(hts.isItFree) },
+                            selected = currentRoute == Screen.IsItFree.route,
+                            onClick = {
+                                navigateFromDrawer(Screen.IsItFree.route)
+                                scope.launch { drawerState.close() }
+                            }
+                        )
+                        NavigationDrawerItem(
+                            icon = { Icon(Icons.Default.Info, contentDescription = null) },
+                            label = { Text(hts.aboutUs) },
+                            selected = currentRoute == Screen.About.route,
+                            onClick = {
+                                navigateFromDrawer(Screen.About.route)
+                                scope.launch { drawerState.close() }
+                            }
+                        )
+                        Divider()
+                        NavigationDrawerItem(
+                            icon = { Icon(Icons.Default.Close, contentDescription = null) },
+                            label = { Text(uiStrings.common.close) },
+                            selected = false,
+                            onClick = {
+                                (context as? android.app.Activity)?.finishAndRemoveTask()
+                            }
+                        )
+                                    }
                 }
             }
         ) {
