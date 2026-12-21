@@ -2,10 +2,8 @@
 package com.historytracers.app.ui.screens
 
 import com.historytracers.app.ui.features.placeValueStringsForLanguage
-import com.historytracers.app.ui.components.abacusCanvas
-import com.historytracers.app.ui.components.abacusContent
-import com.historytracers.app.ui.components.rememberAbacusFit
-import androidx.compose.ui.platform.LocalDensity
+import com.historytracers.app.ui.components.GameSuccessColor
+import com.historytracers.app.ui.components.YupanaPracticeLayout
 import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
@@ -493,82 +491,87 @@ fun PracticingAdditionYupanaScreen(
     }
 
     LessonFrame {
-        // The board takes the height the page leaves free (as the abacus games do), so it never
-        // needs scrolling row by row in landscape. The top bar is inside the frame: subtract it.
-        val yupanaDensity = LocalDensity.current
-        var yupanaBarHeight by remember { mutableStateOf(0.dp) }
-        val yupanaFit = rememberAbacusFit(viewportHeight - yupanaBarHeight, minAbacusHeight = 120.dp)
-        Column(modifier = Modifier.fillMaxSize()) {
-            Surface(
-                tonalElevation = 3.dp,
-                modifier = Modifier.fillMaxWidth().onSizeChanged { yupanaBarHeight = with(yupanaDensity) { it.height.toDp() } }
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 4.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.Start,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    ScreenBackButton(onClick = onNavigateBack)
-                    AutoSizeTitleText(
-                        text = xs.practicingWithYupana,
-                        modifier = Modifier.padding(start = 8.dp).weight(1f)
-                    )
-                    ScreenAudioButton(
-                        lessonId = PRACTICING_ADDITION_YUPANA_SMARTPHONE_FILE,
-                        contentId = PRACTICING_ADDITION_YUPANA_CONTENT_ID
-                    )
+        val stepText: String? = if (stepRowIdx in 0 until ROWS) {
+            val placeIdx = ROWS - 1 - stepRowIdx
+            val target = rows[placeIdx].resultDigit
+            when (phase) {
+                0 -> if (rowCompleted) "${rows[placeIdx].leftDigit} (${placeLabels[placeIdx]})" else ys.ypRedPhase.format(rows[placeIdx].leftDigit, placeLabels[placeIdx])
+                1 -> if (rowCompleted) "${rows[placeIdx].rightDigit} (${placeLabels[placeIdx]})" else ys.ypBluePhase.format(rows[placeIdx].rightDigit, placeLabels[placeIdx])
+                else -> if (rowCompleted) {
+                    val lv = rows[placeIdx].leftDigit
+                    val rBase = rows[placeIdx].rightDigit
+                    val carryIn = carryIntoRow[placeIdx]
+                    val total = lv + rBase + carryIn
+                    val moves = writeSumOnYupana(ys.ypWithoutMoves, lv, rBase, carryIn)
+                    if (carryIn > 0)
+                        "$lv + $rBase + $carryIn ${ys.ypCarry} = $total (${placeLabels[placeIdx]}): ${moves.joinToString(", ")}"
+                    else
+                        "$lv + $rBase = $total (${placeLabels[placeIdx]}): ${moves.joinToString(", ")}"
+                } else {
+                    val rawSum = rows[placeIdx].leftDigit + rows[placeIdx].rightDigit
+                    val carryFromPrev = carryIntoRow[placeIdx]
+                    val totalWithCarry = rawSum + carryFromPrev
+                    val curCarry = totalWithCarry / 10
+                    if (curCarry > 0) {
+                        val nextPlace = if (placeIdx > 0) placeLabels[placeIdx - 1] else ""
+                        if (carryFromPrev > 0)
+                            ys.ypCarryingCarry.format(placeLabels[placeIdx], rows[placeIdx].leftDigit, rows[placeIdx].rightDigit, carryFromPrev, totalWithCarry, target, nextPlace)
+                        else
+                            ys.ypCarrying.format(placeLabels[placeIdx], rows[placeIdx].leftDigit, rows[placeIdx].rightDigit, totalWithCarry, target, nextPlace)
+                    } else {
+                        if (carryFromPrev > 0)
+                            ys.ypAddToCarry.format(placeLabels[placeIdx], rows[placeIdx].leftDigit, rows[placeIdx].rightDigit, carryFromPrev, totalWithCarry, target)
+                        else
+                            ys.ypAddTo.format(placeLabels[placeIdx], rows[placeIdx].leftDigit, rows[placeIdx].rightDigit, rawSum, target)
+                    }
                 }
             }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .abacusContent(yupanaFit),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Spacer(Modifier.height(8.dp))
-
-                Text(
-                    text = ys.ypButtonInstruction,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
-                )
-
-                Spacer(Modifier.height(4.dp))
-
-                Text(
-                    text = "${s.common.levelPrefix}$currentDigitLevel",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 4.dp)
-                )
-
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = Color(0xFF2E241F),
-                ) {
-                    Text(
-                        text = "${exercise.left} + ${exercise.right} = ?",
-                        color = Color(0xFFF2ECD8),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-                    )
+        } else null
+        val reservedMessages = remember(ys, pvs, exercise) {
+            listOf(
+                ys.ypCorrectMessage,
+                ys.ypNothingLeft.format(placeLabels[0]),
+                ys.ypNothingRight.format(placeLabels[0]),
+                ys.ypNothingResult.format(placeLabels[0]),
+                ys.ypSumTen.format(9, 9, 1, 19, placeLabels[0], 1),
+                ys.ypPerfectMessage.format(exercise.left, exercise.right, exercise.left + exercise.right),
+                ys.ypLastLevelMessage,
+            )
+        }
+        YupanaPracticeLayout(
+            topBar = {
+                Surface(tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 4.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.Start,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        ScreenBackButton(onClick = onNavigateBack)
+                        AutoSizeTitleText(
+                            text = xs.practicingWithYupana,
+                            modifier = Modifier.padding(start = 8.dp).weight(1f)
+                        )
+                        ScreenAudioButton(
+                            lessonId = PRACTICING_ADDITION_YUPANA_SMARTPHONE_FILE,
+                            contentId = PRACTICING_ADDITION_YUPANA_CONTENT_ID
+                        )
+                    }
                 }
-
-                Spacer(Modifier.height(8.dp))
-
+            },
+            instruction = ys.ypButtonInstruction,
+            levelText = "${s.common.levelPrefix}$currentDigitLevel",
+            // Once the result is being written, the exercise shows its answer.
+            exerciseText = if (phase >= 2) "${exercise.left} + ${exercise.right} = ${exercise.left + exercise.right}"
+                else "${exercise.left} + ${exercise.right} = ?",
+            step = stepText,
+            message = feedbackMessage,
+            messageColor = if (isFeedbackPositive || isNeutralFeedback || showLastLevelMessage) GameSuccessColor else MaterialTheme.colorScheme.error,
+            reservedMessages = reservedMessages,
+            board = { boardModifier ->
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 8.dp)
-                        .abacusCanvas(yupanaFit, 860f / 480f)
+                    modifier = boardModifier
                         .onSizeChanged { canvasSize = Size(it.width.toFloat(), it.height.toFloat()) }
                         .pointerInput(phase, stepRowIdx, rowCompleted) {
                             if (stepRowIdx in 0 until ROWS && !rowCompleted) {
@@ -671,199 +674,77 @@ fun PracticingAdditionYupanaScreen(
                         }
                     }
                 }
-
-                Spacer(Modifier.height(8.dp))
-
-                if (phase >= 2) {
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = Color(0xFF2E241F),
-                    ) {
-                        Text(
-                            text = "${exercise.left} + ${exercise.right} = ${exercise.left + exercise.right}",
-                            color = Color(0xFFF2ECD8),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(12.dp))
-
-                if (stepRowIdx in 0 until ROWS) {
-                    val placeIdx = ROWS - 1 - stepRowIdx
-                    val target = rows[placeIdx].resultDigit
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    ) {
-                    Text(
-                        text = when (phase) {
-                            0 -> if (rowCompleted) "${rows[placeIdx].leftDigit} (${placeLabels[placeIdx]})" else ys.ypRedPhase.format(rows[placeIdx].leftDigit, placeLabels[placeIdx])
-                            1 -> if (rowCompleted) "${rows[placeIdx].rightDigit} (${placeLabels[placeIdx]})" else ys.ypBluePhase.format(rows[placeIdx].rightDigit, placeLabels[placeIdx])
-                               else -> if (rowCompleted) {
-                                          val lv = rows[placeIdx].leftDigit
-                                          val rBase = rows[placeIdx].rightDigit
-                                          val carryIn = carryIntoRow[placeIdx]
-                                          val total = lv + rBase + carryIn
-                                          val wm = ys.ypWithoutMoves
-                                          val moves = writeSumOnYupana(wm, lv, rBase, carryIn)
-                                          if (carryIn > 0)
-                                              "$lv + $rBase + $carryIn ${ys.ypCarry} = $total (${placeLabels[placeIdx]}): ${moves.joinToString(", ")}"
-                                          else
-                                              "$lv + $rBase = $total (${placeLabels[placeIdx]}): ${moves.joinToString(", ")}"
-                                    } else {
-                                       val rawSum = rows[placeIdx].leftDigit + rows[placeIdx].rightDigit
-                                       val carryFromPrev = carryIntoRow[placeIdx]
-                                       val totalWithCarry = rawSum + carryFromPrev
-                                       val curCarry = totalWithCarry / 10
-                                       if (curCarry > 0) {
-                                           val nextPlace = if (placeIdx > 0) placeLabels[placeIdx - 1] else ""
-                                           if (carryFromPrev > 0)
-                                               ys.ypCarryingCarry.format(placeLabels[placeIdx], rows[placeIdx].leftDigit, rows[placeIdx].rightDigit, carryFromPrev, totalWithCarry, target, nextPlace)
-                                           else
-                                               ys.ypCarrying.format(placeLabels[placeIdx], rows[placeIdx].leftDigit, rows[placeIdx].rightDigit, totalWithCarry, target, nextPlace)
-                                       } else {
-                                           if (carryFromPrev > 0)
-                                               ys.ypAddToCarry.format(placeLabels[placeIdx], rows[placeIdx].leftDigit, rows[placeIdx].rightDigit, carryFromPrev, totalWithCarry, target)
-                                           else
-                                               ys.ypAddTo.format(placeLabels[placeIdx], rows[placeIdx].leftDigit, rows[placeIdx].rightDigit, rawSum, target)
-                                       }
-                                   }
-                        },
-                             style = MaterialTheme.typography.bodyMedium,
-                             modifier = Modifier.padding(12.dp)
-                         )
-                    }
-                }
-
-                Spacer(Modifier.height(8.dp))
-
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.padding(horizontal = 16.dp)
+            },
+            buttons = {
+                FilledTonalButton(
+                    onClick = { resetExercise() },
+                    enabled = !exerciseStarted || finalCongratsShown,
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = ButtonYellow,
+                        contentColor = OnButtonYellow
+                    )
                 ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        FilledTonalButton(
-                            onClick = { resetExercise() },
-                            enabled = !exerciseStarted || finalCongratsShown,
-                            shape = RoundedCornerShape(24.dp),
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = ButtonYellow,
-                                contentColor = OnButtonYellow
-                            )
-                        ) {
-                            Text(
-                                text = s.common.newExercise,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 4.dp)
-                            )
-                        }
-                        FilledTonalButton(
-                            onClick = {
-                                when (phase) {
-                                    0 -> {
-                                        if (stepRowIdx == -1) {
-                                            advanceToPhase(0)
-                                        } else {
-                                            advanceToNextRow()
-                                        }
-                                    }
-                                    1 -> {
-                                        if (stepRowIdx == -1) {
-                                            advanceToPhase(1)
-                                        } else {
-                                            advanceToNextRow()
-                                        }
-                                    }
-                                    else -> {
-                                        advanceToNextRow()
-                                    }
-                                }
-                            },
-                            enabled = rowCompleted,
-                            shape = RoundedCornerShape(24.dp),
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = ButtonYellow,
-                                contentColor = OnButtonYellow
-                            )
-                        ) {
-                            Text(
-                                text = s.common.nextStep,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 4.dp)
-                            )
-                        }
-                    }
-
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        if (finalCongratsShown) {
-                            FilledTonalButton(
-                                onClick = { resetCurrentExercise() },
-                                shape = RoundedCornerShape(24.dp),
-                                colors = ButtonDefaults.filledTonalButtonColors(
-                                    containerColor = ButtonYellow,
-                                    contentColor = OnButtonYellow
-                                )
-                            ) {
-                                Text(
-                                    text = s.common.reset,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(horizontal = 4.dp)
-                                )
-                            }
-                        }
-                        FilledTonalButton(
-                            onClick = { toggleLevel() },
-                            enabled = !exerciseStarted || finalCongratsShown,
-                            shape = RoundedCornerShape(24.dp),
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = ButtonYellow,
-                                contentColor = OnButtonYellow
-                            )
-                        ) {
-                            Text(
-                                text = s.common.nextLevel,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 4.dp)
-                            )
-                        }
-                    }
+                    Text(
+                        text = s.common.newExercise,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 4.dp)
+                    )
                 }
-
-                if (feedbackMessage.isNotEmpty()) {
-                    if (isNeutralFeedback) {
-                        Text(
-                            text = feedbackMessage,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFF2E7D32),
-                            textAlign = TextAlign.Center,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
+                FilledTonalButton(
+                    onClick = {
+                        when (phase) {
+                            0 -> if (stepRowIdx == -1) advanceToPhase(0) else advanceToNextRow()
+                            1 -> if (stepRowIdx == -1) advanceToPhase(1) else advanceToNextRow()
+                            else -> advanceToNextRow()
+                        }
+                    },
+                    enabled = rowCompleted,
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = ButtonYellow,
+                        contentColor = OnButtonYellow
+                    )
+                ) {
+                    Text(
+                        text = s.common.nextStep,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 4.dp)
+                    )
+                }
+                if (finalCongratsShown) {
+                    FilledTonalButton(
+                        onClick = { resetCurrentExercise() },
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = ButtonYellow,
+                            contentColor = OnButtonYellow
                         )
-                    } else {
+                    ) {
                         Text(
-                            text = feedbackMessage,
-                            style = MaterialTheme.typography.bodyMedium,
+                            text = s.common.reset,
                             fontWeight = FontWeight.Bold,
-                            color = if (isFeedbackPositive) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(horizontal = 4.dp)
                         )
                     }
                 }
-
-                Spacer(Modifier.height(48.dp))
-            }
-        }
+                FilledTonalButton(
+                    onClick = { toggleLevel() },
+                    enabled = !exerciseStarted || finalCongratsShown,
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = ButtonYellow,
+                        contentColor = OnButtonYellow
+                    )
+                ) {
+                    Text(
+                        text = s.common.nextLevel,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 4.dp)
+                    )
+                }
+            },
+        )
 
         if (!finalCongratsShown) {
             Box(

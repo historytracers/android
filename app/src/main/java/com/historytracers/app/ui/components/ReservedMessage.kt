@@ -35,14 +35,18 @@ fun ReservedMessage(
     text: String?,
     reserved: List<String>,
     modifier: Modifier = Modifier,
-    color: Color = GameSuccessColor
+    color: Color = GameSuccessColor,
+    /** Where the shown message sits inside the reserved slot. */
+    contentAlignment: Alignment = Alignment.Center,
+    /** Applied to the shown message only (e.g. a `bringIntoViewRequester`). */
+    textModifier: Modifier = Modifier
 ) {
-    Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    Box(modifier = modifier.fillMaxWidth(), contentAlignment = contentAlignment) {
         for (r in reserved) {
             MessageText(r, color, Modifier.alpha(0f).clearAndSetSemantics {})
         }
         if (text != null) {
-            MessageText(text, color, Modifier)
+            MessageText(text, color, textModifier)
         }
     }
 }
