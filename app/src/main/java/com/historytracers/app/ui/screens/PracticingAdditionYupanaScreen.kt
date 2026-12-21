@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.features.placeValueStringsForLanguage
+import com.historytracers.app.ui.components.abacusCanvas
+import com.historytracers.app.ui.components.abacusContent
+import com.historytracers.app.ui.components.rememberAbacusFit
+import androidx.compose.ui.platform.LocalDensity
 import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
@@ -72,7 +77,6 @@ private data class YpExercise(val left: Int, val right: Int) {
     val sum: Int get() = left + right
 }
 
-private val placeLabels = listOf("thousands", "hundreds", "tens", "units")
 
 private fun getMarkersForDigit(digit: Int): Set<Int> {
     val cols = mutableSetOf<Int>()
@@ -220,6 +224,9 @@ fun PracticingAdditionYupanaScreen(
     val s = LocalUiStrings.current
     val xs = practicingAdditionYupanaScreenStringsForLanguage(LocalAppLanguage.current)
     val ys = yupanaSharedStringsForLanguage(LocalAppLanguage.current)
+    // Place names in the active language, from the top row (thousands) to the bottom (units).
+    val pvs = placeValueStringsForLanguage(LocalAppLanguage.current)
+    val placeLabels = listOf(pvs.placeThousands, pvs.placeHundreds, pvs.placeTens, pvs.placeUnits)
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
     val scope = rememberCoroutineScope()
@@ -486,10 +493,15 @@ fun PracticingAdditionYupanaScreen(
     }
 
     LessonFrame {
+        // The board takes the height the page leaves free (as the abacus games do), so it never
+        // needs scrolling row by row in landscape. The top bar is inside the frame: subtract it.
+        val yupanaDensity = LocalDensity.current
+        var yupanaBarHeight by remember { mutableStateOf(0.dp) }
+        val yupanaFit = rememberAbacusFit(viewportHeight - yupanaBarHeight, minAbacusHeight = 120.dp)
         Column(modifier = Modifier.fillMaxSize()) {
             Surface(
                 tonalElevation = 3.dp,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().onSizeChanged { yupanaBarHeight = with(yupanaDensity) { it.height.toDp() } }
             ) {
                 Row(
                     modifier = Modifier
@@ -513,7 +525,8 @@ fun PracticingAdditionYupanaScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(rememberScrollState())
+                    .abacusContent(yupanaFit),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Spacer(Modifier.height(8.dp))
@@ -555,7 +568,7 @@ fun PracticingAdditionYupanaScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 8.dp)
-                        .aspectRatio(860f / 480f)
+                        .abacusCanvas(yupanaFit, 860f / 480f)
                         .onSizeChanged { canvasSize = Size(it.width.toFloat(), it.height.toFloat()) }
                         .pointerInput(phase, stepRowIdx, rowCompleted) {
                             if (stepRowIdx in 0 until ROWS && !rowCompleted) {

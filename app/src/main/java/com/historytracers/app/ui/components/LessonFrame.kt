@@ -74,6 +74,14 @@ class LessonImageFit internal constructor() {
     /** Extra space (px) put above Previous/Next to move them fully below the edge; see [LessonNavRow]. */
     internal var navPushPx by mutableStateOf(0)
 
+    /**
+     * The push the last layout actually used. The page height ([ScrollState.maxValue]) comes from
+     * that layout, so the overflow must subtract this value, not [navPushPx]: a push that was just
+     * requested is not laid out yet, and subtracting it made the page look like it fit, which
+     * removed the push, which made it overflow again, in an endless loop that froze the app.
+     */
+    internal var laidOutPushPx by mutableStateOf(0)
+
     /** Window y (px) of the top of the body area. */
     internal var bodyTopPx by mutableStateOf(0f)
 
@@ -176,7 +184,7 @@ fun LessonFrame(
         imageFit.scrollState = scrollState
         LaunchedEffect(imageFit) {
             val minPx = with(density) { LESSON_IMAGE_MIN_HEIGHT.roundToPx() }
-            snapshotFlow { (scrollState.maxValue - imageFit.navPushPx) to imageFit.heights.values.toList() }
+            snapshotFlow { (scrollState.maxValue - imageFit.laidOutPushPx) to imageFit.heights.values.toList() }
                 .collect { (overflow, heights) ->
                     if (overflow <= 0 || heights.isEmpty()) return@collect
                     // Take the overflow from the images, shared equally, never below the minimum:
@@ -192,7 +200,7 @@ fun LessonFrame(
             val minImagePx = with(density) { LESSON_IMAGE_MIN_HEIGHT.roundToPx() }
             snapshotFlow {
                 listOf(imageFit.navTopPx - imageFit.bodyTopPx.toInt(), imageFit.navHeightPx, imageFit.bodyHeightPx,
-                    scrollState.maxValue - imageFit.navPushPx,
+                    scrollState.maxValue - imageFit.laidOutPushPx,
                     // 1 while the images can still shrink: they go first.
                     if (imageFit.heights.values.any { it > minImagePx + 1 }) 1 else 0)
             }.collect { values ->
@@ -243,13 +251,17 @@ fun LessonNavRow(
     // Previous/Next, they would look cut by the Sources strip: move them fully below the edge
     // instead, so they appear whole once the user scrolls.
     val pushModifier = if (fit == null) Modifier else {
-        val pushDp = with(LocalDensity.current) { fit.navPushPx.toDp() }
+        // The push this composition lays out; the callback reports it, so the frame compares the
+        // page height with the push that produced it (see LessonImageFit.laidOutPushPx).
+        val appliedPushPx = fit.navPushPx
+        val pushDp = with(LocalDensity.current) { appliedPushPx.toDp() }
         Modifier
             .onGloballyPositioned { coords ->
                 val scroll = fit.scrollState ?: return@onGloballyPositioned
                 // Window top of the row at scroll 0; the push is padding inside it.
                 fit.navTopPx = (coords.positionInWindow().y + scroll.value).toInt()
-                fit.navHeightPx = coords.size.height - fit.navPushPx
+                fit.navHeightPx = coords.size.height - appliedPushPx
+                if (fit.laidOutPushPx != appliedPushPx) fit.laidOutPushPx = appliedPushPx
             }
             .padding(top = pushDp)
     }

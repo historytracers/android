@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.features.placeValueStringsForLanguage
+import com.historytracers.app.ui.components.abacusCanvas
+import com.historytracers.app.ui.components.abacusContent
+import com.historytracers.app.ui.components.rememberAbacusFit
+import androidx.compose.ui.platform.LocalDensity
 import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
@@ -64,7 +69,6 @@ private val yupanaSelectors = listOf(
 
 private data class MypRowState(val leftDigit: Int = 0, val rightDigit: Int = 0, val resultDigit: Int = 0)
 
-private val placeLabels = listOf("thousands", "hundreds", "tens", "units")
 
 private val ACT_KINKIN_PAIR = "KINKIN_PAIR"
 private val ACT_KINKIN_TRIPLE = "KINKIN_TRIPLE"
@@ -139,6 +143,9 @@ fun PracticingMultiplicationYupanaScreen(
     val s = LocalUiStrings.current
     val xs = practicingMultiplicationYupanaScreenStringsForLanguage(LocalAppLanguage.current)
     val ys = yupanaSharedStringsForLanguage(LocalAppLanguage.current)
+    // Place names in the active language, from the top row (thousands) to the bottom (units).
+    val pvs = placeValueStringsForLanguage(LocalAppLanguage.current)
+    val placeLabels = listOf(pvs.placeThousands, pvs.placeHundreds, pvs.placeTens, pvs.placeUnits)
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
     val scope = rememberCoroutineScope()
@@ -301,8 +308,13 @@ fun PracticingMultiplicationYupanaScreen(
     LaunchedEffect(Unit) { setupExercise() }
 
     LessonFrame {
+        // The board takes the height the page leaves free (as the abacus games do), so it never
+        // needs scrolling row by row in landscape. The top bar is inside the frame: subtract it.
+        val yupanaDensity = LocalDensity.current
+        var yupanaBarHeight by remember { mutableStateOf(0.dp) }
+        val yupanaFit = rememberAbacusFit(viewportHeight - yupanaBarHeight, minAbacusHeight = 120.dp)
         Column(modifier = Modifier.fillMaxSize()) {
-            Surface(tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
+            Surface(tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth().onSizeChanged { yupanaBarHeight = with(yupanaDensity) { it.height.toDp() } }) {
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), horizontalArrangement = Arrangement.Start, verticalAlignment = Alignment.CenterVertically) {
                     ScreenBackButton(onClick = onNavigateBack)
                     Text(text = xs.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 8.dp).weight(1f))
@@ -312,7 +324,7 @@ fun PracticingMultiplicationYupanaScreen(
                     )
                 }
             }
-            Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).abacusContent(yupanaFit), horizontalAlignment = Alignment.CenterHorizontally) {
                 Spacer(Modifier.height(8.dp))
                 Text(text = xs.ypMultiplyInstruction, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
                 Spacer(Modifier.height(4.dp))
@@ -321,7 +333,7 @@ fun PracticingMultiplicationYupanaScreen(
                     Text(text = "${exercise.first} \u00D7 ${exercise.second} = ?", color = Color(0xFFF2ECD8), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
                 }
                 Spacer(Modifier.height(8.dp))
-                Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp).aspectRatio(860f / 480f).onSizeChanged { canvasSize = Size(it.width.toFloat(), it.height.toFloat()) }.pointerInput(phase, stepRowIdx, rowCompleted) {
+                Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp).abacusCanvas(yupanaFit, 860f / 480f).onSizeChanged { canvasSize = Size(it.width.toFloat(), it.height.toFloat()) }.pointerInput(phase, stepRowIdx, rowCompleted) {
                     if (stepRowIdx in 0 until ROWS && !rowCompleted) {
                         val activeIdx = ROWS - 1 - stepRowIdx; val digit = when (phase) { 0 -> rows[activeIdx].leftDigit; 1 -> rows[activeIdx].rightDigit; else -> rows[activeIdx].resultDigit }
                         if (getMarkersForDigit(digit).isEmpty()) {

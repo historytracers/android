@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.abacusCanvas
+import com.historytracers.app.ui.components.abacusContent
+import com.historytracers.app.ui.components.rememberAbacusFit
+import androidx.compose.ui.platform.LocalDensity
 import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
@@ -455,8 +459,13 @@ fun PracticingSubtractionYupanaScreen(
     LaunchedEffect(Unit) { startExercise() }
 
     LessonFrame {
+        // The board takes the height the page leaves free (as the abacus games do), so it never
+        // needs scrolling row by row in landscape. The top bar is inside the frame: subtract it.
+        val yupanaDensity = LocalDensity.current
+        var yupanaBarHeight by remember { mutableStateOf(0.dp) }
+        val yupanaFit = rememberAbacusFit(viewportHeight - yupanaBarHeight, minAbacusHeight = 120.dp)
         Column(modifier = Modifier.fillMaxSize()) {
-            Surface(tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
+            Surface(tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth().onSizeChanged { yupanaBarHeight = with(yupanaDensity) { it.height.toDp() } }) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.Start,
@@ -474,7 +483,7 @@ fun PracticingSubtractionYupanaScreen(
                 }
             }
             Column(
-                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).abacusContent(yupanaFit),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Spacer(Modifier.height(8.dp))
@@ -508,7 +517,7 @@ fun PracticingSubtractionYupanaScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 8.dp)
-                        .aspectRatio(860f / 480f)
+                        .abacusCanvas(yupanaFit, 860f / 480f)
                         .onSizeChanged { canvasSize = Size(it.width.toFloat(), it.height.toFloat()) }
                         .pointerInput(phase, digitIdx, awaitingDigitStep, awaitingMovementStep, evalCol, expectBorrowRewrite, red, blue, green, borrowRewriteTargets) {
                             if (finalCongratsShown) return@pointerInput
