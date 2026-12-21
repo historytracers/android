@@ -38,7 +38,7 @@ val EnPracticingSubtractionYupanaScreenStrings = PracticingSubtractionYupanaScre
     borrowConfirmMessage = "\u2705 Correct! You borrowed 1 from the next place. Click 'Next Step' to continue.",
     evalMessage = "Resolve the %s: %d \u2212 %d = %d. Place the result markers.",
     perfectMessage = "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 PERFECT! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n%d \u2212 %d = %d\nGreat job using the Yupana!",
-    lastLevelMessage = "\uD83C\uDF89\uD83C\uDFC6 ALL LEVELS COMPLETE! \uD83C\uDFC6\uD83C\uDF89\nYou mastered subtraction on the Yupana! Click \"New Exercise\" to start again at the first level.",
+    lastLevelMessage = "\uD83C\uDF89\uD83C\uDFC6 ALL LEVELS COMPLETE! \uD83C\uDFC6\uD83C\uDF89\nYou mastered subtraction on the Yupana! Click \"Next Level\" to start again at the first level.",
 )
 
 val PtPracticingSubtractionYupanaScreenStrings = PracticingSubtractionYupanaScreenStrings(
@@ -57,7 +57,7 @@ val PtPracticingSubtractionYupanaScreenStrings = PracticingSubtractionYupanaScre
     borrowConfirmMessage = "\u2705 Correto! Voc\u00ea pediu 1 emprestado \u00e0 pr\u00f3xima casa. Clique em 'Pr\u00f3ximo Passo' para continuar.",
     evalMessage = "Resolva a casa %s: %d \u2212 %d = %d. Coloque os marcadores do resultado.",
     perfectMessage = "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 PERFEITO! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n%d \u2212 %d = %d\n\u00d3timo trabalho usando a Yupana!",
-    lastLevelMessage = "\uD83C\uDF89\uD83C\uDFC6 TODOS OS N\u00cdVEIS CONCLU\u00cdDOS! \uD83C\uDFC6\uD83C\uDF89\nVoc\u00ea dominou a subtra\u00e7\u00e3o na Yupana! Clique em \"Novo Exerc\u00edcio\" para come\u00e7ar de novo no primeiro n\u00edvel.",
+    lastLevelMessage = "\uD83C\uDF89\uD83C\uDFC6 TODOS OS N\u00cdVEIS CONCLU\u00cdDOS! \uD83C\uDFC6\uD83C\uDF89\nVoc\u00ea dominou a subtra\u00e7\u00e3o na Yupana! Clique em \"Pr\u00f3ximo n\u00edvel\" para come\u00e7ar de novo no primeiro n\u00edvel.",
 )
 
 val EsPracticingSubtractionYupanaScreenStrings = PracticingSubtractionYupanaScreenStrings(
@@ -76,7 +76,7 @@ val EsPracticingSubtractionYupanaScreenStrings = PracticingSubtractionYupanaScre
     borrowConfirmMessage = "\u2705 \u00a1Correcto! Pediste 1 prestado a la siguiente posici\u00f3n. Haz clic en 'Siguiente Paso' para continuar.",
     evalMessage = "Resuelve la casilla %s: %d \u2212 %d = %d. Coloca los marcadores del resultado.",
     perfectMessage = "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 \u00a1PERFECTO! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n%d \u2212 %d = %d\n\u00a1Gran trabajo usando la Yupana!",
-    lastLevelMessage = "\uD83C\uDF89\uD83C\uDFC6 \u00a1TODOS LOS NIVELES COMPLETADOS! \uD83C\uDFC6\uD83C\uDF89\n\u00a1Dominaste la resta en la Yupana! Haz clic en \"Nuevo Ejercicio\" para empezar de nuevo en el primer nivel.",
+    lastLevelMessage = "\uD83C\uDF89\uD83C\uDFC6 \u00a1TODOS LOS NIVELES COMPLETADOS! \uD83C\uDFC6\uD83C\uDF89\n\u00a1Dominaste la resta en la Yupana! Haz clic en \"Siguiente nivel\" para empezar de nuevo en el primer nivel.",
 )
 
 val LocalPracticingSubtractionYupanaScreenStrings = staticCompositionLocalOf { EnPracticingSubtractionYupanaScreenStrings }
