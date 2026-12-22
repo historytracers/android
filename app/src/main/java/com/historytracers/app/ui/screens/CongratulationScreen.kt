@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.ScreenBackButton
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -49,9 +49,7 @@ fun CongratulationScreen(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = hts.congratulationTitle,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)

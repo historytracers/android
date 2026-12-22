@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.HANDS_MAX_WIDTH
+import com.historytracers.app.ui.components.HANDS_NUMBERS_ROOM
+import com.historytracers.app.ui.components.HAND_HEIGHT_UNITS
+import com.historytracers.app.ui.components.handsCenterY
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -33,6 +37,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -53,12 +58,16 @@ import com.historytracers.app.ui.features.limitsMinMaxScreenStringsForLanguage
 import com.historytracers.common.HTSource
 import com.historytracers.common.SMGameContent
 import com.historytracers.common.SMGameFile
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonNavRow
+import androidx.compose.foundation.layout.heightIn
 
 private const val SMARTPHONE_GAME_FILE = "a3946fd3-a94c-410b-aec8-3dec5055cdf3"
 private const val HISTORYTRACERS_ORIGIN = "https://www.historytracers.org/"
-private const val TENDENCIES_IN_PRACTICE_CONTENT_ID = "cf776dbb-ab51-4a8c-9984-749e367c34bf"
 
 @Composable
 fun LimitsMinMaxBetweenBothScreen(
@@ -269,11 +278,33 @@ private fun buildFootToeTips(scale: Float = 0.1f, flipY: Boolean = true): List<O
     }
 }
 
+private class LimitsFeetLayout(
+    val footScale: Float,
+    val toeTextSize: Float,
+    val toeGap: Float,
+    val feetTop: Float,
+    val feetBottom: Float
+)
+
+/** Places the feet below the hands, leaving room for the toe numbers between them (px). */
+private fun feetLayout(
+    widthPx: Float,
+    numbersRoomPx: Float,
+    footBounds: LimitsFootBounds
+): LimitsFeetLayout {
+    val scale = widthPx / 600f
+    val handBottom = numbersRoomPx + 0.55f * scale * HAND_HEIGHT_UNITS
+    val footScale = scale * (0.125f / 0.6f) * 0.7f
+    val toeTextSize = 24f * scale
+    val toeGap = 6f * scale
+    val feetTop = handBottom + 10f * scale + toeTextSize + toeGap
+    val feetBottom = feetTop + (footBounds.maxY - footBounds.minY) * footScale
+    return LimitsFeetLayout(footScale, toeTextSize, toeGap, feetTop, feetBottom)
+}
+
 @Composable
 private fun CountingHandsAndFeet(
-    modifier: Modifier = Modifier,
-    handCenterY: Float = 120f,
-    handLift: Dp = 0.dp
+    modifier: Modifier = Modifier
 ) {
     val s = LocalUiStrings.current
     val handPath = remember { buildHandPath() }
@@ -284,109 +315,15 @@ private fun CountingHandsAndFeet(
 
     var count by remember { mutableIntStateOf(0) }
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier.fillMaxWidth()
-    ) {
+    val number: @Composable () -> Unit = {
         Text(
             text = count.toString(),
             style = MaterialTheme.typography.displayLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary
         )
-
-        Canvas(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(2f)
-        ) {
-            val scale = size.width / 600f
-            val cx = size.width / 2f
-
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color(0xFFF4C2A1).hashCode()
-                style = Paint.Style.FILL
-                strokeJoin = Paint.Join.ROUND
-            }
-            val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = android.graphics.Color.WHITE
-                textAlign = Paint.Align.CENTER
-                style = Paint.Style.FILL
-            }
-            val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = android.graphics.Color.BLACK
-                textAlign = Paint.Align.CENTER
-                style = Paint.Style.STROKE
-                strokeWidth = 3f
-            }
-
-            val handScale = 0.55f * scale
-            val handCy = handCenterY * scale - handLift.toPx()
-            val leftCx = cx - 100.dp.toPx()
-            val rightCx = cx + 100.dp.toPx()
-
-            drawOneHand(leftCx, handCy, handScale, isLeft = true, paint, handPath)
-            drawOneHand(rightCx, handCy, handScale, isLeft = false, paint, handPath)
-
-            val raised = minOf(count, 10)
-            val rightNums = (1..minOf(raised, 5)).map { it to (5 - it) }
-            val leftNums = if (raised > 5) (6..raised).map { it to (it - 6) } else emptyList()
-            drawHandNumbers(
-                numbers = rightNums,
-                cx = rightCx, cy = handCy, handScale = handScale, isLeft = false,
-                textPaint = textPaint, strokePaint = strokePaint
-            )
-            drawHandNumbers(
-                numbers = leftNums,
-                cx = leftCx, cy = handCy, handScale = handScale, isLeft = true,
-                textPaint = textPaint, strokePaint = strokePaint
-            )
-
-            if (count > 10) {
-                val feetRaised = count - 10
-                val footScale = scale * (0.125f / 0.6f) * 0.7f
-                val footCx = (footBounds.minX + footBounds.maxX) / 2f
-                val footCy = (footBounds.minY + footBounds.maxY) / 2f
-                val footY = 245f * scale
-                val feetRightPx = with(density) { 30.dp.toPx() }
-
-                fun drawFoot(xOffset: Float, mirrorX: Boolean) {
-                    val m = Matrix()
-                    m.setTranslate(cx + xOffset + feetRightPx - footCx * footScale, footY - footCy * footScale)
-                    m.preScale(if (mirrorX) -footScale else footScale, footScale)
-                    val fp = Path()
-                    fp.addPath(footPath, m)
-                    drawContext.canvas.nativeCanvas.drawPath(fp, paint)
-                }
-
-                drawFoot(-55f * scale, mirrorX = true)
-                drawFoot(55f * scale, mirrorX = false)
-
-                val sortedTips = toeTips.sortedBy { it.x }
-                val toeTextSize = 26f * scale
-                textPaint.textSize = toeTextSize
-                strokePaint.textSize = toeTextSize
-
-                fun drawToeNumber(number: Int, tip: Offset, xOffset: Float, mirrorX: Boolean) {
-                    val sx = tip.x * (if (mirrorX) -footScale else footScale)
-                    val sy = tip.y * footScale
-                    val x = cx + xOffset + feetRightPx - footCx * footScale + sx
-                    val y = footY - footCy * footScale + sy + toeTextSize * 0.35f
-                    drawContext.canvas.nativeCanvas.drawText(number.toString(), x, y, strokePaint)
-                    drawContext.canvas.nativeCanvas.drawText(number.toString(), x, y, textPaint)
-                }
-
-                for (k in 1..minOf(feetRaised, 5)) {
-                    drawToeNumber(10 + k, sortedTips[k - 1], 55f * scale, mirrorX = false)
-                }
-                for (k in 1..maxOf(0, feetRaised - 5)) {
-                    drawToeNumber(15 + k, sortedTips[k - 1], -55f * scale, mirrorX = true)
-                }
-            }
-        }
-
-        Spacer(Modifier.height(8.dp))
-
+    }
+    val arrows: @Composable () -> Unit = {
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -402,6 +339,152 @@ private fun CountingHandsAndFeet(
                 enabled = count < 20
             ) {
                 Icon(Icons.Filled.KeyboardArrowUp, contentDescription = s.common.next)
+            }
+        }
+    }
+
+    BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val figureWidth = minOf(maxWidth, HANDS_MAX_WIDTH)
+        // The feet sit below the hands with the toe numbers above the toes: the canvas is
+        // exactly as tall as the hands and the feet need, whatever is being counted.
+        val figureHeight = with(LocalDensity.current) {
+            val widthPx = figureWidth.toPx()
+            (feetLayout(widthPx, HANDS_NUMBERS_ROOM.toPx(), footBounds).feetBottom + 6f * widthPx / 600f).toDp()
+        }
+        val figure: @Composable () -> Unit = {
+            Canvas(
+                modifier = Modifier.size(figureWidth, figureHeight)
+            ) {
+                val scale = size.width / 600f
+                val cx = size.width / 2f
+
+                val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color(0xFFF4C2A1).hashCode()
+                    style = Paint.Style.FILL
+                    strokeJoin = Paint.Join.ROUND
+                }
+                val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.WHITE
+                    textAlign = Paint.Align.CENTER
+                    style = Paint.Style.FILL
+                }
+                val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.BLACK
+                    textAlign = Paint.Align.CENTER
+                    style = Paint.Style.STROKE
+                    strokeWidth = 3f
+                }
+
+                val handScale = 0.55f * scale
+                val handCy = handsCenterY(HANDS_NUMBERS_ROOM.toPx(), handScale)
+                val leftCx = cx - 100.dp.toPx()
+                val rightCx = cx + 100.dp.toPx()
+
+                drawOneHand(leftCx, handCy, handScale, isLeft = true, paint, handPath)
+                drawOneHand(rightCx, handCy, handScale, isLeft = false, paint, handPath)
+
+                val raised = minOf(count, 10)
+                val rightNums = (1..minOf(raised, 5)).map { it to (5 - it) }
+                val leftNums = if (raised > 5) (6..raised).map { it to (it - 6) } else emptyList()
+                drawHandNumbers(
+                    numbers = rightNums,
+                    cx = rightCx, cy = handCy, handScale = handScale, isLeft = false,
+                    textPaint = textPaint, strokePaint = strokePaint,
+                    // 1 sat on the edge of the right hand: move it clear of the thumb.
+                    extraOffsets = mapOf(1 to Offset(8f, 0f))
+                )
+                drawHandNumbers(
+                    numbers = leftNums,
+                    cx = leftCx, cy = handCy, handScale = handScale, isLeft = true,
+                    textPaint = textPaint, strokePaint = strokePaint,
+                    // 10 sat far from the left hand: bring it closer to the thumb.
+                    extraOffsets = mapOf(10 to Offset(10f, 0f))
+                )
+
+                if (count > 10) {
+                    val feetRaised = count - 10
+                    val feet = feetLayout(size.width, HANDS_NUMBERS_ROOM.toPx(), footBounds)
+                    val footScale = feet.footScale
+                    val footCx = (footBounds.minX + footBounds.maxX) / 2f
+                    val footTop = feet.feetTop - footBounds.minY * footScale
+                    val feetRightPx = with(density) { 30.dp.toPx() }
+
+                    fun drawFoot(xOffset: Float, mirrorX: Boolean) {
+                        val m = Matrix()
+                        m.setTranslate(cx + xOffset + feetRightPx - footCx * footScale, footTop)
+                        m.preScale(if (mirrorX) -footScale else footScale, footScale)
+                        val fp = Path()
+                        fp.addPath(footPath, m)
+                        drawContext.canvas.nativeCanvas.drawPath(fp, paint)
+                    }
+
+                    drawFoot(-55f * scale, mirrorX = true)
+                    drawFoot(55f * scale, mirrorX = false)
+
+                    val sortedTips = toeTips.sortedBy { it.x }
+                    val toeTextSize = feet.toeTextSize
+                    textPaint.textSize = toeTextSize
+                    strokePaint.textSize = toeTextSize
+
+                    // Centre of each number, from the big toe outwards: above its toe, pushed
+                    // outwards only when it would touch the previous number (the little toes
+                    // are closer together than a two-digit number is wide).
+                    val minStep = textPaint.measureText("20") + 4f * scale
+                    fun toeNumberXs(xOffset: Float, mirrorX: Boolean): List<Float> {
+                        val dir = if (mirrorX) -1f else 1f
+                        val xs = mutableListOf<Float>()
+                        for (tip in sortedTips) {
+                            var x = cx + xOffset + feetRightPx - footCx * footScale + tip.x * footScale * dir
+                            val prev = xs.lastOrNull()
+                            if (prev != null && (x - prev) * dir < minStep) x = prev + minStep * dir
+                            xs.add(x)
+                        }
+                        return xs
+                    }
+
+                    fun drawToeNumber(number: Int, index: Int, xs: List<Float>) {
+                        // Baseline just above the tip of the toe: the number never covers it.
+                        val y = footTop + sortedTips[index].y * footScale - feet.toeGap
+                        drawContext.canvas.nativeCanvas.drawText(number.toString(), xs[index], y, strokePaint)
+                        drawContext.canvas.nativeCanvas.drawText(number.toString(), xs[index], y, textPaint)
+                    }
+
+                    val rightXs = toeNumberXs(55f * scale, mirrorX = false)
+                    val leftXs = toeNumberXs(-55f * scale, mirrorX = true)
+                    for (k in 1..minOf(feetRaised, 5)) {
+                        drawToeNumber(10 + k, k - 1, rightXs)
+                    }
+                    for (k in 1..maxOf(0, feetRaised - 5)) {
+                        drawToeNumber(15 + k, k - 1, leftXs)
+                    }
+                }
+            }
+        }
+
+        if (maxWidth >= figureWidth + 200.dp) {
+            // Wide window (landscape): the number and the arrows stand beside the figure, so
+            // the three are on screen together.
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(32.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                figure()
+                Column(
+                    // Two digits always fit, so the figure does not move while counting.
+                    modifier = Modifier.widthIn(min = 140.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    number()
+                    Spacer(Modifier.height(8.dp))
+                    arrows()
+                }
+            }
+        } else {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                number()
+                figure()
+                Spacer(Modifier.height(8.dp))
+                arrows()
             }
         }
     }
@@ -470,9 +553,7 @@ private fun LimitsMinMaxGameContent(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = xs.title,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -484,7 +565,7 @@ private fun LimitsMinMaxGameContent(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
             when {
                 game == null && error == null -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -503,7 +584,8 @@ private fun LimitsMinMaxGameContent(
                 else -> Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(lessonScrollState)
+                        .heightIn(min = viewportHeight)
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -512,9 +594,7 @@ private fun LimitsMinMaxGameContent(
                         when {
                             text.format?.contains("markdown") == true -> MarkdownText(text = text.text ?: "")
                             isHandsFeetSvg(text.text) -> CountingHandsAndFeet(
-                                modifier = Modifier.padding(vertical = 8.dp),
-                                handCenterY = if (contentId == TENDENCIES_IN_PRACTICE_CONTENT_ID) 80f else 120f,
-                                handLift = if (contentId == TENDENCIES_IN_PRACTICE_CONTENT_ID) 60.dp else 0.dp
+                                modifier = Modifier.padding(vertical = 8.dp)
                             )
                             isSvgStyle(text.text) -> Unit
                             isImgHtml(text.text) -> ResponsiveImage(
@@ -535,10 +615,8 @@ private fun LimitsMinMaxGameContent(
 
                     Spacer(Modifier.height(24.dp))
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    Spacer(Modifier.weight(1f))
+                    LessonNavRow {
                         if (onNavigatePrev != null) {
                             FilledTonalButton(
                                 onClick = onNavigatePrev,
@@ -579,6 +657,7 @@ private fun LimitsMinMaxGameContent(
                         Spacer(Modifier.height(16.dp))
                         FilledTonalButton(
                             onClick = onNavigateToFirstSteps,
+                            modifier = Modifier.keepButtonsWhole(),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = Color(0xFF4CAF50),
                                 contentColor = Color.White
@@ -588,7 +667,7 @@ private fun LimitsMinMaxGameContent(
                         }
                     }
 
-                    Spacer(Modifier.height(48.dp))
+                    LessonFooterSpacer()
                 }
             }
 
@@ -597,7 +676,7 @@ private fun LimitsMinMaxGameContent(
                     text = smileEmoji(node.smile),
                     fontSize = 40.sp,
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
+                        .lessonFooter(Alignment.BottomEnd)
                         .padding(bottom = 8.dp, end = 8.dp)
                 )
             }
@@ -605,7 +684,7 @@ private fun LimitsMinMaxGameContent(
             content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                 SourcesMenu(
                     sources = sources,
-                    modifier = Modifier.align(Alignment.BottomStart)
+                    modifier = Modifier.lessonFooter(Alignment.BottomStart)
                 )
             }
         }
@@ -638,7 +717,10 @@ private fun AnswerSection(
     Spacer(Modifier.height(16.dp))
 
     if (!hasSubmitted) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.keepButtonsWhole(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Button(
                 onClick = { submit("yes") },
                 colors = ButtonDefaults.buttonColors(

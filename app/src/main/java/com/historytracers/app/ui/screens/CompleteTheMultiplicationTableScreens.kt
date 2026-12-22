@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonNavRow
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -197,9 +200,7 @@ fun CompleteTheMultiplicationTableRulesScreen(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = xs.rulesTitle,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -227,11 +228,12 @@ fun CompleteTheMultiplicationTableRulesScreen(
                     text = "${s.common.error}: ${s.common.unsupportedContentType}",
                     modifier = Modifier.padding(16.dp)
                 )
-                else -> Box(modifier = Modifier.fillMaxSize()) {
+                else -> LessonFrame {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
+                            .verticalScroll(lessonScrollState)
+                            .heightIn(min = viewportHeight)
                             .padding(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -243,29 +245,32 @@ fun CompleteTheMultiplicationTableRulesScreen(
 
                         Spacer(Modifier.height(16.dp))
 
-                        FilledTonalButton(
-                            onClick = onNavigateNext,
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = Color(0xFF4CAF50),
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Text(s.common.next, fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.width(8.dp))
-                            Icon(
-                                Icons.AutoMirrored.Filled.ArrowForward,
-                                contentDescription = null,
-                                modifier = Modifier.size(24.dp)
-                            )
+                        Spacer(Modifier.weight(1f))
+                        LessonNavRow {
+                            FilledTonalButton(
+                                onClick = onNavigateNext,
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = Color(0xFF4CAF50),
+                                    contentColor = Color.White
+                                )
+                            ) {
+                                Text(s.common.next, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.width(8.dp))
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowForward,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
                         }
 
-                        Spacer(Modifier.height(48.dp))
+                        LessonFooterSpacer()
                     }
 
                     content.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                         CompleteTheMultiplicationTableSourcesMenu(
                             sources = sources,
-                            modifier = Modifier.align(Alignment.BottomStart)
+                            modifier = Modifier.lessonFooter(Alignment.BottomStart)
                         )
                     }
                 }
@@ -420,9 +425,7 @@ fun CompleteTheMultiplicationTableGameScreen(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = xs.gameTitle,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -434,7 +437,7 @@ fun CompleteTheMultiplicationTableGameScreen(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
             when {
                 game == null && error == null -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -455,7 +458,7 @@ fun CompleteTheMultiplicationTableGameScreen(
                         .fillMaxSize()
                         .then(
                             if (compactLayout) {
-                                Modifier.verticalScroll(rememberScrollState())
+                                Modifier.verticalScroll(this@LessonFrame.lessonScrollState)
                             } else {
                                 Modifier
                             }
@@ -576,7 +579,7 @@ fun CompleteTheMultiplicationTableGameScreen(
 
                     Spacer(Modifier.height(8.dp))
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    LessonNavRow(spacing = 12.dp) {
                         FilledTonalButton(
                             onClick = onNavigatePrev,
                             colors = ButtonDefaults.filledTonalButtonColors(
@@ -610,7 +613,7 @@ fun CompleteTheMultiplicationTableGameScreen(
             content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                 CompleteTheMultiplicationTableSourcesMenu(
                     sources = sources,
-                    modifier = Modifier.align(Alignment.BottomStart)
+                    modifier = Modifier.lessonFooter(Alignment.BottomStart)
                 )
             }
         }

@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -35,7 +34,7 @@ import com.historytracers.app.ui.components.HtmlRenderer
 import com.historytracers.app.ui.components.MarkdownText
 import com.historytracers.app.ui.components.MultiplicationTableVisualizer
 import com.historytracers.app.ui.components.ScreenAudioButton
-import com.historytracers.app.ui.components.multiplicationTableFitsOnScreen
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.features.miscStringsForLanguage
 import com.historytracers.app.ui.features.theLastScreenStringsForLanguage
@@ -43,6 +42,12 @@ import com.historytracers.common.HTSource
 import com.historytracers.common.SMGameFile
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.abacusContent
+import com.historytracers.app.ui.components.rememberAbacusFit
+import com.historytracers.app.ui.components.LessonNavRow
+import androidx.compose.foundation.layout.heightIn
 
 private const val SMARTPHONE_GAME_FILE = "cdfda275-6943-4364-aadc-8b1cc8b6818a"
 private const val HISTORYTRACERS_ORIGIN = "https://www.historytracers.org/"
@@ -233,12 +238,6 @@ private fun TheLastGameContent(
 
     val showTable = showVisualizer && contentId == VISUALIZING_ID
 
-    // Every screen keeps its navigation buttons visible: only the lesson text
-    // scrolls, and only when the screen is too short to hold it. On very short
-    // windows (for example in landscape) the whole page scrolls instead of
-    // clipping the content.
-    val fitsOnScreen = multiplicationTableFitsOnScreen()
-
     fun award(points: Int) {
         if (points <= 0) return
         // Read the shared score at execution time instead of the composition-time
@@ -279,9 +278,7 @@ private fun TheLastGameContent(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = xs.title,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -293,7 +290,11 @@ private fun TheLastGameContent(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
+            // The table screen sizes the table from the height the text leaves free, so
+            // the table never squeezes (cuts) the lesson text; below the minimum the page
+            // scrolls (AGENTS.md: no game may cover, overlap or cut text or buttons).
+            val tableFit = rememberAbacusFit(viewportHeight, minAbacusHeight = 190.dp)
             when {
                 game == null && error == null -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -313,27 +314,16 @@ private fun TheLastGameContent(
                     modifier = Modifier
                         .fillMaxSize()
                         .then(
-                            if (fitsOnScreen) Modifier
-                            else Modifier.verticalScroll(rememberScrollState())
+                            if (showTable) Modifier.verticalScroll(lessonScrollState).abacusContent(tableFit)
+                            else Modifier.verticalScroll(lessonScrollState).heightIn(min = viewportHeight)
                         )
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // The lesson text is the only part that may scroll, and only
-                    // on screens too short to hold it, so the navigation buttons
-                    // always stay visible.
+                    // Text, figures and buttons share one scrolling page, so nothing is
+                    // cut above the buttons on a small phone or at a large font size.
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .then(
-                                if (fitsOnScreen) {
-                                    Modifier
-                                        .weight(1f, fill = false)
-                                        .verticalScroll(rememberScrollState())
-                                } else {
-                                    Modifier
-                                }
-                            ),
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         content.text?.forEach { text ->
@@ -351,16 +341,15 @@ private fun TheLastGameContent(
                     if (showTable) {
                         MultiplicationTableVisualizer(
                             factor = TABLE_OF_NINE,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
+                            fit = tableFit
                         )
                     }
 
-                    Spacer(Modifier.height(if (fitsOnScreen) 12.dp else 24.dp))
+                    if (!showTable) Spacer(Modifier.weight(1f))
+                    Spacer(Modifier.height(12.dp))
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    LessonNavRow {
                         if (onNavigatePrev != null) {
                             FilledTonalButton(
                                 onClick = onNavigatePrev,
@@ -401,6 +390,7 @@ private fun TheLastGameContent(
                         Spacer(Modifier.height(16.dp))
                         FilledTonalButton(
                             onClick = onNavigateToMultiplicationTableHub,
+                            modifier = Modifier.keepButtonsWhole(),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = Color(0xFF4CAF50),
                                 contentColor = Color.White
@@ -410,7 +400,7 @@ private fun TheLastGameContent(
                         }
                     }
 
-                    Spacer(Modifier.height(if (fitsOnScreen) 8.dp else 48.dp))
+                    LessonFooterSpacer()
                 }
             }
 
@@ -419,7 +409,7 @@ private fun TheLastGameContent(
                     text = smileEmoji(node.smile),
                     fontSize = 40.sp,
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
+                        .lessonFooter(Alignment.BottomEnd)
                         .padding(bottom = 8.dp, end = 8.dp)
                 )
             }
@@ -427,7 +417,7 @@ private fun TheLastGameContent(
             content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                 TheLastSourcesMenu(
                     sources = sources,
-                    modifier = Modifier.align(Alignment.BottomStart)
+                    modifier = Modifier.lessonFooter(Alignment.BottomStart)
                 )
             }
         }

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.AutoSizeTitleText
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -10,7 +12,6 @@ import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -48,12 +49,12 @@ import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.OnButtonYellow
 import com.historytracers.app.ui.theme.parseHexColor
 import kotlinx.coroutines.launch
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 
 private const val HANDS_ON_YUPANA_FILE = "8cd2f9e6-6c86-44d5-8de6-9d86bcb93bfa"
 private const val DRAWING_TO_COUNT_CONTENT_ID = "e4e8f0a4-a108-4234-ba05-f2d3265ddb94"
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DrawingToCountScreen(
     skinColor: String = "#A5672C",
@@ -111,35 +112,36 @@ fun DrawingToCountScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(ys.handsOnYupana) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        BackArrowIcon()
-                    }
-                },
-                actions = {
-                    contentId?.let { id ->
-                        ScreenAudioButton(
-                            lessonId = HANDS_ON_YUPANA_FILE,
-                            contentId = id
-                        )
-                    }
-                }
-            )
-        }
-    ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
+    Column(modifier = Modifier.fillMaxSize()) {
+        Surface(
+            tonalElevation = 3.dp,
+            modifier = Modifier.fillMaxWidth()
         ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ScreenBackButton(onClick = onNavigateBack)
+                AutoSizeTitleText(
+                    text = xs.title,
+                    modifier = Modifier.padding(start = 8.dp).weight(1f)
+                )
+                contentId?.let { id ->
+                    ScreenAudioButton(
+                        lessonId = HANDS_ON_YUPANA_FILE,
+                        contentId = id
+                    )
+                }
+            }
+        }
+
+        LessonFrame {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(lessonScrollState)
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -185,7 +187,10 @@ fun DrawingToCountScreen(
                 }
 
                 BoxWithConstraints(
+                    // The figure keeps its portrait size on wide windows: at full width it would be
+                    // taller than a landscape screen.
                     modifier = Modifier
+                        .widthIn(max = 420.dp)
                         .fillMaxWidth()
                         .aspectRatio(1.5f)
                 ) {
@@ -320,6 +325,7 @@ fun DrawingToCountScreen(
 
                 FilledTonalButton(
                     onClick = onNavigateToHandsOnYupana,
+                    modifier = Modifier.keepButtonsWhole(),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = Color(0xFF4CAF50),
                         contentColor = Color.White
@@ -341,6 +347,7 @@ fun DrawingToCountScreen(
 
                 FilledTonalButton(
                     onClick = onNavigateToYupana,
+                    modifier = Modifier.keepButtonsWhole(),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = Color(0xFF4CAF50),
                         contentColor = Color.White
@@ -355,7 +362,7 @@ fun DrawingToCountScreen(
 
             Box(
                 modifier = Modifier
-                    .align(Alignment.BottomStart)
+                    .lessonFooter(Alignment.BottomStart)
                     .padding(bottom = 8.dp, start = 8.dp)
             ) {
                 Column(

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -935,7 +936,7 @@ fun PracticingSubtractionChosenScreen(
         else -> ""
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    LessonFrame {
         Column(modifier = Modifier.fillMaxSize()) {
             Surface(
                 tonalElevation = 3.dp,
@@ -948,9 +949,7 @@ fun PracticingSubtractionChosenScreen(
                     horizontalArrangement = Arrangement.Start,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = onNavigateBack) {
-                        BackArrowIcon()
-                    }
+                    ScreenBackButton(onClick = onNavigateBack)
                     AutoSizeTitleText(
                         text = xs.title,
                         modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -966,7 +965,7 @@ fun PracticingSubtractionChosenScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(this@LessonFrame.lessonScrollState)
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -1180,7 +1179,7 @@ fun PracticingSubtractionChosenScreen(
 
         Box(
             modifier = Modifier
-                .align(Alignment.BottomStart)
+                .lessonFooter(Alignment.BottomStart)
                 .padding(bottom = 8.dp, start = 8.dp)
         ) {
             val uriHandler = LocalUriHandler.current

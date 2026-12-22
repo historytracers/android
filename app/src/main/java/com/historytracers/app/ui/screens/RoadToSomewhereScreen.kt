@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.topBarIconButtonSize
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
@@ -33,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.historytracers.app.ui.components.HubPreviousButton
+import com.historytracers.app.ui.components.HubSymbol
 import com.historytracers.app.R
 import com.historytracers.app.data.LevelGroupController
 import com.historytracers.app.data.UserPreferences
@@ -336,16 +338,16 @@ fun RoadToSomewhereScreen(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = xs.title,
-                    modifier = Modifier.padding(start = 8.dp)
+                    modifier = Modifier.padding(start = 8.dp).weight(1f)
                 )
-                Spacer(Modifier.weight(1f))
                 Box {
-                    IconButton(onClick = { showResetMenu = true }) {
+                    IconButton(
+                        onClick = { showResetMenu = true },
+                        modifier = Modifier.size(topBarIconButtonSize())
+                    ) {
                         Icon(
                             Icons.Default.MoreVert,
                             contentDescription = s.common.menu,
@@ -476,13 +478,15 @@ fun RoadToSomewhereScreen(
                         containerColor = if (completedSections.contains("playing_with_axioms")) ButtonYellowDark else ButtonYellow
                     )
                 ) {
-                    Text(
-                        text = xs.axiomsExpression,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = OnButtonYellow,
-                        textAlign = TextAlign.Center
-                    )
+                    HubSymbol {
+                        Text(
+                            text = xs.axiomsExpression,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = OnButtonYellow,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(24.dp))
@@ -647,13 +651,15 @@ fun RoadToSomewhereScreen(
                         containerColor = if (completedSections.contains("practicing_addition_typed")) ButtonYellowDark else ButtonYellow
                     )
                 ) {
-                    Text(
-                        text = "56 + 78",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = OnButtonYellow,
-                        textAlign = TextAlign.Center
-                    )
+                    HubSymbol {
+                        Text(
+                            text = "56 + 78",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = OnButtonYellow,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(24.dp))
@@ -679,13 +685,15 @@ fun RoadToSomewhereScreen(
                         containerColor = if (completedSections.contains("practicing_addition_chosen")) ButtonYellowDark else ButtonYellow
                     )
                 ) {
-                    Text(
-                        text = "?? + ??",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = OnButtonYellow,
-                        textAlign = TextAlign.Center
-                    )
+                    HubSymbol {
+                        Text(
+                            text = "?? + ??",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = OnButtonYellow,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(24.dp))

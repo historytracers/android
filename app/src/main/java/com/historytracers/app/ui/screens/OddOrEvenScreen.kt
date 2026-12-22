@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -10,7 +10,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -38,7 +37,11 @@ import com.historytracers.app.ui.features.hubTitleStringsForLanguage
 import com.historytracers.app.ui.features.oddOrEvenScreenStringsForLanguage
 import kotlinx.coroutines.launch
 import kotlin.random.Random
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import androidx.compose.foundation.layout.heightIn
 
 private const val ODD_OR_EVEN_SECTION_ID = "odd_or_even_game"
 private const val ODD_OR_EVEN_GAME_AUDIO_LESSON = "76bd6ca8-d4d2-4969-92cf-eef8001a4f79"
@@ -115,37 +118,35 @@ fun OddOrEvenScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Surface(
-                tonalElevation = 3.dp,
-                modifier = Modifier.fillMaxWidth()
+    Column(modifier = Modifier.fillMaxSize()) {
+        Surface(
+            tonalElevation = 3.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 4.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.Start,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(onClick = onNavigateBack) {
-                        BackArrowIcon()
-                    }
-                    AutoSizeTitleText(
-                        text = xs.title,
-                        modifier = Modifier.padding(start = 8.dp).weight(1f)
-                    )
-                    ScreenAudioButton(
-                        lessonId = ODD_OR_EVEN_GAME_AUDIO_LESSON,
-                        contentId = ODD_OR_EVEN_GAME_AUDIO_CONTENT
-                    )
-                }
+                ScreenBackButton(onClick = onNavigateBack)
+                AutoSizeTitleText(
+                    text = xs.title,
+                    modifier = Modifier.padding(start = 8.dp).weight(1f)
+                )
+                ScreenAudioButton(
+                    lessonId = ODD_OR_EVEN_GAME_AUDIO_LESSON,
+                    contentId = ODD_OR_EVEN_GAME_AUDIO_CONTENT
+                )
             }
+        }
 
+        LessonFrame {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(lessonScrollState),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Spacer(Modifier.height(12.dp))
@@ -231,6 +232,7 @@ fun OddOrEvenScreen(
 
                 FilledTonalButton(
                     onClick = onNavigateToWhereAreWeFrom,
+                    modifier = Modifier.keepButtonsWhole(),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = Color(0xFF4CAF50),
                         contentColor = Color.White
@@ -244,73 +246,73 @@ fun OddOrEvenScreen(
                     )
                 }
 
-                Spacer(Modifier.height(32.dp))
+                LessonFooterSpacer()
             }
-        }
 
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(bottom = 8.dp, start = 8.dp)
-        ) {
-            val uriHandler = LocalUriHandler.current
-            val sourceUrl = "https://www.historytracers.org/index.html?page=class_content&arg=8dfdd5e0-01e3-4ebc-b0c2-38462a54aa98"
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
+            Box(
                 modifier = Modifier
-                    .clickable { showSourcesMenu = true }
-                    .padding(8.dp)
+                    .lessonFooter(Alignment.BottomStart)
+                    .padding(bottom = 8.dp, start = 8.dp)
             ) {
-                Icon(
-                    Icons.Filled.Book,
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = s.common.sources,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+                val uriHandler = LocalUriHandler.current
+                val sourceUrl = "https://www.historytracers.org/index.html?page=class_content&arg=8dfdd5e0-01e3-4ebc-b0c2-38462a54aa98"
 
-            DropdownMenu(
-                expanded = showSourcesMenu && !showMainTextSubmenu,
-                onDismissRequest = { showSourcesMenu = false }
-            ) {
-                DropdownMenuItem(
-                    text = { Text(s.common.originalText) },
-                    trailingIcon = {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                    },
-                    onClick = { showMainTextSubmenu = true }
-                )
-            }
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .clickable { showSourcesMenu = true }
+                        .padding(8.dp)
+                ) {
+                    Icon(
+                        Icons.Filled.Book,
+                        contentDescription = null,
+                        modifier = Modifier.size(32.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = s.common.sources,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
 
-            DropdownMenu(
-                expanded = showSourcesMenu && showMainTextSubmenu,
-                onDismissRequest = { showMainTextSubmenu = false }
-            ) {
-                DropdownMenuItem(
-                    text = { Text(s.common.copyUrl) },
-                    onClick = {
-                        showSourcesMenu = false
-                        showMainTextSubmenu = false
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("URL", sourceUrl))
-                        Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
-                    }
-                )
-                DropdownMenuItem(
-                    text = { Text(s.common.goToUrl) },
-                    onClick = {
-                        showSourcesMenu = false
-                        showMainTextSubmenu = false
-                        safeOpenUri(uriHandler, sourceUrl)
-                    }
-                )
+                DropdownMenu(
+                    expanded = showSourcesMenu && !showMainTextSubmenu,
+                    onDismissRequest = { showSourcesMenu = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(s.common.originalText) },
+                        trailingIcon = {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                        },
+                        onClick = { showMainTextSubmenu = true }
+                    )
+                }
+
+                DropdownMenu(
+                    expanded = showSourcesMenu && showMainTextSubmenu,
+                    onDismissRequest = { showMainTextSubmenu = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(s.common.copyUrl) },
+                        onClick = {
+                            showSourcesMenu = false
+                            showMainTextSubmenu = false
+                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            clipboard.setPrimaryClip(ClipData.newPlainText("URL", sourceUrl))
+                            Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(s.common.goToUrl) },
+                        onClick = {
+                            showSourcesMenu = false
+                            showMainTextSubmenu = false
+                            safeOpenUri(uriHandler, sourceUrl)
+                        }
+                    )
+                }
             }
         }
     }

@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.AutoSizeTitleText
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import com.historytracers.app.ui.components.LessonNavRow
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -10,7 +14,6 @@ import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -31,7 +34,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.historytracers.app.data.UserPreferences
@@ -46,6 +48,7 @@ import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.features.movingInYupanaScreenStringsForLanguage
 import com.historytracers.app.ui.features.yupanaSharedStringsForLanguage
 import com.historytracers.app.ui.theme.parseHexColor
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 
 private const val MOVING_YUPANA_SMARTPHONE_FILE = "f7a6071d-b257-4e07-bba0-a4c15c43ace2"
@@ -266,7 +269,6 @@ fun KinkinMovementScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun YupanaMovementContent(
     contentId: String,
@@ -347,39 +349,35 @@ private fun YupanaMovementContent(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = title,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        BackArrowIcon()
-                    }
-                },
-                actions = {
-                    ScreenAudioButton(
-                        lessonId = MOVING_YUPANA_SMARTPHONE_FILE,
-                        contentId = contentId
-                    )
-                }
-            )
-        }
-    ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
+    Column(modifier = Modifier.fillMaxSize()) {
+        Surface(
+            tonalElevation = 3.dp,
+            modifier = Modifier.fillMaxWidth()
         ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ScreenBackButton(onClick = onNavigateBack)
+                AutoSizeTitleText(
+                    text = title,
+                    modifier = Modifier.padding(start = 8.dp).weight(1f)
+                )
+                ScreenAudioButton(
+                    lessonId = MOVING_YUPANA_SMARTPHONE_FILE,
+                    contentId = contentId
+                )
+            }
+        }
+
+        LessonFrame {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(lessonScrollState)
+                    .heightIn(min = viewportHeight)
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -422,7 +420,10 @@ private fun YupanaMovementContent(
                 Spacer(Modifier.height(16.dp))
 
                 BoxWithConstraints(
+                    // The figure keeps its portrait size on wide windows: at full width it would be
+                    // taller than a landscape screen.
                     modifier = Modifier
+                        .widthIn(max = 420.dp)
                         .fillMaxWidth()
                         .aspectRatio(1.5f + (rows - 1) * 0.5f)
                 ) {
@@ -600,68 +601,69 @@ private fun YupanaMovementContent(
                         )
                     }
 
-                    Spacer(Modifier.height(24.dp))
+                }
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (prevLabel != null && onNavigatePrev != null) {
-                            FilledTonalButton(
-                                onClick = onNavigatePrev,
-                                colors = ButtonDefaults.filledTonalButtonColors(
-                                    containerColor = Color(0xFF4CAF50),
-                                    contentColor = Color.White
-                                )
-                            ) {
-                                Icon(
-                                    Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(text = prevLabel, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                        if (nextLabel != null && onNavigateNext != null) {
-                            FilledTonalButton(
-                                onClick = onNavigateNext,
-                                colors = ButtonDefaults.filledTonalButtonColors(
-                                    containerColor = Color(0xFF4CAF50),
-                                    contentColor = Color.White
-                                )
-                            ) {
-                                Icon(
-                                    Icons.AutoMirrored.Filled.ArrowForward,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(text = nextLabel, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                    }
+                Spacer(Modifier.height(16.dp))
+                // Free space goes above the buttons, so they sit right above the Sources menu.
+                Spacer(Modifier.weight(1f))
 
-                    if (onNavigateToYupana != null) {
-                        Spacer(Modifier.height(16.dp))
+                LessonNavRow {
+                    if (prevLabel != null && onNavigatePrev != null) {
                         FilledTonalButton(
-                            onClick = onNavigateToYupana,
+                            onClick = onNavigatePrev,
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = Color(0xFF4CAF50),
                                 contentColor = Color.White
                             )
                         ) {
-                            Text(text = ys.yupana, fontWeight = FontWeight.Bold)
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = null,
+                                modifier = Modifier.size(24.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(text = prevLabel, fontWeight = FontWeight.Bold)
                         }
                     }
-
-                    Spacer(Modifier.height(48.dp))
+                    if (nextLabel != null && onNavigateNext != null) {
+                        FilledTonalButton(
+                            onClick = onNavigateNext,
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = Color(0xFF4CAF50),
+                                contentColor = Color.White
+                            )
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowForward,
+                                contentDescription = null,
+                                modifier = Modifier.size(24.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(text = nextLabel, fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
+
+                if (onNavigateToYupana != null) {
+                    Spacer(Modifier.height(16.dp))
+                    FilledTonalButton(
+                        onClick = onNavigateToYupana,
+                        modifier = Modifier.keepButtonsWhole(),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = Color(0xFF4CAF50),
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Text(text = ys.yupana, fontWeight = FontWeight.Bold)
+                    }
+                }
+
+                LessonFooterSpacer()
             }
 
             Box(
                 modifier = Modifier
-                    .align(Alignment.BottomStart)
+                    .lessonFooter(Alignment.BottomStart)
                     .padding(bottom = 8.dp, start = 8.dp)
             ) {
                 Column(

@@ -4,6 +4,7 @@ package com.historytracers.app.ui.features
 import androidx.compose.runtime.staticCompositionLocalOf
 
 data class PracticingMultiplicationYupanaScreenStrings(
+    val title: String,
     val ypMultiplyInstruction: String,
     val ypMultiplyPerfectMessage: String,
     val ypMultiplyCongratsMessage: String,
@@ -13,6 +14,7 @@ data class PracticingMultiplicationYupanaScreenStrings(
 )
 
 val EnPracticingMultiplicationYupanaScreenStrings = PracticingMultiplicationYupanaScreenStrings(
+    title = "Practicing Multiplication with Yupana",
     ypMultiplyInstruction = "Tap the Yupana columns to place markers for each step of the multiplication. Complete all steps to finish.",
     ypMultiplyPerfectMessage = "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 PERFECT! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n%d \u00D7 %d = %d\nGreat job using the Yupana!",
     ypMultiplyCongratsMessage = "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 CONGRATULATIONS! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\nYou calculated %d \u00D7 %d = %d\nClick 'New exercise' to practice more!",
@@ -22,6 +24,7 @@ val EnPracticingMultiplicationYupanaScreenStrings = PracticingMultiplicationYupa
 )
 
 val PtPracticingMultiplicationYupanaScreenStrings = PracticingMultiplicationYupanaScreenStrings(
+    title = "Praticando Multiplica\u00e7\u00e3o com a Yupana",
     ypMultiplyInstruction = "Toque nas colunas da Yupana para colocar marcadores em cada passo da multiplica\u00e7\u00e3o. Complete todos os passos para finalizar.",
     ypMultiplyPerfectMessage = "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 PERFEITO! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n%d \u00D7 %d = %d\n\u00d3timo trabalho usando a Yupana!",
     ypMultiplyCongratsMessage = "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 PARAB\u00c9NS! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\nVoc\u00ea calculou %d \u00D7 %d = %d\nClique em 'Novo exerc\u00edcio' para praticar mais!",
@@ -31,6 +34,7 @@ val PtPracticingMultiplicationYupanaScreenStrings = PracticingMultiplicationYupa
 )
 
 val EsPracticingMultiplicationYupanaScreenStrings = PracticingMultiplicationYupanaScreenStrings(
+    title = "Practicando Multiplicaci\u00f3n con la Yupana",
     ypMultiplyInstruction = "Toca las columnas de la Yupana para colocar marcadores en cada paso de la multiplicaci\u00f3n. Completa todos los pasos para finalizar.",
     ypMultiplyPerfectMessage = "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 \u00a1PERFECTO! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n%d \u00D7 %d = %d\n\u00a1Gran trabajo usando la Yupana!",
     ypMultiplyCongratsMessage = "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 \u00a1FELICITACIONES! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\nHas calculado %d \u00D7 %d = %d\n\u00a1Haz clic en 'Nuevo ejercicio' para practicar m\u00e1s!",

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -10,7 +10,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -46,6 +45,15 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import androidx.compose.foundation.layout.heightIn
+import com.historytracers.app.ui.components.LessonNavRow
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.PaddingValues
+import com.historytracers.app.ui.components.rememberAbacusFit
+import com.historytracers.app.ui.components.abacusContent
+import com.historytracers.app.ui.components.abacusCanvas
 
 private const val ADDING_LARGE_NUMBERS_SMARTPHONE_FILE = "fc81f15b-94dc-481c-9c8e-a7ecdb0bc826"
 private const val ADDING_LARGE_NUMBERS_CONTENT_ID = "d4b3ba87-f9c5-4f9a-8f49-80c843f48942"
@@ -267,56 +275,58 @@ fun AddingLargeNumbersScreen(
         resetExercise()
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Surface(
-                tonalElevation = 3.dp,
-                modifier = Modifier.fillMaxWidth()
+    Column(modifier = Modifier.fillMaxSize()) {
+        Surface(
+            tonalElevation = 3.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 4.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.Start,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(onClick = onNavigateBack) {
-                        BackArrowIcon()
-                    }
-                    AutoSizeTitleText(
-                        text = alns.title,
-                        modifier = Modifier.padding(start = 8.dp).weight(1f)
-                    )
-                }
+                ScreenBackButton(onClick = onNavigateBack)
+                AutoSizeTitleText(
+                    text = alns.title,
+                    modifier = Modifier.padding(start = 8.dp).weight(1f)
+                )
             }
+        }
 
+        LessonFrame {
+            // Sizes the abacus from the free height, so the buttons fit without scrolling.
+            val abacusFit = rememberAbacusFit(viewportHeight)
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(lessonScrollState)
+                    .abacusContent(abacusFit),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(4.dp))
 
                 Text(
                     text = "${s.common.levelPrefix}${alnLevelName(currentLevelIdx, alns)}",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
+                    modifier = Modifier.padding(bottom = 2.dp)
                 )
 
                 Text(
                     text = "${exercise.a} + ${exercise.b} = ?",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(bottom = 8.dp)
+                    modifier = Modifier.padding(bottom = 4.dp)
                 )
 
+                // Compact mode selector: the buttons in one row, followed by the name of the selected abacus.
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(bottom = 8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(bottom = 6.dp)
                 ) {
                     val modeEnabled = !exerciseStarted || finalCongratsShown
                     FilledIconButton(
@@ -326,7 +336,7 @@ fun AddingLargeNumbersScreen(
                             steps = buildAlnSteps(exercise, "soroban", alns)
                         },
                         enabled = modeEnabled,
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(40.dp),
                         shape = RoundedCornerShape(24),
                         colors = IconButtonDefaults.filledIconButtonColors(
                             containerColor = if (abacusMode == "soroban") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
@@ -339,11 +349,6 @@ fun AddingLargeNumbersScreen(
                             color = if (abacusMode == "soroban") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Text(
-                        text = aws.sorobanMode,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
                     FilledIconButton(
                         onClick = {
                             abacusMode = "suanpan"
@@ -351,7 +356,7 @@ fun AddingLargeNumbersScreen(
                             steps = buildAlnSteps(exercise, "suanpan", alns)
                         },
                         enabled = modeEnabled,
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(40.dp),
                         shape = RoundedCornerShape(24),
                         colors = IconButtonDefaults.filledIconButtonColors(
                             containerColor = if (abacusMode == "suanpan") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
@@ -364,11 +369,6 @@ fun AddingLargeNumbersScreen(
                             color = if (abacusMode == "suanpan") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Text(
-                        text = aws.suanpanMode,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
                     FilledIconButton(
                         onClick = {
                             abacusMode = "schyoty"
@@ -376,7 +376,7 @@ fun AddingLargeNumbersScreen(
                             steps = buildAlnSteps(exercise, "schyoty", alns)
                         },
                         enabled = modeEnabled,
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(40.dp),
                         shape = RoundedCornerShape(24),
                         colors = IconButtonDefaults.filledIconButtonColors(
                             containerColor = if (abacusMode == "schyoty") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
@@ -390,9 +390,16 @@ fun AddingLargeNumbersScreen(
                         )
                     }
                     Text(
-                        text = aws.schyoty,
+                        text = when (abacusMode) {
+                            "soroban" -> aws.sorobanMode
+                            "suanpan" -> aws.suanpanMode
+                            else -> aws.schyoty
+                        },
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(start = 4.dp)
                     )
                 }
 
@@ -401,7 +408,7 @@ fun AddingLargeNumbersScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 8.dp)
-                            .aspectRatio(860f / 400f)
+                            .abacusCanvas(abacusFit, 860f / 400f)
                             .pointerInput(upperMax, lowerMax, stepCompleted) {
                                 detectTapGestures { offset ->
                                     if (stepCompleted) return@detectTapGestures
@@ -455,7 +462,7 @@ fun AddingLargeNumbersScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 8.dp)
-                            .aspectRatio(640f / 360f)
+                            .abacusCanvas(abacusFit, 640f / 360f)
                             .pointerInput(stepCompleted) {
                                 detectTapGestures { offset ->
                                     if (stepCompleted) return@detectTapGestures
@@ -548,12 +555,9 @@ fun AddingLargeNumbersScreen(
                     }
                 }
 
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(4.dp))
 
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                LessonNavRow {
                     Surface(
                         shape = RoundedCornerShape(40.dp),
                         color = Color(0xFF2E241F),
@@ -563,7 +567,7 @@ fun AddingLargeNumbersScreen(
                             color = Color(0xFFF2ECD8),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
                         )
                     }
 
@@ -577,7 +581,7 @@ fun AddingLargeNumbersScreen(
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
                             )
                         }
                     }
@@ -594,61 +598,55 @@ fun AddingLargeNumbersScreen(
                         Text(
                             text = "🧮 ${steps[currentStepIdx].instruction}",
                             style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(12.dp)
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                         )
                     }
                 }
 
                 Spacer(Modifier.height(4.dp))
 
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                // Compact action buttons in one wrapping row (two rows on narrow phones or large fonts).
+                LessonNavRow(spacing = 8.dp) {
+                    FilledTonalButton(
+                        onClick = { resetExercise() },
+                        enabled = !exerciseStarted || finalCongratsShown,
+                        shape = RoundedCornerShape(24.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = ButtonYellow,
+                            contentColor = OnButtonYellow
+                        )
                     ) {
+                        Text(
+                            text = s.common.newExercise,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    if (!finalCongratsShown) {
                         FilledTonalButton(
-                            onClick = { resetExercise() },
-                            enabled = !exerciseStarted || finalCongratsShown,
+                            onClick = { advanceStep() },
                             shape = RoundedCornerShape(24.dp),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = ButtonYellow,
                                 contentColor = OnButtonYellow
                             )
                         ) {
                             Text(
-                                text = s.common.newExercise,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 4.dp)
+                                text = s.common.nextStep,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
                             )
                         }
-
-                        if (!finalCongratsShown) {
-                            FilledTonalButton(
-                                onClick = { advanceStep() },
-                                shape = RoundedCornerShape(24.dp),
-                                colors = ButtonDefaults.filledTonalButtonColors(
-                                    containerColor = ButtonYellow,
-                                    contentColor = OnButtonYellow
-                                )
-                            ) {
-                                Text(
-                                    text = s.common.nextStep,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(horizontal = 4.dp)
-                                )
-                            }
-                        }
                     }
-
+                
                     FilledTonalButton(
                         onClick = { toggleLevel() },
                         enabled = !exerciseStarted || finalCongratsShown,
                         shape = RoundedCornerShape(24.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                         colors = ButtonDefaults.filledTonalButtonColors(
                             containerColor = ButtonYellow,
                             contentColor = OnButtonYellow
@@ -656,9 +654,8 @@ fun AddingLargeNumbersScreen(
                     ) {
                         Text(
                             text = s.common.nextLevel,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 4.dp)
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
@@ -676,135 +673,135 @@ fun AddingLargeNumbersScreen(
                     )
                 }
 
-                Spacer(Modifier.height(8.dp))
+                LessonFooterSpacer()
             }
-        }
 
-        if (!finalCongratsShown) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(bottom = 8.dp, start = 8.dp)
-            ) {
-                val uriHandler = LocalUriHandler.current
-
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
+            if (!finalCongratsShown) {
+                Box(
                     modifier = Modifier
-                        .clickable { showSourcesMenu = true }
-                        .padding(8.dp)
+                        .lessonFooter(Alignment.BottomStart)
+                        .padding(bottom = 8.dp, start = 8.dp)
                 ) {
-                    Icon(
-                        Icons.Filled.Book,
-                        contentDescription = null,
-                        modifier = Modifier.size(32.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = s.common.sources,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                    val uriHandler = LocalUriHandler.current
 
-                DropdownMenu(
-                    expanded = showSourcesMenu && !showMainTextSubmenu && !showTomokoSubmenu && !showJessicaSubmenu,
-                    onDismissRequest = { showSourcesMenu = false }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(hts.tomokoHoult) },
-                        trailingIcon = {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                        },
-                        onClick = { showTomokoSubmenu = true }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(hts.jessicaAmarteifio) },
-                        trailingIcon = {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                        },
-                        onClick = { showJessicaSubmenu = true }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(s.common.originalText) },
-                        trailingIcon = {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                        },
-                        onClick = { showMainTextSubmenu = true }
-                    )
-                }
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .clickable { showSourcesMenu = true }
+                            .padding(8.dp)
+                    ) {
+                        Icon(
+                            Icons.Filled.Book,
+                            contentDescription = null,
+                            modifier = Modifier.size(32.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = s.common.sources,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
 
-                DropdownMenu(
-                    expanded = showSourcesMenu && showMainTextSubmenu,
-                    onDismissRequest = { showMainTextSubmenu = false }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(s.common.copyUrl) },
-                        onClick = {
-                            showSourcesMenu = false
-                            showMainTextSubmenu = false
-                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.historytracers.org/index.html?page=class_content&arg=6d9857d3-a1af-4411-b358-b97a7ea02515"))
-                            Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(s.common.goToUrl) },
-                        onClick = {
-                            showSourcesMenu = false
-                            showMainTextSubmenu = false
-                            safeOpenUri(uriHandler, "https://www.historytracers.org/index.html?page=class_content&arg=6d9857d3-a1af-4411-b358-b97a7ea02515")
-                        }
-                    )
-                }
+                    DropdownMenu(
+                        expanded = showSourcesMenu && !showMainTextSubmenu && !showTomokoSubmenu && !showJessicaSubmenu,
+                        onDismissRequest = { showSourcesMenu = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(hts.tomokoHoult) },
+                            trailingIcon = {
+                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                            },
+                            onClick = { showTomokoSubmenu = true }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(hts.jessicaAmarteifio) },
+                            trailingIcon = {
+                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                            },
+                            onClick = { showJessicaSubmenu = true }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(s.common.originalText) },
+                            trailingIcon = {
+                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                            },
+                            onClick = { showMainTextSubmenu = true }
+                        )
+                    }
 
-                DropdownMenu(
-                    expanded = showSourcesMenu && showTomokoSubmenu,
-                    onDismissRequest = { showTomokoSubmenu = false }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(s.common.copyUrl) },
-                        onClick = {
-                            showSourcesMenu = false
-                            showTomokoSubmenu = false
-                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.youtube.com/watch?v=-br2yp3tQ1M"))
-                            Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(s.common.goToUrl) },
-                        onClick = {
-                            showSourcesMenu = false
-                            showTomokoSubmenu = false
-                            safeOpenUri(uriHandler, "https://www.youtube.com/watch?v=-br2yp3tQ1M")
-                        }
-                    )
-                }
+                    DropdownMenu(
+                        expanded = showSourcesMenu && showMainTextSubmenu,
+                        onDismissRequest = { showMainTextSubmenu = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(s.common.copyUrl) },
+                            onClick = {
+                                showSourcesMenu = false
+                                showMainTextSubmenu = false
+                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.historytracers.org/index.html?page=class_content&arg=6d9857d3-a1af-4411-b358-b97a7ea02515"))
+                                Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(s.common.goToUrl) },
+                            onClick = {
+                                showSourcesMenu = false
+                                showMainTextSubmenu = false
+                                safeOpenUri(uriHandler, "https://www.historytracers.org/index.html?page=class_content&arg=6d9857d3-a1af-4411-b358-b97a7ea02515")
+                            }
+                        )
+                    }
 
-                DropdownMenu(
-                    expanded = showSourcesMenu && showJessicaSubmenu,
-                    onDismissRequest = { showJessicaSubmenu = false }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(s.common.copyUrl) },
-                        onClick = {
-                            showSourcesMenu = false
-                            showJessicaSubmenu = false
-                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.researchgate.net/publication/373989506_FACILITATORS'_GUIDE_TO_THE_MS_II_A_MODIFIED_S'CHYOTY_ABACUS"))
-                            Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(s.common.goToUrl) },
-                        onClick = {
-                            showSourcesMenu = false
-                            showJessicaSubmenu = false
-                            safeOpenUri(uriHandler, "https://www.researchgate.net/publication/373989506_FACILITATORS'_GUIDE_TO_THE_MS_II_A_MODIFIED_S'CHYOTY_ABACUS")
-                        }
-                    )
+                    DropdownMenu(
+                        expanded = showSourcesMenu && showTomokoSubmenu,
+                        onDismissRequest = { showTomokoSubmenu = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(s.common.copyUrl) },
+                            onClick = {
+                                showSourcesMenu = false
+                                showTomokoSubmenu = false
+                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.youtube.com/watch?v=-br2yp3tQ1M"))
+                                Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(s.common.goToUrl) },
+                            onClick = {
+                                showSourcesMenu = false
+                                showTomokoSubmenu = false
+                                safeOpenUri(uriHandler, "https://www.youtube.com/watch?v=-br2yp3tQ1M")
+                            }
+                        )
+                    }
+
+                    DropdownMenu(
+                        expanded = showSourcesMenu && showJessicaSubmenu,
+                        onDismissRequest = { showJessicaSubmenu = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(s.common.copyUrl) },
+                            onClick = {
+                                showSourcesMenu = false
+                                showJessicaSubmenu = false
+                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.researchgate.net/publication/373989506_FACILITATORS'_GUIDE_TO_THE_MS_II_A_MODIFIED_S'CHYOTY_ABACUS"))
+                                Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(s.common.goToUrl) },
+                            onClick = {
+                                showSourcesMenu = false
+                                showJessicaSubmenu = false
+                                safeOpenUri(uriHandler, "https://www.researchgate.net/publication/373989506_FACILITATORS'_GUIDE_TO_THE_MS_II_A_MODIFIED_S'CHYOTY_ABACUS")
+                            }
+                        )
+                    }
                 }
             }
         }

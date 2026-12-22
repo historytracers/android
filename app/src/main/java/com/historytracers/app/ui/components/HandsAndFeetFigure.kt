@@ -8,12 +8,17 @@ import android.graphics.RectF
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
+
+/** Height of the drawing when it is 600 units wide: every offset scales with the width. */
+private const val FIGURE_HEIGHT = 336f
 
 /**
  * The same hand and foot shapes used by the body lessons, drawn with the
@@ -30,10 +35,15 @@ fun HandsAndFeetFigure(modifier: Modifier = Modifier) {
     val footPath = footResult.first
     val footBounds = footResult.second
 
+    val maxFigureHeight = (LocalConfiguration.current.screenHeightDp * 0.5f).dp
+
     Canvas(
+        // In landscape the figure gets narrower, centered, so all of it fits on screen.
         modifier = modifier
             .fillMaxWidth()
-            .aspectRatio(2f)
+            .lessonImage(maxFigureHeight)
+            .wrapContentWidth()
+            .aspectRatio(600f / FIGURE_HEIGHT)
     ) {
         val s = size.width / 600f
         val cx = size.width / 2f
@@ -45,20 +55,19 @@ fun HandsAndFeetFigure(modifier: Modifier = Modifier) {
         }
 
         val handScale = 0.55f * s
-        val handWristY = 30f * s - 158.5f * handScale
+        // The fingertips (y = 155 of the hand path) start 10 units below the top.
+        val handWristY = 10f * s - 155f * handScale
         val restOff = 140f * s
-        val leftHandRightPx = with(density) { 30.dp.toPx() }
-        val rightHandLeftPx = with(density) { 60.dp.toPx() }
 
         val leftMatrix = Matrix().apply {
-            setTranslate(cx - restOff + leftHandRightPx, handWristY)
+            setTranslate(cx - restOff + 47f * s, handWristY)
             preScale(handScale, handScale)
         }
         val left = Path().apply { addPath(handPath, leftMatrix) }
         drawContext.canvas.nativeCanvas.drawPath(left, paint)
 
         val rightMatrix = Matrix().apply {
-            setTranslate(cx + restOff - rightHandLeftPx, handWristY)
+            setTranslate(cx + restOff - 95f * s, handWristY)
             preScale(-handScale, handScale)
         }
         val right = Path().apply { addPath(handPath, rightMatrix) }
@@ -67,8 +76,8 @@ fun HandsAndFeetFigure(modifier: Modifier = Modifier) {
         val footScale = s * (0.125f / 0.6f) * 0.7f
         val footCx = (footBounds.minX + footBounds.maxX) / 2f
         val footCy = (footBounds.minY + footBounds.maxY) / 2f
-        val footY = 262f * s
-        val feetRightPx = with(density) { 30.dp.toPx() }
+        val footY = 234f * s
+        val feetRightPx = 47f * s
 
         fun drawFoot(xOffset: Float, mirrorX: Boolean) {
             val m = Matrix()

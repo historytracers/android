@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonNavRow
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -23,7 +26,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -133,9 +135,7 @@ fun MultiplyingWithGroupsLevel2RulesScreen(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = xs.rulesTitle,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -147,11 +147,12 @@ fun MultiplyingWithGroupsLevel2RulesScreen(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(lessonScrollState)
+                    .heightIn(min = viewportHeight)
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -159,6 +160,8 @@ fun MultiplyingWithGroupsLevel2RulesScreen(
 
                 Spacer(Modifier.height(24.dp))
 
+                Spacer(Modifier.weight(1f))
+                LessonNavRow {
                 FilledTonalButton(
                     onClick = onNavigateNext,
                     colors = ButtonDefaults.filledTonalButtonColors(
@@ -174,12 +177,13 @@ fun MultiplyingWithGroupsLevel2RulesScreen(
                         modifier = Modifier.size(24.dp)
                     )
                 }
+                }
 
-                Spacer(Modifier.height(48.dp))
+                LessonFooterSpacer()
             }
 
             MultiplyingWithGroupsLevel2SourcesMenu(
-                modifier = Modifier.align(Alignment.BottomStart)
+                modifier = Modifier.lessonFooter(Alignment.BottomStart)
             )
         }
     }
@@ -318,9 +322,7 @@ fun MultiplyingWithGroupsLevel2GameScreen(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = xs.gameTitle,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -332,13 +334,13 @@ fun MultiplyingWithGroupsLevel2GameScreen(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .then(
                         if (compactLayout) {
-                            Modifier.verticalScroll(rememberScrollState())
+                            Modifier.verticalScroll(this@LessonFrame.lessonScrollState)
                         } else {
                             Modifier
                         }
@@ -497,7 +499,7 @@ fun MultiplyingWithGroupsLevel2GameScreen(
 
                 Spacer(Modifier.height(8.dp))
 
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                LessonNavRow(spacing = 12.dp) {
                     FilledTonalButton(
                         onClick = onNavigatePrev,
                         colors = ButtonDefaults.filledTonalButtonColors(
@@ -526,7 +528,7 @@ fun MultiplyingWithGroupsLevel2GameScreen(
             }
 
             MultiplyingWithGroupsLevel2SourcesMenu(
-                modifier = Modifier.align(Alignment.BottomStart)
+                modifier = Modifier.lessonFooter(Alignment.BottomStart)
             )
         }
     }

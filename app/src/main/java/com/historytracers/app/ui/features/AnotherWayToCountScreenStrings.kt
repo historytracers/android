@@ -25,7 +25,7 @@ val EnAnotherWayToCountScreenStrings = AnotherWayToCountScreenStrings(
     practicingWithQuipus = "Practicing with Quipus",
     theMesoamericanSymbols = "The Mesoamerican Symbols",
     overcomingLimits = "Overcoming Limits",
-    buildingLikeAMesoamerican = "Building Like an Mesoamerican",
+    buildingLikeAMesoamerican = "Building Like a Mesoamerican",
     mesoamericanOrder = "Mesoamerican Orders",
     textOrNumber = "Text or Number",
     theMissingNumbers = "The Missing Numbers",
@@ -33,7 +33,7 @@ val EnAnotherWayToCountScreenStrings = AnotherWayToCountScreenStrings(
     buildingLikeEtruscanRomans = "Building Like Etruscan-Romans",
     etruscanRomanTens = "Etruscan-Roman Tens",
     hundredsAndThousands = "Hundreds and Thousands",
-    iRepresentYou = "I represent you",
+    iRepresentYou = "I Represent You",
     calculi = "Calculi",
 )
 
@@ -50,7 +50,7 @@ val PtAnotherWayToCountScreenStrings = AnotherWayToCountScreenStrings(
     buildingLikeEtruscanRomans = "Construindo Como Etrusco-Romanos",
     etruscanRomanTens = "Dezenas Etrusco-Romanas",
     hundredsAndThousands = "Centenas e Milhares",
-    iRepresentYou = "Eu represento voc\u00ea",
+    iRepresentYou = "Eu Represento Voc\u00ea",
     calculi = "Calculi",
 )
 
@@ -67,7 +67,7 @@ val EsAnotherWayToCountScreenStrings = AnotherWayToCountScreenStrings(
     buildingLikeEtruscanRomans = "Construyendo Como Etrusco-Romanos",
     etruscanRomanTens = "Decenas Etrusco-Romanas",
     hundredsAndThousands = "Centenas y Millares",
-    iRepresentYou = "Yo te represento",
+    iRepresentYou = "Yo Te Represento",
     calculi = "Calculi",
 )
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -36,6 +36,7 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.components.MarkdownText
 import com.historytracers.app.ui.components.ScreenAudioButton
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
@@ -48,6 +49,10 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.ReservedSlot
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import androidx.compose.foundation.layout.heightIn
 
 private const val COLUMNS = 9
 private const val UPPER_MAX = 1
@@ -67,6 +72,7 @@ private fun SorobanValue(state: List<ColumnState>): Long {
     return result
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SorobanWritingScreen(
     onNavigateBack: () -> Unit = {},
@@ -107,72 +113,60 @@ fun SorobanWritingScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-        Surface(
-            tonalElevation = 3.dp,
-            modifier = Modifier.fillMaxWidth()
+    Column(modifier = Modifier.fillMaxSize()) {
+    Surface(
+        tonalElevation = 3.dp,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.Start,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.Start,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
-                AutoSizeTitleText(
-                    text = aws.writingToSoroban,
-                    modifier = Modifier.padding(start = 8.dp).weight(1f)
+            ScreenBackButton(onClick = onNavigateBack)
+            AutoSizeTitleText(
+                text = aws.writingToSoroban,
+                modifier = Modifier.padding(start = 8.dp).weight(1f)
+            )
+            contentId?.let { id ->
+                ScreenAudioButton(
+                    lessonId = SOROBAN_WRITING_FILE,
+                    contentId = id
                 )
-                contentId?.let { id ->
-                    ScreenAudioButton(
-                        lessonId = SOROBAN_WRITING_FILE,
-                        contentId = id
-                    )
-                }
             }
         }
+    }
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(top = 100.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Spacer(Modifier.height(12.dp))
-
+    LessonFrame {
+        // The instruction is always shown whole: when the page does not fit, the whole page
+        // scrolls instead of squeezing (cutting) the text. The congratulation has a slot
+        // reserved from the start, so showing it never moves or covers anything.
+        val instructionBlock: @Composable () -> Unit = {
             val instruction = instructionText
             if (instruction != null) {
                 MarkdownText(
                     text = instruction,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp).offset(y = (-100).dp)
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
                 )
             } else {
                 Text(
                     text = xs.sorobanWritingInstruction,
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Start,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp).offset(y = (-100).dp)
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
                 )
             }
-
-            Spacer(Modifier.height(12.dp))
-
-            Column(
-                modifier = Modifier.offset(y = (-60).dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Canvas(
+        }
+        val board: @Composable (Dp) -> Unit = { maxBoardHeight ->
+            Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp)
+                    .heightIn(max = maxBoardHeight)
+                    .wrapContentWidth()
                     .aspectRatio(860f / 400f)
-                    .offset(y = (-20).dp)
                     .pointerInput(showCongrats.value) {
                         detectTapGestures { offset ->
                             // Freeze the abacus while "Correct!" is shown.
@@ -310,13 +304,14 @@ fun SorobanWritingScreen(
                     style = Stroke(width = 1.8f / 400f * canvasHeight)
                 )
             }
-
-            Spacer(Modifier.height(16.dp))
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = 24.dp)
+        }
+        val controls: @Composable (Boolean) -> Unit = { wide ->
+            val valueStyle =
+                if (wide) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(horizontal = if (wide) 8.dp else 24.dp)
             ) {
                 Surface(
                     shape = RoundedCornerShape(40.dp),
@@ -325,9 +320,9 @@ fun SorobanWritingScreen(
                     Text(
                         text = "${s.common.value}: $currentValue",
                         color = Color(0xFFF2ECD8),
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = valueStyle,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                        modifier = Modifier.padding(horizontal = if (wide) 16.dp else 24.dp, vertical = if (wide) 6.dp else 8.dp)
                     )
                 }
 
@@ -338,14 +333,14 @@ fun SorobanWritingScreen(
                     Text(
                         text = "${s.common.write}: ${targetValue.intValue}",
                         color = Color(0xFF2E241F),
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = valueStyle,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                        modifier = Modifier.padding(horizontal = if (wide) 16.dp else 24.dp, vertical = if (wide) 6.dp else 8.dp)
                     )
                 }
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(8.dp))
 
             FilledTonalButton(
                 onClick = {
@@ -367,8 +362,8 @@ fun SorobanWritingScreen(
                 )
             }
 
-            if (showCongrats.value) {
-                Spacer(Modifier.height(16.dp))
+            ReservedSlot(visible = showCongrats.value) {
+                Spacer(Modifier.height(8.dp))
                 Text(
                     text = "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 ${hts.congratulationTitle} \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89",
                     style = MaterialTheme.typography.titleMedium,
@@ -386,106 +381,146 @@ fun SorobanWritingScreen(
                     modifier = Modifier.padding(horizontal = 32.dp)
                 )
             }
+        }
 
-            Spacer(Modifier.height(24.dp))
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val bodyHeight = maxHeight
+            if (maxWidth >= bodyHeight * 2f) {
+                // Wide, short window (landscape): the board stands at the right with the full
+                // body height, instead of being a tiny board between the text and the buttons.
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .weight(0.42f)
+                            .fillMaxHeight()
+                            .verticalScroll(this@LessonFrame.lessonScrollState),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Spacer(Modifier.height(8.dp))
+                        controls(true)
+                        instructionBlock()
+                        LessonFooterSpacer()
+                    }
+                    Box(modifier = Modifier.weight(0.58f), contentAlignment = Alignment.Center) {
+                        board(bodyHeight - 16.dp)
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) { instructionBlock() }
+                    Spacer(Modifier.height(4.dp))
+                    board(bodyHeight * 0.32f)
+                    Spacer(Modifier.height(8.dp))
+                    controls(false)
+                    Spacer(Modifier.height(8.dp))
+                    LessonFooterSpacer()
+                }
             }
         }
-    }
 
-    Box(
-        modifier = Modifier
-            .align(Alignment.BottomStart)
-            .padding(bottom = 8.dp, start = 8.dp)
-    ) {
-        val uriHandler = LocalUriHandler.current
-        val ctx = LocalContext.current
-
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
+        Box(
             modifier = Modifier
-                .clickable { showSourcesMenu = true }
-                .padding(8.dp)
+                .lessonFooter(Alignment.BottomStart)
+                .padding(bottom = 8.dp, start = 8.dp)
         ) {
-            Icon(
-                Icons.Filled.Book,
-                contentDescription = null,
-                modifier = Modifier.size(32.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = s.common.sources,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+            val uriHandler = LocalUriHandler.current
+            val ctx = LocalContext.current
 
-        DropdownMenu(
-            expanded = showSourcesMenu && !showMainTextSubmenu && !showTomokoSubmenu,
-            onDismissRequest = { showSourcesMenu = false }
-        ) {
-            DropdownMenuItem(
-                text = { Text(hts.tomokoHoult) },
-                trailingIcon = {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                },
-                onClick = { showTomokoSubmenu = true }
-            )
-            DropdownMenuItem(
-                text = { Text(s.common.originalText) },
-                trailingIcon = {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                },
-                onClick = { showMainTextSubmenu = true }
-            )
-        }
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .clickable { showSourcesMenu = true }
+                    .padding(8.dp)
+            ) {
+                Icon(
+                    Icons.Filled.Book,
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = s.common.sources,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
-        DropdownMenu(
-            expanded = showSourcesMenu && showMainTextSubmenu,
-            onDismissRequest = { showMainTextSubmenu = false }
-        ) {
-            DropdownMenuItem(
-                text = { Text(s.common.copyUrl) },
-                onClick = {
-                    showSourcesMenu = false
-                    showMainTextSubmenu = false
-                    val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.historytracers.org/index.html?page=class_content&arg=e434ae19-4f25-4880-8227-0970cd27ccb6"))
-                    Toast.makeText(ctx, s.common.copyUrl, Toast.LENGTH_SHORT).show()
-                }
-            )
-            DropdownMenuItem(
-                text = { Text(s.common.goToUrl) },
-                onClick = {
-                    showSourcesMenu = false
-                    showMainTextSubmenu = false
-                    safeOpenUri(uriHandler, "https://www.historytracers.org/index.html?page=class_content&arg=e434ae19-4f25-4880-8227-0970cd27ccb6")
-                }
-            )
-        }
+            DropdownMenu(
+                expanded = showSourcesMenu && !showMainTextSubmenu && !showTomokoSubmenu,
+                onDismissRequest = { showSourcesMenu = false }
+            ) {
+                DropdownMenuItem(
+                    text = { Text(hts.tomokoHoult) },
+                    trailingIcon = {
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                    },
+                    onClick = { showTomokoSubmenu = true }
+                )
+                DropdownMenuItem(
+                    text = { Text(s.common.originalText) },
+                    trailingIcon = {
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                    },
+                    onClick = { showMainTextSubmenu = true }
+                )
+            }
 
-        DropdownMenu(
-            expanded = showSourcesMenu && showTomokoSubmenu,
-            onDismissRequest = { showTomokoSubmenu = false }
-        ) {
-            DropdownMenuItem(
-                text = { Text(s.common.copyUrl) },
-                onClick = {
-                    showSourcesMenu = false
-                    showTomokoSubmenu = false
-                    val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.youtube.com/watch?v=-br2yp3tQ1M"))
-                    Toast.makeText(ctx, s.common.copyUrl, Toast.LENGTH_SHORT).show()
-                }
-            )
-            DropdownMenuItem(
-                text = { Text(s.common.goToUrl) },
-                onClick = {
-                    showSourcesMenu = false
-                    showTomokoSubmenu = false
-                    safeOpenUri(uriHandler, "https://www.youtube.com/watch?v=-br2yp3tQ1M")
-                }
-            )
+            DropdownMenu(
+                expanded = showSourcesMenu && showMainTextSubmenu,
+                onDismissRequest = { showMainTextSubmenu = false }
+            ) {
+                DropdownMenuItem(
+                    text = { Text(s.common.copyUrl) },
+                    onClick = {
+                        showSourcesMenu = false
+                        showMainTextSubmenu = false
+                        val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.historytracers.org/index.html?page=class_content&arg=e434ae19-4f25-4880-8227-0970cd27ccb6"))
+                        Toast.makeText(ctx, s.common.copyUrl, Toast.LENGTH_SHORT).show()
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text(s.common.goToUrl) },
+                    onClick = {
+                        showSourcesMenu = false
+                        showMainTextSubmenu = false
+                        safeOpenUri(uriHandler, "https://www.historytracers.org/index.html?page=class_content&arg=e434ae19-4f25-4880-8227-0970cd27ccb6")
+                    }
+                )
+            }
+
+            DropdownMenu(
+                expanded = showSourcesMenu && showTomokoSubmenu,
+                onDismissRequest = { showTomokoSubmenu = false }
+            ) {
+                DropdownMenuItem(
+                    text = { Text(s.common.copyUrl) },
+                    onClick = {
+                        showSourcesMenu = false
+                        showTomokoSubmenu = false
+                        val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.youtube.com/watch?v=-br2yp3tQ1M"))
+                        Toast.makeText(ctx, s.common.copyUrl, Toast.LENGTH_SHORT).show()
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text(s.common.goToUrl) },
+                    onClick = {
+                        showSourcesMenu = false
+                        showTomokoSubmenu = false
+                        safeOpenUri(uriHandler, "https://www.youtube.com/watch?v=-br2yp3tQ1M")
+                    }
+                )
+            }
         }
     }
 }

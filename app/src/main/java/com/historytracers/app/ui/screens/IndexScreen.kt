@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.topBarIconButtonSize
+import com.historytracers.app.ui.components.ScreenBackButton
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -140,8 +141,9 @@ private fun BoxScope.NewHubSunBadge() {
         contentDescription = null,
         modifier = Modifier
             .align(Alignment.TopEnd)
-            .size(28.dp)
-            .padding(top = 4.dp, end = 4.dp),
+            // Narrower than the button's 24 dp end padding, so it never covers the label.
+            .padding(top = 2.dp)
+            .size(22.dp),
         tint = Color(0xFFFFA000)
     )
 }
@@ -704,15 +706,16 @@ fun IndexScreen(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = ss.fundamentalsTagline,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
                 )
                 Box {
-                    IconButton(onClick = { showResetMenu = true }) {
+                    IconButton(
+                        onClick = { showResetMenu = true },
+                        modifier = Modifier.size(topBarIconButtonSize())
+                    ) {
                         Icon(
                             Icons.Default.MoreVert,
                             contentDescription = s.common.menu,

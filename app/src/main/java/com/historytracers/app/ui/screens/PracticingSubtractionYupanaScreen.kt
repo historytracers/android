@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.GameSuccessColor
+import com.historytracers.app.ui.components.YupanaPracticeLayout
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -453,63 +456,49 @@ fun PracticingSubtractionYupanaScreen(
 
     LaunchedEffect(Unit) { startExercise() }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Surface(tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.Start,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(onClick = onNavigateBack) {
-                        BackArrowIcon()
+    LessonFrame {
+        val reservedMessages = remember(xs, exercise) {
+            val longestMoves = (0..9).flatMap { a -> (0..9).map { b -> formatMoves(getColumnMovements(a, b, b > a)) } }
+                .maxByOrNull { it.length }.orEmpty()
+            listOf(
+                xs.correctMessage,
+                xs.borrowConfirmMessage,
+                xs.noMovementsMessage.format(xs.levelHundreds),
+                xs.movementsMessage.format(xs.levelHundreds, longestMoves),
+                xs.perfectMessage.format(exercise.a, exercise.b, exercise.expected),
+                xs.lastLevelMessage,
+            )
+        }
+        YupanaPracticeLayout(
+            topBar = {
+                Surface(tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.Start,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        ScreenBackButton(onClick = onNavigateBack)
+                        AutoSizeTitleText(
+                            text = xs.title,
+                            modifier = Modifier.padding(start = 8.dp).weight(1f)
+                        )
+                        ScreenAudioButton(
+                            lessonId = PRACTICING_SUBTRACTION_YUPANA_SMARTPHONE_FILE,
+                            contentId = PRACTICING_SUBTRACTION_YUPANA_CONTENT_ID
+                        )
                     }
-                    AutoSizeTitleText(
-                        text = xs.title,
-                        modifier = Modifier.padding(start = 8.dp).weight(1f)
-                    )
-                    ScreenAudioButton(
-                        lessonId = PRACTICING_SUBTRACTION_YUPANA_SMARTPHONE_FILE,
-                        contentId = PRACTICING_SUBTRACTION_YUPANA_CONTENT_ID
-                    )
                 }
-            }
-            Column(
-                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = xs.instruction,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = "${s.common.levelPrefix}${placeLabels[level]}",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 4.dp)
-                )
-                Surface(shape = RoundedCornerShape(16.dp), color = Color(0xFF2E241F)) {
-                    Text(
-                        text = "${exercise.a} \u2212 ${exercise.b} = ?",
-                        color = Color(0xFFF2ECD8),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
-
+            },
+            instruction = xs.instruction,
+            levelText = "${s.common.levelPrefix}${placeLabels[level]}",
+            exerciseText = "${exercise.a} \u2212 ${exercise.b} = ?",
+            step = stepMessage,
+            message = feedbackMessage,
+            messageColor = if (isFeedbackPositive || isNeutralFeedback || showLastLevelMessage) GameSuccessColor else MaterialTheme.colorScheme.error,
+            reservedMessages = reservedMessages,
+            board = { boardModifier ->
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 8.dp)
-                        .aspectRatio(860f / 480f)
+                    modifier = boardModifier
                         .onSizeChanged { canvasSize = Size(it.width.toFloat(), it.height.toFloat()) }
                         .pointerInput(phase, digitIdx, awaitingDigitStep, awaitingMovementStep, evalCol, expectBorrowRewrite, red, blue, green, borrowRewriteTargets) {
                             if (finalCongratsShown) return@pointerInput
@@ -552,87 +541,46 @@ fun PracticingSubtractionYupanaScreen(
                         }
                     }
                 }
-
-                Spacer(Modifier.height(12.dp))
-
-                if (stepMessage.isNotEmpty()) {
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    ) {
-                        Text(
-                            text = stepMessage,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(12.dp)
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(8.dp))
-
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        FilledTonalButton(
-                            onClick = { startExercise() },
-                            enabled = !exerciseStarted || finalCongratsShown,
-                            shape = RoundedCornerShape(24.dp),
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = ButtonYellow,
-                                contentColor = OnButtonYellow
-                            )
-                        ) {
-                            Text(s.common.newExercise, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 4.dp))
-                        }
-                        FilledTonalButton(
-                            onClick = { onNextStep() },
-                            enabled = (phase <= 1 && awaitingDigitStep) || (phase >= 2 && awaitingMovementStep),
-                            shape = RoundedCornerShape(24.dp),
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = ButtonYellow,
-                                contentColor = OnButtonYellow
-                            )
-                        ) {
-                            Text(s.common.nextStep, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 4.dp))
-                        }
-                    }
-                    FilledTonalButton(
-                        onClick = { nextLevel() },
-                        enabled = !exerciseStarted || finalCongratsShown,
-                        shape = RoundedCornerShape(24.dp),
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = ButtonYellow,
-                            contentColor = OnButtonYellow
-                        )
-                    ) {
-                        Text(s.common.nextLevel, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 4.dp))
-                    }
-                }
-
-                if (feedbackMessage.isNotEmpty()) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = feedbackMessage,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isFeedbackPositive || isNeutralFeedback) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
+            },
+            buttons = {
+                FilledTonalButton(
+                    onClick = { startExercise() },
+                    enabled = !exerciseStarted || finalCongratsShown,
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = ButtonYellow,
+                        contentColor = OnButtonYellow
                     )
+                ) {
+                    Text(s.common.newExercise, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 4.dp))
                 }
-                Spacer(Modifier.height(48.dp))
-            }
-        }
+                FilledTonalButton(
+                    onClick = { onNextStep() },
+                    enabled = (phase <= 1 && awaitingDigitStep) || (phase >= 2 && awaitingMovementStep),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = ButtonYellow,
+                        contentColor = OnButtonYellow
+                    )
+                ) {
+                    Text(s.common.nextStep, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 4.dp))
+                }
+                FilledTonalButton(
+                    onClick = { nextLevel() },
+                    enabled = !exerciseStarted || finalCongratsShown,
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = ButtonYellow,
+                        contentColor = OnButtonYellow
+                    )
+                ) {
+                    Text(s.common.nextLevel, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 4.dp))
+                }
+            },
+        )
 
         if (!finalCongratsShown) {
-            Box(modifier = Modifier.align(Alignment.BottomStart).padding(bottom = 8.dp, start = 8.dp)) {
+            Box(modifier = Modifier.lessonFooter(Alignment.BottomStart).padding(bottom = 8.dp, start = 8.dp)) {
                 val uriHandler = LocalUriHandler.current
                 val ctx = LocalContext.current
                 Column(

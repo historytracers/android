@@ -37,7 +37,7 @@ fun ResponsiveImage(
         contentDescription = imgDesc,
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(max = maxHeight)
+            .lessonImage(maxHeight)
             .padding(vertical = 8.dp),
         contentScale = ContentScale.Fit,
         loading = {

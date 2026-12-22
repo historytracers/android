@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -248,7 +249,7 @@ fun SequenceGameOrdersScreen(
         feedbackMessage = null
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    LessonFrame {
         Column(modifier = Modifier.fillMaxSize()) {
             Surface(
                 tonalElevation = 3.dp,
@@ -261,9 +262,7 @@ fun SequenceGameOrdersScreen(
                     horizontalArrangement = Arrangement.Start,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = onNavigateBack) {
-                        BackArrowIcon()
-                    }
+                    ScreenBackButton(onClick = onNavigateBack)
                     AutoSizeTitleText(
                         text = xs.title,
                         modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -287,7 +286,7 @@ fun SequenceGameOrdersScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
+                            .verticalScroll(this@LessonFrame.lessonScrollState)
                             .padding(top = 8.dp, bottom = 24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -341,7 +340,7 @@ fun SequenceGameOrdersScreen(
 
         Box(
             modifier = Modifier
-                .align(Alignment.BottomStart)
+                .lessonFooter(Alignment.BottomStart)
                 .padding(bottom = 8.dp, start = 8.dp)
         ) {
             val uriHandler = LocalUriHandler.current

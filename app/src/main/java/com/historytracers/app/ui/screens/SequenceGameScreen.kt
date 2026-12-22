@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -10,7 +11,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -25,6 +25,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -132,7 +134,7 @@ fun SequenceGameScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    LessonFrame {
         Column(modifier = Modifier.fillMaxSize()) {
             Surface(
                 tonalElevation = 3.dp,
@@ -145,9 +147,7 @@ fun SequenceGameScreen(
                     horizontalArrangement = Arrangement.Start,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = onNavigateBack) {
-                        BackArrowIcon()
-                    }
+                    ScreenBackButton(onClick = onNavigateBack)
                     AutoSizeTitleText(
                         text = hts.sequenceGame,
                         modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -162,62 +162,41 @@ fun SequenceGameScreen(
             }
 
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                val fontScale = LocalDensity.current.fontScale
-                // Below ~480 dp the board leaves no usable room for the intro, so
-                // fall back to a normally scrolling page (AGENTS.md: short windows).
-                val compact = maxHeight < 480.dp || fontScale > 1.3f
-
-                if (compact) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(top = 8.dp, bottom = 24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        SequenceGameIntro(contentText = contentText)
-                        Spacer(Modifier.height(16.dp))
-                        SequenceGameBoard(
-                            sequence = sequence,
-                            missingIndex = missingIndex,
-                            guess = guess,
-                            completed = completed,
-                            onAdjustGuess = { adjustGuess(it) },
-                            onNewGame = { startNewGame() }
-                        )
-                    }
-                } else {
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f, fill = false)
-                                .verticalScroll(rememberScrollState())
-                                .padding(vertical = 8.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            SequenceGameIntro(contentText = contentText)
-                        }
-                        SequenceGameBoard(
-                            sequence = sequence,
-                            missingIndex = missingIndex,
-                            guess = guess,
-                            completed = completed,
-                            onAdjustGuess = { adjustGuess(it) },
-                            onNewGame = { startNewGame() }
-                        )
-                        Spacer(Modifier.height(16.dp))
-                    }
+                val viewportHeight = maxHeight
+                // The number boxes shrink on short screens so the intro and the board
+                // fit together without scrolling on ordinary phones.
+                val boxSize = (viewportHeight * 0.11f).coerceIn(64.dp, 88.dp)
+                // One page: the intro is always shown whole and the board comes after
+                // it. When both fit, nothing scrolls and the board rests above the
+                // Sources menu; when they do not, the whole page scrolls instead of
+                // letting the board cover (cut) the text.
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(this@LessonFrame.lessonScrollState)
+                        .heightIn(min = viewportHeight)
+                        .padding(top = 8.dp, bottom = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    SequenceGameIntro(contentText = contentText)
+                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.weight(1f))
+                    SequenceGameBoard(
+                        sequence = sequence,
+                        missingIndex = missingIndex,
+                        guess = guess,
+                        completed = completed,
+                        boxSize = boxSize,
+                        onAdjustGuess = { adjustGuess(it) },
+                        onNewGame = { startNewGame() }
+                    )
                 }
             }
         }
 
         Box(
             modifier = Modifier
-                .align(Alignment.BottomStart)
+                .lessonFooter(Alignment.BottomStart)
                 .padding(bottom = 8.dp, start = 8.dp)
         ) {
             val uriHandler = LocalUriHandler.current
@@ -314,6 +293,7 @@ private fun SequenceGameBoard(
     missingIndex: Int,
     guess: Int?,
     completed: Boolean,
+    boxSize: androidx.compose.ui.unit.Dp,
     onAdjustGuess: (Int) -> Unit,
     onNewGame: () -> Unit,
     modifier: Modifier = Modifier
@@ -333,7 +313,7 @@ private fun SequenceGameBoard(
                 val isMissing = i == missingIndex
                 Box(
                     modifier = Modifier
-                        .size(88.dp)
+                        .size(boxSize)
                         .clip(RoundedCornerShape(16.dp))
                         .background(
                             if (isMissing) ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
@@ -355,7 +335,7 @@ private fun SequenceGameBoard(
             }
         }
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(8.dp))
 
         Text(
             text = "${s.common.number} ${guess?.toString() ?: "?"}",
@@ -364,47 +344,66 @@ private fun SequenceGameBoard(
             color = MaterialTheme.colorScheme.primary
         )
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(12.dp))
 
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(24.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            FilledIconButton(
-                onClick = { onAdjustGuess(-1) },
-                enabled = !completed && (guess == null || guess > 0),
-                modifier = Modifier.size(64.dp),
-                shape = CircleShape,
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = ButtonYellow,
-                    contentColor = OnButtonYellow
-                )
+        // The arrows and the congratulation message share one slot that is always
+        // as tall as the larger of the two, so winning never makes the board grow
+        // and squeeze (cut) the instructions above it.
+        Box(contentAlignment = Alignment.Center) {
+            Row(
+                modifier = Modifier
+                    .alpha(if (completed) 0f else 1f)
+                    .then(if (completed) Modifier.clearAndSetSemantics {} else Modifier),
+                horizontalArrangement = Arrangement.spacedBy(24.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    Icons.Filled.KeyboardArrowDown,
-                    contentDescription = xs.downArrow,
-                    modifier = Modifier.size(36.dp)
-                )
+                FilledIconButton(
+                    onClick = { onAdjustGuess(-1) },
+                    enabled = !completed && (guess == null || guess > 0),
+                    modifier = Modifier.size(64.dp),
+                    shape = CircleShape,
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = ButtonYellow,
+                        contentColor = OnButtonYellow
+                    )
+                ) {
+                    Icon(
+                        Icons.Filled.KeyboardArrowDown,
+                        contentDescription = xs.downArrow,
+                        modifier = Modifier.size(36.dp)
+                    )
+                }
+                FilledIconButton(
+                    onClick = { onAdjustGuess(1) },
+                    enabled = !completed && (guess == null || guess < 9),
+                    modifier = Modifier.size(64.dp),
+                    shape = CircleShape,
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = ButtonYellow,
+                        contentColor = OnButtonYellow
+                    )
+                ) {
+                    Icon(
+                        Icons.Filled.KeyboardArrowUp,
+                        contentDescription = xs.upArrow,
+                        modifier = Modifier.size(36.dp)
+                    )
+                }
             }
-            FilledIconButton(
-                onClick = { onAdjustGuess(1) },
-                enabled = !completed && (guess == null || guess < 9),
-                modifier = Modifier.size(64.dp),
-                shape = CircleShape,
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = ButtonYellow,
-                    contentColor = OnButtonYellow
-                )
-            ) {
-                Icon(
-                    Icons.Filled.KeyboardArrowUp,
-                    contentDescription = xs.upArrow,
-                    modifier = Modifier.size(36.dp)
-                )
-            }
+            Text(
+                text = xs.completionMessage,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF2E7D32),
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .alpha(if (completed) 1f else 0f)
+                    .then(if (completed) Modifier else Modifier.clearAndSetSemantics {})
+                    .padding(horizontal = 24.dp)
+            )
         }
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(12.dp))
 
         FilledTonalButton(
             onClick = onNewGame,
@@ -419,19 +418,6 @@ private fun SequenceGameBoard(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(horizontal = 4.dp)
-            )
-        }
-
-        Spacer(Modifier.height(16.dp))
-
-        if (completed) {
-            Text(
-                text = xs.completionMessage,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF2E7D32),
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
             )
         }
     }

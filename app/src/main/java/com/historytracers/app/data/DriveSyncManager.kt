@@ -21,6 +21,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 import java.time.Instant
+import java.time.LocalDate
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
@@ -209,11 +210,11 @@ class DriveSyncManager(private val context: Context) {
      * Saves the neutral age screen's answer. It takes the sync lock, so a sync that is
      * already running finishes first and the new answer applies from the next sync on;
      * every later sync re-reads it before any authorization. A restricted answer also
-     * unlinks the account in the same write (see [UserPreferences.recordDriveSyncBirthYear]).
+     * unlinks the account in the same write (see [UserPreferences.recordDriveSyncBirthDate]).
      */
-    suspend fun recordBirthYear(preferences: UserPreferences, birthYear: Int): Boolean =
+    suspend fun recordBirthDate(preferences: UserPreferences, birthDate: LocalDate): Boolean =
         SYNC_MUTEX.withLock {
-            withContext(Dispatchers.IO) { preferences.recordDriveSyncBirthYear(birthYear) }
+            withContext(Dispatchers.IO) { preferences.recordDriveSyncBirthDate(birthDate) }
         }
 
     /**
@@ -259,7 +260,7 @@ class DriveSyncManager(private val context: Context) {
         // Google authorization is only used after the neutral age screen allowed it
         // (Google Play Families policy). This also pauses accounts connected before the
         // age screen existed until it is answered in Settings. The answer only changes
-        // under SYNC_MUTEX (recordBirthYear), so it cannot change during this run.
+        // under SYNC_MUTEX (recordBirthDate), so it cannot change during this run.
         if (preferences.driveSyncAgeStatus.first() != DriveSyncAgeStatus.ALLOWED) {
             return DriveSyncResult(false, DriveSyncError.AGE_CHECK_REQUIRED)
         }

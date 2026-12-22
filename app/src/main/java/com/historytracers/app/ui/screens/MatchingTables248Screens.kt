@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonNavRow
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -23,7 +26,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -207,9 +209,7 @@ fun MatchingTables248RulesScreen(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = xs.rulesTitle,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -237,11 +237,12 @@ fun MatchingTables248RulesScreen(
                     text = "${s.common.error}: ${s.common.unsupportedContentType}",
                     modifier = Modifier.padding(16.dp)
                 )
-                else -> Box(modifier = Modifier.fillMaxSize()) {
+                else -> LessonFrame {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
+                            .verticalScroll(lessonScrollState)
+                            .heightIn(min = viewportHeight)
                             .padding(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -253,29 +254,32 @@ fun MatchingTables248RulesScreen(
 
                         Spacer(Modifier.height(16.dp))
 
-                        FilledTonalButton(
-                            onClick = onNavigateNext,
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = Color(0xFF4CAF50),
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Text(s.common.next, fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.width(8.dp))
-                            Icon(
-                                Icons.AutoMirrored.Filled.ArrowForward,
-                                contentDescription = null,
-                                modifier = Modifier.size(24.dp)
-                            )
+                        Spacer(Modifier.weight(1f))
+                        LessonNavRow {
+                            FilledTonalButton(
+                                onClick = onNavigateNext,
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = Color(0xFF4CAF50),
+                                    contentColor = Color.White
+                                )
+                            ) {
+                                Text(s.common.next, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.width(8.dp))
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowForward,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
                         }
 
-                        Spacer(Modifier.height(48.dp))
+                        LessonFooterSpacer()
                     }
 
                     content.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                         MatchingTables248SourcesMenu(
                             sources = sources,
-                            modifier = Modifier.align(Alignment.BottomStart)
+                            modifier = Modifier.lessonFooter(Alignment.BottomStart)
                         )
                     }
                 }
@@ -437,9 +441,7 @@ fun MatchingTables248GameScreen(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = xs.gameTitle,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -451,7 +453,7 @@ fun MatchingTables248GameScreen(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
             when {
                 game == null && error == null -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -472,7 +474,7 @@ fun MatchingTables248GameScreen(
                         .fillMaxSize()
                         .then(
                             if (compactLayout) {
-                                Modifier.verticalScroll(rememberScrollState())
+                                Modifier.verticalScroll(this@LessonFrame.lessonScrollState)
                             } else {
                                 Modifier
                             }
@@ -636,7 +638,7 @@ fun MatchingTables248GameScreen(
 
                     Spacer(Modifier.height(8.dp))
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    LessonNavRow(spacing = 12.dp) {
                         FilledTonalButton(
                             onClick = onNavigatePrev,
                             colors = ButtonDefaults.filledTonalButtonColors(
@@ -668,7 +670,7 @@ fun MatchingTables248GameScreen(
             content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                 MatchingTables248SourcesMenu(
                     sources = sources,
-                    modifier = Modifier.align(Alignment.BottomStart)
+                    modifier = Modifier.lessonFooter(Alignment.BottomStart)
                 )
             }
         }

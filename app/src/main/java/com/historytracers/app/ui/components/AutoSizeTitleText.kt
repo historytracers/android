@@ -46,7 +46,9 @@ fun AutoSizeTitleText(
     // user's font scale) changes, so keeping it in the keys below makes the
     // title recalculate on rotation, split screen and font-size changes.
     val measurer = rememberTextMeasurer()
-    val maxFontSize = style.fontSize.takeOrElse { 22.sp }
+    val styleFontSize = style.fontSize.takeOrElse { 22.sp }
+    // In landscape the top bar is compact, so the title is capped at 18 sp.
+    val maxFontSize = if (isLandscapeWindow() && styleFontSize.value > 18f) 18.sp else styleFontSize
     val effectiveMinFontSize = minOf(minFontSize.value, maxFontSize.value).sp
 
     BoxWithConstraints(modifier = modifier) {

@@ -16,7 +16,7 @@ val EnLimitsMinMaxScreenStrings = LimitsMinMaxScreenStrings(
 )
 
 val PtLimitsMinMaxScreenStrings = LimitsMinMaxScreenStrings(
-    title = "Limites (min e max)",
+    title = "Limites (m\u00edn e m\u00e1x)",
     wrongAnswerMessage = "Esta n\u00e3o \u00e9 a resposta esperada. Mas voc\u00ea aprendeu algo novo na sua vida, ent\u00e3o vamos recompens\u00e1-lo com 1 ponto na sua pontua\u00e7\u00e3o.",
     scoreDoubledMessage = "\u00d3timo! Como voc\u00ea respondeu corretamente, sua pontua\u00e7\u00e3o nesta tela ser\u00e1 dobrada. Continue prestando aten\u00e7\u00e3o e aprendendo!",
 )

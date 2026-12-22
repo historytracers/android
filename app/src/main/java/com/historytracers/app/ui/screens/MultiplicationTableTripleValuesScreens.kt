@@ -1,14 +1,13 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -36,14 +35,20 @@ import com.historytracers.app.ui.components.HtmlRenderer
 import com.historytracers.app.ui.components.MarkdownText
 import com.historytracers.app.ui.components.MultiplicationTableCommonMultiples
 import com.historytracers.app.ui.components.MultiplicationTableVisualizer
-import com.historytracers.app.ui.components.multiplicationTableFitsOnScreen
 import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.features.miscStringsForLanguage
 import com.historytracers.app.ui.features.multiplicationTableTripleValuesScreenStringsForLanguage
 import com.historytracers.common.HTSource
 import com.historytracers.common.SMGameContent
 import com.historytracers.common.SMGameFile
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.abacusContent
+import com.historytracers.app.ui.components.rememberAbacusFit
+import com.historytracers.app.ui.components.LessonNavRow
+import androidx.compose.foundation.layout.heightIn
 
 private const val SMARTPHONE_GAME_FILE = "ae192b4c-6b5c-4873-909f-4848a18492c8"
 private const val HISTORYTRACERS_ORIGIN = "https://www.historytracers.org/"
@@ -252,9 +257,8 @@ private fun MultiplicationTableTripleValuesGameContent(
     val content = contentList.firstOrNull { it.id == contentId }
 
     // The interactive table stays composed on every screen size; on short
-    // windows the page scrolls instead, so the fit check only picks the layout.
+    // windows the page scrolls instead.
     val wantsVisualizer = showVisualizer && contentId == VISUALIZING_ID
-    val fitsOnScreen = multiplicationTableFitsOnScreen()
 
     val initialScore = remember { currentScore }
     var totalAwarded by remember { mutableIntStateOf(0) }
@@ -294,9 +298,7 @@ private fun MultiplicationTableTripleValuesGameContent(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = xs.title,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -308,7 +310,11 @@ private fun MultiplicationTableTripleValuesGameContent(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
+            // The table screen sizes the table from the height the text leaves free, so
+            // the table never squeezes (cuts) the lesson text; below the minimum the page
+            // scrolls (AGENTS.md: no game may cover, overlap or cut text or buttons).
+            val tableFit = rememberAbacusFit(viewportHeight, minAbacusHeight = 190.dp)
             when {
                 game == null && error == null -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -328,27 +334,16 @@ private fun MultiplicationTableTripleValuesGameContent(
                     modifier = Modifier
                         .fillMaxSize()
                         .then(
-                            if (fitsOnScreen) Modifier
-                            else Modifier.verticalScroll(rememberScrollState())
+                            if (wantsVisualizer) Modifier.verticalScroll(lessonScrollState).abacusContent(tableFit)
+                            else Modifier.verticalScroll(lessonScrollState).heightIn(min = viewportHeight)
                         )
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // The lesson text is the only part that may scroll, and only
-                    // on screens too short to hold it, so the interactive table
-                    // and the navigation buttons always stay visible.
+                    // Text, figures and buttons share one scrolling page, so nothing is
+                    // cut above the buttons on a small phone or at a large font size.
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .then(
-                                if (fitsOnScreen) {
-                                    Modifier
-                                        .weight(1f, fill = false)
-                                        .verticalScroll(rememberScrollState())
-                                } else {
-                                    Modifier
-                                }
-                            ),
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         content.text?.forEach { text ->
@@ -378,16 +373,15 @@ private fun MultiplicationTableTripleValuesGameContent(
                     if (wantsVisualizer) {
                         MultiplicationTableVisualizer(
                             factor = TABLE_OF_THREE,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
+                            fit = tableFit
                         )
                     }
 
+                    if (!wantsVisualizer) Spacer(Modifier.weight(1f))
                     Spacer(Modifier.height(if (wantsVisualizer) 12.dp else 24.dp))
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    LessonNavRow {
                         if (onNavigatePrev != null) {
                             FilledTonalButton(
                                 onClick = onNavigatePrev,
@@ -428,6 +422,7 @@ private fun MultiplicationTableTripleValuesGameContent(
                         Spacer(Modifier.height(16.dp))
                         FilledTonalButton(
                             onClick = onNavigateToMultiplicationTableHub,
+                            modifier = Modifier.keepButtonsWhole(),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = Color(0xFF4CAF50),
                                 contentColor = Color.White
@@ -437,7 +432,7 @@ private fun MultiplicationTableTripleValuesGameContent(
                         }
                     }
 
-                    Spacer(Modifier.height(if (wantsVisualizer) 8.dp else 48.dp))
+                    LessonFooterSpacer()
                 }
             }
 
@@ -446,7 +441,7 @@ private fun MultiplicationTableTripleValuesGameContent(
                     text = smileEmoji(node.smile),
                     fontSize = 40.sp,
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
+                        .lessonFooter(Alignment.BottomEnd)
                         .padding(bottom = 8.dp, end = 8.dp)
                 )
             }
@@ -454,7 +449,7 @@ private fun MultiplicationTableTripleValuesGameContent(
             content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                 MultiplicationTableTripleValuesSourcesMenu(
                     sources = sources,
-                    modifier = Modifier.align(Alignment.BottomStart)
+                    modifier = Modifier.lessonFooter(Alignment.BottomStart)
                 )
             }
         }
@@ -487,7 +482,10 @@ private fun MultiplicationTableTripleValuesAnswerSection(
     Spacer(Modifier.height(16.dp))
 
     if (!hasSubmitted) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.keepButtonsWhole(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Button(
                 onClick = { submit("yes") },
                 colors = ButtonDefaults.buttonColors(

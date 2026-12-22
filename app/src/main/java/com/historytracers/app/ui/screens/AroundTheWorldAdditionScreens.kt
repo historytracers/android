@@ -1,7 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.ExperimentalFoundationApi
+import com.historytracers.app.ui.components.boardMaxHeight
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -57,6 +66,7 @@ import com.historytracers.app.ui.components.MarkdownText
 import com.historytracers.app.ui.components.TextRenderer
 import com.historytracers.app.ui.components.drawYupanaRow
 import com.historytracers.app.ui.components.getMarkersForDigit
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.features.aroundTheWorldAdditionScreenStringsForLanguage
 import com.historytracers.app.ui.features.hubTitleStringsForLanguage
@@ -66,6 +76,10 @@ import com.historytracers.common.HTSource
 import com.historytracers.common.SMGameFile
 import kotlin.random.Random
 import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonNavRow
+import androidx.compose.foundation.layout.heightIn
 
 private const val ATW_ADD_SMARTPHONE_FILE = "49bf2fba-e9f4-4650-ab96-4d4901795477"
 private const val ATW_ADD_SECTION_ID = "around_the_world_addition"
@@ -554,9 +568,7 @@ private fun AtwAdditionContent(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = hts.aroundTheWorldAddition,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -568,7 +580,7 @@ private fun AtwAdditionContent(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
             when {
                 game == null && error == null -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -590,7 +602,8 @@ private fun AtwAdditionContent(
                 else -> Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(lessonScrollState)
+                        .heightIn(min = viewportHeight)
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -611,15 +624,13 @@ private fun AtwAdditionContent(
 
                     if (tool != null) {
                         Spacer(Modifier.height(8.dp))
-                        AtwAdditionExercise(tool = tool, onSolved = { award(2) })
+                        AtwAdditionExercise(tool = tool, viewportHeight = this@LessonFrame.viewportHeight, onSolved = { award(2) })
                     }
 
                     Spacer(Modifier.height(24.dp))
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    Spacer(Modifier.weight(1f))
+                    LessonNavRow {
                         if (onNavigatePrev != null) {
                             FilledTonalButton(
                                 onClick = onNavigatePrev,
@@ -660,6 +671,7 @@ private fun AtwAdditionContent(
                         Spacer(Modifier.height(16.dp))
                         FilledTonalButton(
                             onClick = onNavigateToHome,
+                            modifier = Modifier.keepButtonsWhole(),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = Color(0xFF4CAF50),
                                 contentColor = Color.White
@@ -669,14 +681,14 @@ private fun AtwAdditionContent(
                         }
                     }
 
-                    Spacer(Modifier.height(48.dp))
+                    LessonFooterSpacer()
                 }
             }
 
             content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                 AtwAdditionSourcesMenu(
                     sources = sources,
-                    modifier = Modifier.align(Alignment.BottomStart)
+                    modifier = Modifier.lessonFooter(Alignment.BottomStart)
                 )
             }
         }
@@ -749,8 +761,9 @@ private fun AtwAddTenGroupVisual() {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun AtwAdditionExercise(tool: AtwAddTool, onSolved: () -> Unit) {
+private fun AtwAdditionExercise(tool: AtwAddTool, viewportHeight: Dp, onSolved: () -> Unit) {
     val s = LocalUiStrings.current
     val xs = aroundTheWorldAdditionScreenStringsForLanguage(LocalAppLanguage.current)
 
@@ -791,6 +804,28 @@ private fun AtwAdditionExercise(tool: AtwAddTool, onSolved: () -> Unit) {
         }
     }
 
+    // When a step is completed or the sum is solved, scroll just enough to show the message and
+    // its button: in landscape they appear below the visible area of the page.
+    val feedbackRequester = remember { BringIntoViewRequester() }
+    LaunchedEffect(stepCompleted, solved) {
+        if (stepCompleted || solved) {
+            withFrameNanos { }
+            feedbackRequester.bringIntoView()
+        }
+    }
+
+    // On a new step or a new exercise, show the whole board and as much of the instruction above
+    // it as fits (in landscape the page was scrolled down to the message).
+    val boardRequester = remember { BringIntoViewRequester() }
+    var boardSize by remember { mutableStateOf(IntSize.Zero) }
+    val viewportPx = with(LocalDensity.current) { viewportHeight.roundToPx() }
+    var boardShownOnce by remember { mutableStateOf(false) }
+    LaunchedEffect(step, exerciseKey) {
+        if (!boardShownOnce) { boardShownOnce = true; return@LaunchedEffect }
+        withFrameNanos { }
+        boardRequester.bringIntoView(boardWithTextAbove(boardSize, viewportPx))
+    }
+
     fun newExercise() {
         addends = newAtwAddends()
         value = 0
@@ -800,10 +835,7 @@ private fun AtwAdditionExercise(tool: AtwAddTool, onSolved: () -> Unit) {
         exerciseKey++
     }
 
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    val instruction: @Composable () -> Unit = {
         if (!isStepTool) {
             Text(
                 text = xs.represent.format(a, b),
@@ -851,9 +883,15 @@ private fun AtwAdditionExercise(tool: AtwAddTool, onSolved: () -> Unit) {
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp)
             )
         }
-
-        Spacer(Modifier.height(8.dp))
-
+    }
+    val board: @Composable () -> Unit = {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .bringIntoViewRequester(boardRequester)
+                .onSizeChanged { boardSize = it },
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
         when (tool) {
             AtwAddTool.BONES -> {
                 Canvas(
@@ -914,6 +952,7 @@ private fun AtwAdditionExercise(tool: AtwAddTool, onSolved: () -> Unit) {
                 AtwYupanaExercise(
                     a = a,
                     b = b,
+                    viewportHeight = viewportHeight,
                     solved = solved,
                     exerciseKey = exerciseKey,
                     onCorrect = {
@@ -988,7 +1027,13 @@ private fun AtwAdditionExercise(tool: AtwAddTool, onSolved: () -> Unit) {
                 )
             }
         }
-
+        }
+    }
+    val feedback: @Composable () -> Unit = {
+        Column(
+            modifier = Modifier.fillMaxWidth().bringIntoViewRequester(feedbackRequester),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
         if (isStepTool && stepCompleted && !solved) {
             Spacer(Modifier.height(10.dp))
             Text(
@@ -1047,16 +1092,60 @@ private fun AtwAdditionExercise(tool: AtwAddTool, onSolved: () -> Unit) {
                 )
             }
         }
+        }
     }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        if (isStepTool && maxWidth >= viewportHeight * 2f) {
+            // Wide, short window (landscape): the sum, the step and the messages stand beside
+            // the board, so the instruction stays on screen while the beads are moved.
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                Column(
+                    modifier = Modifier.weight(0.42f),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    instruction()
+                    feedback()
+                }
+                Box(modifier = Modifier.weight(0.58f)) { board() }
+            }
+        } else {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                instruction()
+                Spacer(Modifier.height(8.dp))
+                board()
+                feedback()
+            }
+        }
+    }
+}
+
+/**
+ * Area to bring into view for a board of [board] size: the board plus, above it, as much of the
+ * page (the step instruction) as the [viewportPx]-tall visible area leaves free. When the block is
+ * taller than the visible area (a value display below the board), its top part is shown.
+ */
+private fun boardWithTextAbove(board: IntSize, viewportPx: Int): Rect {
+    val shown = minOf(board.height, viewportPx)
+    val above = (viewportPx - shown).toFloat()
+    return Rect(0f, -above, board.width.toFloat(), shown.toFloat())
 }
 
 private fun toggleAtwMarker(markers: Set<Int>, column: Int): Set<Int> =
     if (column in markers) markers - column else markers + column
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun AtwYupanaExercise(
     a: Int,
     b: Int,
+    viewportHeight: Dp,
     solved: Boolean,
     exerciseKey: Int,
     onCorrect: () -> Unit
@@ -1131,6 +1220,25 @@ private fun AtwYupanaExercise(
         }
     }
 
+    // Show the feedback and Next Step as soon as they appear (below the board in landscape).
+    val feedbackRequester = remember { BringIntoViewRequester() }
+    LaunchedEffect(feedback, phaseCompleted) {
+        // Once solved, the exercise shows its own result and New Exercise: let it scroll to them.
+        if (!solved && (feedback.isNotEmpty() || phaseCompleted)) {
+            withFrameNanos { }
+            feedbackRequester.bringIntoView()
+        }
+    }
+
+    val boardRequester = remember { BringIntoViewRequester() }
+    var boardSize by remember { mutableStateOf(IntSize.Zero) }
+    val viewportPx = with(LocalDensity.current) { viewportHeight.roundToPx() }
+    LaunchedEffect(phase, exerciseKey) {
+        if (phase == 0) return@LaunchedEffect
+        withFrameNanos { }
+        boardRequester.bringIntoView(boardWithTextAbove(boardSize, viewportPx))
+    }
+
     val stepText = when (phase) {
         0 -> xs.yupanaStep1.format(a)
         1 -> xs.yupanaStep2.format(b)
@@ -1160,10 +1268,14 @@ private fun AtwYupanaExercise(
 
         Spacer(Modifier.height(8.dp))
 
+        val yupanaBoardHeight = boardMaxHeight().let { if (it < 240.dp) it else 240.dp }
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(240.dp)
+                // 240 dp, or less in landscape so the whole board fits on screen.
+                .height(yupanaBoardHeight)
+                .bringIntoViewRequester(boardRequester)
+                .onSizeChanged { boardSize = it }
                 .padding(horizontal = 8.dp)
                 .pointerInput(
                     phase,
@@ -1229,6 +1341,10 @@ private fun AtwYupanaExercise(
             )
         }
 
+        Column(
+            modifier = Modifier.fillMaxWidth().bringIntoViewRequester(feedbackRequester),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
         if (feedback.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
             Text(
@@ -1264,6 +1380,7 @@ private fun AtwYupanaExercise(
                     fontWeight = FontWeight.Bold
                 )
             }
+        }
         }
     }
 }

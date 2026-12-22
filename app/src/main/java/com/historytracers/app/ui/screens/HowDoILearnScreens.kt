@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -47,8 +52,13 @@ import com.historytracers.common.SMGameFile
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonNavRow
+import androidx.compose.foundation.layout.heightIn
 
 private const val SMARTPHONE_GAME_FILE = "a0690af8-6396-42da-bc03-3f51af78e1e7"
 private const val HISTORYTRACERS_ORIGIN = "https://www.historytracers.org/"
@@ -204,8 +214,12 @@ private val chartColors = listOf(
     Color(0xFFCC0066)
 )
 
+private val MIN_CHART_SIZE = 120.dp
+private val MAX_CHART_SIZE = 240.dp
+
 @Composable
 private fun MultipleIntelligencesChart(
+    chartSize: Dp,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -214,8 +228,7 @@ private fun MultipleIntelligencesChart(
     ) {
         Canvas(
             modifier = Modifier
-                .widthIn(max = 240.dp)
-                .aspectRatio(1f)
+                .size(chartSize)
         ) {
             val radius = size.minDimension / 2f
             val center = this.center
@@ -345,9 +358,7 @@ private fun HowDoILearnGameContent(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = xs.title,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -359,7 +370,14 @@ private fun HowDoILearnGameContent(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
+            val density = LocalDensity.current
+            val bodyHeight = viewportHeight
+            // Measured parts of the chart screen: the pie is sized to the room they leave, so the
+            // heading, the pie, the legend and Previous/Next fit without scrolling.
+            var chartHeaderPx by remember { mutableIntStateOf(0) }
+            var chartLegendPx by remember { mutableIntStateOf(0) }
+            var navRowPx by remember { mutableIntStateOf(0) }
             when {
                 game == null && error == null -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -378,19 +396,34 @@ private fun HowDoILearnGameContent(
                 else -> Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(lessonScrollState)
+                        .heightIn(min = viewportHeight)
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     if (contentId == CHART_CONTENT_ID) {
                         val chartTexts = content.text.orEmpty()
-                        chartTexts.take(1).forEach { text ->
-                            if (text.format?.contains("markdown") == true) {
-                                MarkdownText(text = text.text ?: "")
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .onSizeChanged { chartHeaderPx = it.height }
+                        ) {
+                            chartTexts.take(1).forEach { text ->
+                                if (text.format?.contains("markdown") == true) {
+                                    MarkdownText(text = text.text ?: "")
+                                }
                             }
                         }
                         Spacer(Modifier.height(8.dp))
+                        // Fixed room around the pie: page padding (32), spacers (8 + 8 + 24 + 8)
+                        // and the pie's own vertical padding (16).
+                        val measured = with(density) {
+                            (chartHeaderPx + chartLegendPx + navRowPx).toDp()
+                        }
+                        val chartSize = (bodyHeight - measured - 96.dp)
+                            .coerceIn(MIN_CHART_SIZE, MAX_CHART_SIZE)
                         MultipleIntelligencesChart(
+                            chartSize = chartSize,
                             modifier = Modifier.padding(vertical = 8.dp)
                         )
                         Spacer(Modifier.height(8.dp))
@@ -400,7 +433,9 @@ private fun HowDoILearnGameContent(
                             .filter { it.isNotEmpty() }
                         MultipleIntelligencesLegend(
                             labels = labels,
-                            modifier = Modifier.padding(top = 8.dp)
+                            modifier = Modifier
+                                .onSizeChanged { chartLegendPx = it.height }
+                                .padding(top = 8.dp)
                         )
                     } else {
                         content.text?.forEach { text ->
@@ -423,10 +458,8 @@ private fun HowDoILearnGameContent(
 
                     Spacer(Modifier.height(24.dp))
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    Spacer(Modifier.weight(1f))
+                    LessonNavRow(modifier = Modifier.onSizeChanged { navRowPx = it.height }) {
                         if (onNavigatePrev != null) {
                             FilledTonalButton(
                                 onClick = onNavigatePrev,
@@ -467,6 +500,7 @@ private fun HowDoILearnGameContent(
                         Spacer(Modifier.height(16.dp))
                         FilledTonalButton(
                             onClick = onNavigateToWhoAmI,
+                            modifier = Modifier.keepButtonsWhole(),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = Color(0xFF4CAF50),
                                 contentColor = Color.White
@@ -476,7 +510,7 @@ private fun HowDoILearnGameContent(
                         }
                     }
 
-                    Spacer(Modifier.height(48.dp))
+                    LessonFooterSpacer()
                 }
             }
 
@@ -485,7 +519,7 @@ private fun HowDoILearnGameContent(
                     text = smileEmoji(node.smile),
                     fontSize = 40.sp,
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
+                        .lessonFooter(Alignment.BottomEnd)
                         .padding(bottom = 8.dp, end = 8.dp)
                 )
             }
@@ -493,7 +527,7 @@ private fun HowDoILearnGameContent(
             content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                 SourcesMenu(
                     sources = sources,
-                    modifier = Modifier.align(Alignment.BottomStart)
+                    modifier = Modifier.lessonFooter(Alignment.BottomStart)
                 )
             }
         }
@@ -526,7 +560,10 @@ private fun AnswerSection(
     Spacer(Modifier.height(16.dp))
 
     if (!hasSubmitted) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.keepButtonsWhole(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Button(
                 onClick = { submit("yes") },
                 colors = ButtonDefaults.buttonColors(

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonNavRow
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import com.historytracers.app.ui.components.ScreenBackButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -160,9 +163,7 @@ fun PracticingMultiplicationWithChosenNumbersRulesScreen(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = cs.rulesTitle,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -190,11 +191,12 @@ fun PracticingMultiplicationWithChosenNumbersRulesScreen(
                     text = "${s.common.error}: ${s.common.unsupportedContentType}",
                     modifier = Modifier.padding(16.dp)
                 )
-                else -> Box(modifier = Modifier.fillMaxSize()) {
+                else -> LessonFrame {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
+                            .verticalScroll(lessonScrollState)
+                            .heightIn(min = viewportHeight)
                             .padding(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -206,29 +208,32 @@ fun PracticingMultiplicationWithChosenNumbersRulesScreen(
 
                         Spacer(Modifier.height(16.dp))
 
-                        FilledTonalButton(
-                            onClick = onNavigateNext,
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = Color(0xFF4CAF50),
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Text(s.common.next, fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.width(8.dp))
-                            Icon(
-                                Icons.AutoMirrored.Filled.ArrowForward,
-                                contentDescription = null,
-                                modifier = Modifier.size(24.dp)
-                            )
+                        Spacer(Modifier.weight(1f))
+                        LessonNavRow {
+                            FilledTonalButton(
+                                onClick = onNavigateNext,
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = Color(0xFF4CAF50),
+                                    contentColor = Color.White
+                                )
+                            ) {
+                                Text(s.common.next, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.width(8.dp))
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowForward,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
                         }
 
-                        Spacer(Modifier.height(48.dp))
+                        LessonFooterSpacer()
                     }
 
                     content.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                         TypedValuesSourcesMenu(
                             sources = sources,
-                            modifier = Modifier.align(Alignment.BottomStart)
+                            modifier = Modifier.lessonFooter(Alignment.BottomStart)
                         )
                     }
                 }
@@ -448,9 +453,7 @@ fun PracticingMultiplicationWithChosenNumbersGameScreen(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = cs.gameTitle,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -462,7 +465,8 @@ fun PracticingMultiplicationWithChosenNumbersGameScreen(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        // The Sources menu has a strip of its own below the page, so it never meets the buttons.
+        LessonFrame {
             when {
                 game == null && error == null -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -491,7 +495,7 @@ fun PracticingMultiplicationWithChosenNumbersGameScreen(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth()
-                            .verticalScroll(rememberScrollState())
+                            .verticalScroll(this@LessonFrame.lessonScrollState)
                             .padding(horizontal = 12.dp, vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -646,11 +650,7 @@ fun PracticingMultiplicationWithChosenNumbersGameScreen(
                         Spacer(Modifier.height(6.dp))
                     }
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement =
-                            Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)
-                    ) {
+                    LessonNavRow(spacing = 12.dp) {
                         FilledTonalButton(
                             onClick = onNavigatePrev,
                             colors = ButtonDefaults.filledTonalButtonColors(
@@ -684,7 +684,7 @@ fun PracticingMultiplicationWithChosenNumbersGameScreen(
             content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                 TypedValuesSourcesMenu(
                     sources = sources,
-                    modifier = Modifier.align(Alignment.BottomStart)
+                    modifier = Modifier.lessonFooter(Alignment.BottomStart)
                 )
             }
         }

@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.HANDS_MAX_WIDTH
+import com.historytracers.app.ui.components.HANDS_NUMBERS_ROOM
+import com.historytracers.app.ui.components.HAND_HEIGHT_UNITS
+import com.historytracers.app.ui.components.handsCenterY
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -50,8 +54,13 @@ import com.historytracers.app.ui.features.walkAmongNumbersScreenStringsForLangua
 import com.historytracers.common.HTSource
 import com.historytracers.common.SMGameContent
 import com.historytracers.common.SMGameFile
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonNavRow
+import androidx.compose.foundation.layout.heightIn
 
 private const val SMARTPHONE_GAME_FILE = "a4e7b3c1-8f2d-4a5e-9b6c-1d3e5f7a9b0c"
 private const val HISTORYTRACERS_ORIGIN = "https://www.historytracers.org/"
@@ -292,6 +301,8 @@ private fun NumberAxis(html: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Canvas(
             modifier = Modifier
+                // At full width the axis and its caption would not fit a landscape screen.
+                .widthIn(max = 560.dp)
                 .fillMaxWidth()
                 .aspectRatio(450f / 100f)
         ) {
@@ -309,7 +320,7 @@ private fun NumberAxis(html: String, modifier: Modifier = Modifier) {
             }
             val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = android.graphics.Color.BLACK
-                textSize = 24f * s
+                textSize = 22f * s
                 textAlign = Paint.Align.CENTER
             }
 
@@ -328,8 +339,12 @@ private fun NumberAxis(html: String, modifier: Modifier = Modifier) {
                 }
             }
 
+            // Each number goes centered below its own mark, a little lower than in the JSON
+            // (made for the website's font), so it does not touch the mark.
+            val marks = lines.filter { it.x1 == it.x2 }.map { it.x1 }
             texts.forEach { text ->
-                drawContext.canvas.nativeCanvas.drawText(text.label, text.x * s, text.y * s, textPaint)
+                val x = marks.minByOrNull { kotlin.math.abs(it - text.x) } ?: text.x
+                drawContext.canvas.nativeCanvas.drawText(text.label, x * s, (text.y + 6f) * s, textPaint)
             }
         }
 
@@ -349,50 +364,55 @@ private fun NumberAxis(html: String, modifier: Modifier = Modifier) {
 private fun HandsPair(modifier: Modifier = Modifier) {
     val handPath = remember { buildHandPath() }
 
-    Canvas(
-        modifier = modifier
-            .fillMaxWidth()
-            .aspectRatio(2f)
-    ) {
-        val scale = size.width / 600f
-        val cx = size.width / 2f
+    BoxWithConstraints(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val handsWidth = minOf(maxWidth, HANDS_MAX_WIDTH)
+        // Exactly the height of the drawing: no empty band above or below the hands.
+        Canvas(
+            modifier = Modifier.size(
+                handsWidth,
+                HANDS_NUMBERS_ROOM + handsWidth * (0.55f / 600f * HAND_HEIGHT_UNITS)
+            )
+        ) {
+            val scale = size.width / 600f
+            val cx = size.width / 2f
 
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color(0xFFF4C2A1).toArgb()
-            style = Paint.Style.FILL
-            strokeJoin = Paint.Join.ROUND
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color(0xFFF4C2A1).toArgb()
+                style = Paint.Style.FILL
+                strokeJoin = Paint.Join.ROUND
+            }
+            val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = android.graphics.Color.WHITE
+                textAlign = Paint.Align.CENTER
+                style = Paint.Style.FILL
+            }
+            val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = android.graphics.Color.BLACK
+                textAlign = Paint.Align.CENTER
+                style = Paint.Style.STROKE
+                strokeWidth = 3f
+            }
+
+            val handScale = 0.55f * scale
+            val handCy = handsCenterY(HANDS_NUMBERS_ROOM.toPx(), handScale)
+            val leftCx = cx - 100.dp.toPx()
+            val rightCx = cx + 100.dp.toPx()
+
+            drawOneHand(leftCx, handCy, handScale, isLeft = true, paint, handPath)
+            drawOneHand(rightCx, handCy, handScale, isLeft = false, paint, handPath)
+
+            val rightNums = (1..5).map { it to (5 - it) }
+            val numberExtraOffsets = mapOf(
+                1 to Offset(5f, 0f),
+                2 to Offset(5f, 0f),
+            )
+            drawHandNumbers(
+                numbers = rightNums,
+                cx = rightCx, cy = handCy, handScale = handScale, isLeft = false,
+                textPaint = textPaint, strokePaint = strokePaint,
+                extraOffsets = numberExtraOffsets
+            )
         }
-        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.WHITE
-            textAlign = Paint.Align.CENTER
-            style = Paint.Style.FILL
-        }
-        val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.BLACK
-            textAlign = Paint.Align.CENTER
-            style = Paint.Style.STROKE
-            strokeWidth = 3f
-        }
-
-        val handScale = 0.55f * scale
-        val handCy = 120f * scale
-        val leftCx = cx - 100.dp.toPx()
-        val rightCx = cx + 100.dp.toPx()
-
-        drawOneHand(leftCx, handCy, handScale, isLeft = true, paint, handPath)
-        drawOneHand(rightCx, handCy, handScale, isLeft = false, paint, handPath)
-
-        val rightNums = (1..5).map { it to (5 - it) }
-        val numberExtraOffsets = mapOf(
-            1 to Offset(5f, 0f),
-            2 to Offset(5f, 0f),
-        )
-        drawHandNumbers(
-            numbers = rightNums,
-            cx = rightCx, cy = handCy, handScale = handScale, isLeft = false,
-            textPaint = textPaint, strokePaint = strokePaint,
-            extraOffsets = numberExtraOffsets
-        )
     }
 }
 
@@ -610,9 +630,7 @@ private fun WalkAmongNumbersGameContent(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = xs.title,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -624,7 +642,7 @@ private fun WalkAmongNumbersGameContent(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
             when {
                 game == null && error == null -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -643,7 +661,8 @@ private fun WalkAmongNumbersGameContent(
                 else -> Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(lessonScrollState)
+                        .heightIn(min = viewportHeight)
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -678,10 +697,8 @@ private fun WalkAmongNumbersGameContent(
 
                     Spacer(Modifier.height(24.dp))
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    Spacer(Modifier.weight(1f))
+                    LessonNavRow {
                         if (onNavigatePrev != null) {
                             FilledTonalButton(
                                 onClick = onNavigatePrev,
@@ -722,6 +739,7 @@ private fun WalkAmongNumbersGameContent(
                         Spacer(Modifier.height(16.dp))
                         FilledTonalButton(
                             onClick = onNavigateToRoadToSomewhere,
+                            modifier = Modifier.keepButtonsWhole(),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = Color(0xFF4CAF50),
                                 contentColor = Color.White
@@ -731,7 +749,7 @@ private fun WalkAmongNumbersGameContent(
                         }
                     }
 
-                    Spacer(Modifier.height(48.dp))
+                    LessonFooterSpacer()
                 }
             }
 
@@ -740,7 +758,7 @@ private fun WalkAmongNumbersGameContent(
                     text = smileEmoji(node.smile),
                     fontSize = 40.sp,
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
+                        .lessonFooter(Alignment.BottomEnd)
                         .padding(bottom = 8.dp, end = 8.dp)
                 )
             }
@@ -748,7 +766,7 @@ private fun WalkAmongNumbersGameContent(
             content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                 SourcesMenu(
                     sources = sources,
-                    modifier = Modifier.align(Alignment.BottomStart)
+                    modifier = Modifier.lessonFooter(Alignment.BottomStart)
                 )
             }
         }
@@ -781,7 +799,10 @@ private fun AnswerSection(
     Spacer(Modifier.height(16.dp))
 
     if (!hasSubmitted) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.keepButtonsWhole(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Button(
                 onClick = { submit("yes") },
                 colors = ButtonDefaults.buttonColors(

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.WholeWordText
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -50,6 +52,7 @@ import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.OnButtonYellow
 import kotlinx.coroutines.flow.first
 import kotlin.random.Random
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 
 private const val HISTORYTRACERS_ORIGIN = "https://www.historytracers.org/"
@@ -63,7 +66,7 @@ private fun stripLeadingMarkdownTitle(text: String): String {
     return text.substringAfter('\n', "").trimStart()
 }
 
-private const val STRING_WIDTH_DP = 84
+private const val STRING_WIDTH_DP = 120
 private const val ORDER_HEIGHT_DP = 120
 private const val KNOT_SIZE_DP = 10
 private const val KNOT_GAP_DP = 2
@@ -240,9 +243,7 @@ fun PracticingWithQuipusIntroScreen(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = xs.title,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -324,6 +325,7 @@ fun PracticingWithQuipusIntroScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PracticingWithQuipusScreen(
     onNavigateBack: () -> Unit = {},
@@ -481,9 +483,7 @@ fun PracticingWithQuipusScreen(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = xs.title,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -491,14 +491,14 @@ fun PracticingWithQuipusScreen(
             }
         }
 
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
             val fontScale = LocalDensity.current.fontScale
-            val compact = maxHeight < 480.dp || fontScale > 1.3f
+            val compact = viewportHeight < 480.dp || fontScale > 1.3f
             Column(
                 modifier = if (compact) {
                     Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(this@LessonFrame.lessonScrollState)
                         .padding(16.dp)
                 } else {
                     Modifier
@@ -516,9 +516,9 @@ fun PracticingWithQuipusScreen(
 
                 Spacer(Modifier.height(12.dp))
 
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     FilledTonalButton(
                         onClick = { removeKnot() },
@@ -565,7 +565,17 @@ fun PracticingWithQuipusScreen(
                 Spacer(Modifier.height(8.dp))
 
                 if (compact) {
-                    QuipuBoard(states = states, positions = level.positions, activeIndex = activeIndex, xs = xs)
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val hSpacing = if (states.size > 2) 10.dp else 20.dp
+                        QuipuBoard(
+                            states = states,
+                            positions = level.positions,
+                            activeIndex = activeIndex,
+                            xs = xs,
+                            stringWidth = quipuStringWidth(maxWidth, hSpacing, states.size),
+                            horizontalSpacing = hSpacing
+                        )
+                    }
                 } else {
                     BoxWithConstraints(
                         modifier = Modifier
@@ -577,8 +587,7 @@ fun PracticingWithQuipusScreen(
                         val stringsCount = states.size
                         val hSpacing = if (stringsCount > 2) 10.dp else 16.dp
                         val orderHeight = ((maxHeight - 80.dp) / positions.toFloat()).coerceIn(48.dp, 110.dp)
-                        val stringWidth = ((maxWidth - hSpacing * (stringsCount + 1)) / stringsCount.toFloat())
-                            .coerceIn(44.dp, 84.dp)
+                        val stringWidth = quipuStringWidth(maxWidth, hSpacing, stringsCount)
                         val knotSize = (orderHeight.value / 12f).dp.coerceIn(4.dp, 10.dp)
                         QuipuBoard(
                             states = states,
@@ -622,9 +631,9 @@ fun PracticingWithQuipusScreen(
 
                 Spacer(Modifier.height(8.dp))
 
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     FilledTonalButton(
                         onClick = { newNumber() },
@@ -663,6 +672,7 @@ fun PracticingWithQuipusScreen(
                     Spacer(Modifier.height(8.dp))
                     FilledTonalButton(
                         onClick = onNavigateToAnotherWayToCount,
+                        modifier = Modifier.keepButtonsWhole(),
                         colors = ButtonDefaults.filledTonalButtonColors(
                             containerColor = Color(0xFF4CAF50),
                             contentColor = Color.White
@@ -679,11 +689,15 @@ fun PracticingWithQuipusScreen(
             }
 
             PracticingWithQuipusSourcesMenu(
-                modifier = Modifier.align(Alignment.BottomStart)
+                modifier = Modifier.lessonFooter(Alignment.BottomStart)
             )
         }
     }
 }
+
+/** Width of each of the [count] strings that share [room]. */
+private fun quipuStringWidth(room: Dp, spacing: Dp, count: Int): Dp =
+    ((room - spacing * (count + 1)) / count.toFloat()).coerceIn(44.dp, STRING_WIDTH_DP.dp)
 
 @Composable
 private fun QuipuBoard(
@@ -814,9 +828,14 @@ private fun QuipuOrder(
             }
         }
 
-        Text(
+        // The label takes the whole space at the right of the knots, and its font shrinks
+        // when a word ("Hundreds") does not fit, so no word is broken in the middle.
+        WholeWordText(
             text = label,
-            fontSize = if (orderHeight < 70.dp) 7.sp else 9.sp,
+            style = LocalTextStyle.current.copy(
+                fontSize = if (orderHeight < 70.dp) 7.sp else 9.sp,
+                textAlign = TextAlign.Start
+            ),
             color = when {
                 active -> ACTIVE_COLOR
                 done -> DONE_COLOR
@@ -824,8 +843,8 @@ private fun QuipuOrder(
             },
             modifier = Modifier
                 .align(Alignment.CenterEnd)
-                .width(if (stringWidth < 60.dp) 20.dp else 30.dp),
-            textAlign = TextAlign.Start
+                .fillMaxWidth(0.5f)
+                .padding(start = knotSize / 2 + 1.dp)
         )
     }
 }

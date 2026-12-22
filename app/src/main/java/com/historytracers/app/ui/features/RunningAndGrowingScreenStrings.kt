@@ -15,7 +15,7 @@ data class RunningAndGrowingScreenStrings(
 
 val EnRunningAndGrowingScreenStrings = RunningAndGrowingScreenStrings(
     addingSameNumberExpression = "4+4+..",
-    addingTheSameNumber = "Adding the Same Number",
+    addingTheSameNumber = "Adding the Same Numbers",
     resultExpression = "7 x 7 + 7=?",
     theResultIs = "The Result Is",
     inversion = "Inversion",
@@ -35,7 +35,7 @@ val PtRunningAndGrowingScreenStrings = RunningAndGrowingScreenStrings(
 
 val EsRunningAndGrowingScreenStrings = RunningAndGrowingScreenStrings(
     addingSameNumberExpression = "4+4+..",
-    addingTheSameNumber = "Sumando el mismo n\u00famero",
+    addingTheSameNumber = "Sumando los mismos n\u00fameros",
     resultExpression = "7 x 7 + 7=?",
     theResultIs = "El resultado es",
     inversion = "Inversi\u00f3n",

@@ -22,6 +22,8 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import java.io.File
+import java.time.LocalDate
+import java.time.Period
 import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -109,6 +111,9 @@ fun detectDefaultCalendar(locale: Locale = Locale.getDefault()): String {
 /** Minimum age at which Google authorization for Drive Sync is offered. */
 const val DRIVE_SYNC_MIN_AGE = 18
 
+/** How long a restricted age answer must stand before it can be changed. */
+const val DRIVE_SYNC_AGE_LOCK_MS = 24L * 60L * 60L * 1000L
+
 /** Outcome of the neutral age screen shown before Google authorization. */
 enum class DriveSyncAgeStatus { UNKNOWN, ALLOWED, RESTRICTED }
 
@@ -183,9 +188,11 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         private val DRIVE_SYNC_RESET_VERSION_KEY = intPreferencesKey("drive_sync_reset_version")
         // Neutral age screen shown before Google authorization (Google Play Families
         // policy). Only the allowed/restricted outcome is kept, nothing derived from the
-        // birth year, and it lives in the no_backup drive_link store: never uploaded to
+        // birth date, and it lives in the no_backup drive_link store: never uploaded to
         // Drive nor restored from it. Absent until the age screen is answered.
         private val DRIVE_SYNC_AGE_ALLOWED_KEY = booleanPreferencesKey("drive_sync_age_allowed")
+        // When a restricted answer was given; it cannot be changed for DRIVE_SYNC_AGE_LOCK_MS.
+        private val DRIVE_SYNC_AGE_RESTRICTED_AT_KEY = longPreferencesKey("drive_sync_age_restricted_at")
 
         // Set in the same edit that copies the legacy drive_link values, so a retried
         // migration never overwrites the values already living in no_backup/.
@@ -1076,31 +1083,67 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
     }
 
     /**
-     * Records the answer of the neutral age screen. With only a birth year the age is
-     * taken conservatively (the birthday may not have happened yet this year). Below
-     * [DRIVE_SYNC_MIN_AGE], Drive Sync stays unavailable until the answer is changed in
-     * Settings; the rest of the app is never restricted. A restricted answer unlinks the
-     * Google account in the same write, so no restart or screen exit can leave it linked.
+     * Records the answer of the neutral age screen. Only the outcome is stored, never the
+     * date. Below [DRIVE_SYNC_MIN_AGE] only Drive Sync is unavailable; the rest of the app
+     * is never restricted.
      *
-     * Call it through [DriveSyncManager.recordBirthYear], which serializes it with syncs.
+     * A restricted answer cannot be changed for [DRIVE_SYNC_AGE_LOCK_MS]: until then a new
+     * answer is ignored, so nobody can unlock Google authorization by trying another date
+     * right after being refused. Afterwards a typing mistake can be corrected in Settings,
+     * without losing any progress.
+     * It also unlinks the Google account and forgets its email in the same write, so no
+     * restart or screen exit can leave it linked.
+     *
+     * Call it through [DriveSyncManager.recordBirthDate], which serializes it with syncs.
      *
      * @return true when Google authorization may be offered.
      */
-    suspend fun recordDriveSyncBirthYear(birthYear: Int): Boolean {
-        val allowed = currentYear() - birthYear - 1 >= DRIVE_SYNC_MIN_AGE
+    suspend fun recordDriveSyncBirthDate(birthDate: LocalDate): Boolean {
+        val oldEnough = Period.between(birthDate, LocalDate.now()).years >= DRIVE_SYNC_MIN_AGE
+        var allowed = false
         context.driveLinkDataStore.edit { preferences ->
+            val now = System.currentTimeMillis()
+            if (preferences[DRIVE_SYNC_AGE_ALLOWED_KEY] == false) {
+                val restrictedAt = preferences[DRIVE_SYNC_AGE_RESTRICTED_AT_KEY] ?: now
+                if (now < restrictedAt + DRIVE_SYNC_AGE_LOCK_MS) return@edit
+            }
+            allowed = oldEnough
             preferences[DRIVE_SYNC_AGE_ALLOWED_KEY] = allowed
-            if (!allowed) {
+            if (allowed) {
+                preferences.remove(DRIVE_SYNC_AGE_RESTRICTED_AT_KEY)
+            } else {
+                preferences[DRIVE_SYNC_AGE_RESTRICTED_AT_KEY] = now
                 preferences[DRIVE_SYNC_ENABLED_KEY] = false
                 preferences[DRIVE_SYNC_ACCOUNT_KEY] = ""
                 preferences[DRIVE_SYNC_LAST_SYNC_KEY] = 0L
+                preferences.remove(DRIVE_SYNC_LAST_ACCOUNT_KEY)
+                preferences.remove(DRIVE_SYNC_RESET_ACCOUNT_KEY)
                 preferences.remove(DRIVE_SYNC_UPLOADED_REVISION_KEY)
             }
         }
         return allowed
     }
 
-    private fun currentYear(): Int = java.time.LocalDate.now().year
+    /** Time from which a restricted answer can be changed, or null when none is recorded. */
+    val driveSyncAgeLockedUntil: Flow<Long?> = context.driveLinkDataStore.data.map { preferences ->
+        preferences[DRIVE_SYNC_AGE_RESTRICTED_AT_KEY]?.let { it + DRIVE_SYNC_AGE_LOCK_MS }
+    }
+
+    /**
+     * Starts the lock now for a restricted answer that has no time (given in an older
+     * version) or one in the future (the device clock was moved back), so the wait is
+     * never longer than [DRIVE_SYNC_AGE_LOCK_MS].
+     */
+    suspend fun repairDriveSyncAgeLock() {
+        context.driveLinkDataStore.edit { preferences ->
+            if (preferences[DRIVE_SYNC_AGE_ALLOWED_KEY] != false) return@edit
+            val now = System.currentTimeMillis()
+            val restrictedAt = preferences[DRIVE_SYNC_AGE_RESTRICTED_AT_KEY]
+            if (restrictedAt == null || restrictedAt > now) {
+                preferences[DRIVE_SYNC_AGE_RESTRICTED_AT_KEY] = now
+            }
+        }
+    }
 
     val driveSyncEnabled: Flow<Boolean> = context.driveLinkDataStore.data.map { preferences ->
         preferences[DRIVE_SYNC_ENABLED_KEY] ?: false

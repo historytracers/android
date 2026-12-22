@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -46,8 +46,13 @@ import com.historytracers.app.ui.features.walkingBackwardsScreenStringsForLangua
 import com.historytracers.common.HTSource
 import com.historytracers.common.SMGameContent
 import com.historytracers.common.SMGameFile
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonNavRow
+import androidx.compose.foundation.layout.heightIn
 
 private const val SMARTPHONE_GAME_FILE = "b924856a-fb4f-465f-91ff-47ce88b13887"
 private const val HISTORYTRACERS_ORIGIN = "https://www.historytracers.org/"
@@ -283,6 +288,8 @@ private fun NumberAxis(html: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Canvas(
             modifier = Modifier
+                // At full width the axis and its caption would not fit a landscape screen.
+                .widthIn(max = 560.dp)
                 .fillMaxWidth()
                 .aspectRatio(450f / 100f)
         ) {
@@ -300,7 +307,7 @@ private fun NumberAxis(html: String, modifier: Modifier = Modifier) {
             }
             val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = android.graphics.Color.BLACK
-                textSize = 24f * s
+                textSize = 22f * s
                 textAlign = Paint.Align.CENTER
             }
 
@@ -319,8 +326,12 @@ private fun NumberAxis(html: String, modifier: Modifier = Modifier) {
                 }
             }
 
+            // Each number goes centered below its own mark, a little lower than in the JSON
+            // (made for the website's font), so it does not touch the mark.
+            val marks = lines.filter { it.x1 == it.x2 }.map { it.x1 }
             texts.forEach { text ->
-                drawContext.canvas.nativeCanvas.drawText(text.label, text.x * s, text.y * s, textPaint)
+                val x = marks.minByOrNull { kotlin.math.abs(it - text.x) } ?: text.x
+                drawContext.canvas.nativeCanvas.drawText(text.label, x * s, (text.y + 6f) * s, textPaint)
             }
         }
 
@@ -524,9 +535,7 @@ private fun WalkingBackwardsGameContent(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = xs.title,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -538,7 +547,7 @@ private fun WalkingBackwardsGameContent(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
             when {
                 game == null && error == null -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -557,7 +566,8 @@ private fun WalkingBackwardsGameContent(
                 else -> Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(lessonScrollState)
+                        .heightIn(min = viewportHeight)
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -595,10 +605,8 @@ private fun WalkingBackwardsGameContent(
 
                     Spacer(Modifier.height(24.dp))
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    Spacer(Modifier.weight(1f))
+                    LessonNavRow {
                         if (onNavigatePrev != null) {
                             FilledTonalButton(
                                 onClick = onNavigatePrev,
@@ -639,6 +647,7 @@ private fun WalkingBackwardsGameContent(
                         Spacer(Modifier.height(16.dp))
                         FilledTonalButton(
                             onClick = onNavigateToReturning,
+                            modifier = Modifier.keepButtonsWhole(),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = Color(0xFF4CAF50),
                                 contentColor = Color.White
@@ -648,7 +657,7 @@ private fun WalkingBackwardsGameContent(
                         }
                     }
 
-                    Spacer(Modifier.height(48.dp))
+                    LessonFooterSpacer()
                 }
             }
 
@@ -657,7 +666,7 @@ private fun WalkingBackwardsGameContent(
                     text = smileEmoji(node.smile),
                     fontSize = 40.sp,
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
+                        .lessonFooter(Alignment.BottomEnd)
                         .padding(bottom = 8.dp, end = 8.dp)
                 )
             }
@@ -665,7 +674,7 @@ private fun WalkingBackwardsGameContent(
             content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                 SourcesMenu(
                     sources = sources,
-                    modifier = Modifier.align(Alignment.BottomStart)
+                    modifier = Modifier.lessonFooter(Alignment.BottomStart)
                 )
             }
         }
@@ -698,7 +707,10 @@ private fun AnswerSection(
     Spacer(Modifier.height(16.dp))
 
     if (!hasSubmitted) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.keepButtonsWhole(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Button(
                 onClick = { submit("yes") },
                 colors = ButtonDefaults.buttonColors(

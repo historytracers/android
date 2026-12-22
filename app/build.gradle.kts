@@ -41,8 +41,8 @@ android {
         targetSdk = 36
         // Google Play only installs a bundle whose versionCode is higher than the one users
         // already have: bump it for every upload.
-        versionCode = 11
-        versionName = "1.0.7-RC"
+        versionCode = 12
+        versionName = "1.0.8-RC"
     }
 
     signingConfigs {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -46,7 +46,16 @@ import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.OnButtonYellow
 import kotlin.math.abs
 import kotlin.math.sqrt
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
+import com.historytracers.app.ui.components.LessonNavRow
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.text.style.TextOverflow
+import com.historytracers.app.ui.components.rememberAbacusFit
+import com.historytracers.app.ui.components.abacusContent
+import com.historytracers.app.ui.components.abacusCanvas
 
 private const val COLUMNS = 9
 private const val SOROBAN_UPPER = 1
@@ -140,9 +149,7 @@ fun LargeNumbersWritingIntroScreen(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = aws.writingLargeNumbers,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -285,36 +292,40 @@ fun LargeNumbersWritingScreen(
         hasInteracted = false
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Surface(
-                tonalElevation = 3.dp,
-                modifier = Modifier.fillMaxWidth()
+    Column(modifier = Modifier.fillMaxSize()) {
+        Surface(
+            tonalElevation = 3.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 4.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.Start,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(onClick = onNavigateBack) {
-                        BackArrowIcon()
-                    }
-                    AutoSizeTitleText(
-                        text = aws.writingLargeNumbers,
-                        modifier = Modifier.padding(start = 8.dp).weight(1f)
-                    )
-                }
+                ScreenBackButton(onClick = onNavigateBack)
+                AutoSizeTitleText(
+                    text = aws.writingLargeNumbers,
+                    modifier = Modifier.padding(start = 8.dp).weight(1f)
+                )
             }
+        }
 
+        LessonFrame {
+            // Sizes the abacus from the free height, so the buttons fit without scrolling.
+            val abacusFit = rememberAbacusFit(viewportHeight)
+            // Small phones use the compact value boxes and buttons (as the schyoty mode does).
+            val compactControls = viewportHeight < 640.dp
             Column(
                 modifier = Modifier
-                    .fillMaxSize(),
+                    .fillMaxSize()
+                    .verticalScroll(lessonScrollState)
+                    .abacusContent(abacusFit),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Top
             ) {
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(4.dp))
 
             Column(
                 modifier = Modifier,
@@ -328,10 +339,11 @@ fun LargeNumbersWritingScreen(
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
 
+                // Compact mode selector: the buttons in one row, followed by the name of the selected abacus.
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(bottom = 8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(bottom = 6.dp)
                 ) {
                     val modeEnabled = !hasInteracted || showCongrats.value
                     FilledIconButton(
@@ -340,7 +352,7 @@ fun LargeNumbersWritingScreen(
                             state.value = List(COLUMNS) { LnColumnState() }
                         },
                         enabled = modeEnabled,
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(40.dp),
                         shape = RoundedCornerShape(24),
                         colors = IconButtonDefaults.filledIconButtonColors(
                             containerColor = if (abacusMode == "soroban") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
@@ -353,18 +365,13 @@ fun LargeNumbersWritingScreen(
                             color = if (abacusMode == "soroban") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Text(
-                        text = aws.sorobanMode,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
                     FilledIconButton(
                         onClick = {
                             abacusMode = "suanpan"
                             state.value = List(COLUMNS) { LnColumnState() }
                         },
                         enabled = modeEnabled,
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(40.dp),
                         shape = RoundedCornerShape(24),
                         colors = IconButtonDefaults.filledIconButtonColors(
                             containerColor = if (abacusMode == "suanpan") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
@@ -377,18 +384,13 @@ fun LargeNumbersWritingScreen(
                             color = if (abacusMode == "suanpan") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Text(
-                        text = aws.suanpanMode,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
                     FilledIconButton(
                         onClick = {
                             abacusMode = "schyoty"
                             schyotyBeads.value = List(9) { 0 }
                         },
                         enabled = modeEnabled,
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(40.dp),
                         shape = RoundedCornerShape(24),
                         colors = IconButtonDefaults.filledIconButtonColors(
                             containerColor = if (abacusMode == "schyoty") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
@@ -402,9 +404,16 @@ fun LargeNumbersWritingScreen(
                         )
                     }
                     Text(
-                        text = aws.schyoty,
+                        text = when (abacusMode) {
+                            "soroban" -> aws.sorobanMode
+                            "suanpan" -> aws.suanpanMode
+                            else -> aws.schyoty
+                        },
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(start = 4.dp)
                     )
                 }
 
@@ -416,7 +425,7 @@ fun LargeNumbersWritingScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 8.dp)
-                            .aspectRatio(860f / 400f)
+                            .abacusCanvas(abacusFit, 860f / 400f)
                             .pointerInput(upperMax, lowerMax, stepCompleted) {
                                 detectTapGestures { offset ->
                                     if (stepCompleted) return@detectTapGestures
@@ -469,7 +478,7 @@ fun LargeNumbersWritingScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 8.dp)
-                            .aspectRatio(640f / 360f)
+                            .abacusCanvas(abacusFit, 640f / 360f)
                             .pointerInput(stepCompleted) {
                                 detectTapGestures { offset ->
                                     if (stepCompleted) return@detectTapGestures
@@ -560,65 +569,64 @@ fun LargeNumbersWritingScreen(
                 }
 
                 val isSchyoty = abacusMode == "schyoty"
+                val compact = isSchyoty || compactControls
 
-                Spacer(Modifier.height(if (isSchyoty) 8.dp else 16.dp))
+                Spacer(Modifier.height(if (compact) 8.dp else 16.dp))
 
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(if (isSchyoty) 8.dp else 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 16.dp),
                     verticalAlignment = Alignment.Top,
-                    modifier = Modifier.padding(horizontal = if (isSchyoty) 16.dp else 24.dp)
+                    modifier = Modifier.padding(horizontal = if (compact) 16.dp else 24.dp)
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(if (isSchyoty) 24.dp else 40.dp),
+                        shape = RoundedCornerShape(if (compact) 24.dp else 40.dp),
                         color = Color(0xFF2E241F),
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = s.common.value,
                                 color = Color(0xFFF2ECD8),
-                                style = if (isSchyoty) MaterialTheme.typography.labelSmall else MaterialTheme.typography.titleSmall,
-                                modifier = Modifier.padding(start = if (isSchyoty) 12.dp else 24.dp, end = if (isSchyoty) 12.dp else 24.dp, top = if (isSchyoty) 4.dp else 8.dp)
+                                style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.titleSmall,
+                                modifier = Modifier.padding(start = if (compact) 12.dp else 24.dp, end = if (compact) 12.dp else 24.dp, top = if (compact) 4.dp else 8.dp)
                             )
                             Text(
                                 text = "$currentValue",
                                 color = Color(0xFFF2ECD8),
-                                style = if (isSchyoty) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall,
+                                style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(start = if (isSchyoty) 12.dp else 24.dp, end = if (isSchyoty) 12.dp else 24.dp, bottom = if (isSchyoty) 4.dp else 8.dp)
+                                modifier = Modifier.padding(start = if (compact) 12.dp else 24.dp, end = if (compact) 12.dp else 24.dp, bottom = if (compact) 4.dp else 8.dp)
                             )
                         }
                     }
 
                     Surface(
-                        shape = RoundedCornerShape(if (isSchyoty) 24.dp else 40.dp),
+                        shape = RoundedCornerShape(if (compact) 24.dp else 40.dp),
                         color = Color(0xFFFFF9E6),
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = s.common.write,
                                 color = Color(0xFF2E241F),
-                                style = if (isSchyoty) MaterialTheme.typography.labelSmall else MaterialTheme.typography.titleSmall,
-                                modifier = Modifier.padding(start = if (isSchyoty) 12.dp else 24.dp, end = if (isSchyoty) 12.dp else 24.dp, top = if (isSchyoty) 4.dp else 8.dp)
+                                style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.titleSmall,
+                                modifier = Modifier.padding(start = if (compact) 12.dp else 24.dp, end = if (compact) 12.dp else 24.dp, top = if (compact) 4.dp else 8.dp)
                             )
                             Text(
                                 text = "${targetValue.longValue}",
                                 color = Color(0xFF2E241F),
-                                style = if (isSchyoty) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall,
+                                style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(start = if (isSchyoty) 12.dp else 24.dp, end = if (isSchyoty) 12.dp else 24.dp, bottom = if (isSchyoty) 4.dp else 8.dp)
+                                modifier = Modifier.padding(start = if (compact) 12.dp else 24.dp, end = if (compact) 12.dp else 24.dp, bottom = if (compact) 4.dp else 8.dp)
                             )
                         }
                     }
                 }
 
-                Spacer(Modifier.height(if (isSchyoty) 6.dp else 12.dp))
-                val btnTextStyle = if (isSchyoty) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium
-                val btnPadding = if (isSchyoty) Modifier.padding(horizontal = 2.dp) else Modifier.padding(horizontal = 4.dp)
+                Spacer(Modifier.height(if (compact) 6.dp else 12.dp))
+                val btnTextStyle = if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium
+                val btnPadding = if (compact) Modifier.padding(horizontal = 2.dp) else Modifier.padding(horizontal = 4.dp)
 
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(if (isSchyoty) 8.dp else 16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                // Reset, New Exercise and Next Level in one wrapping row.
+                LessonNavRow(spacing = 8.dp) {
                     FilledTonalButton(
                         onClick = {
                             state.value = List(COLUMNS) { LnColumnState() }
@@ -671,24 +679,23 @@ fun LargeNumbersWritingScreen(
                             modifier = btnPadding
                         )
                     }
-                }
 
-                if (!hasInteracted || stepCompleted) {
-                    Spacer(Modifier.height(8.dp))
-                    FilledTonalButton(
-                        onClick = { advanceLevel() },
-                        shape = RoundedCornerShape(24.dp),
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = ButtonYellow,
-                            contentColor = OnButtonYellow
-                        )
-                    ) {
-                        Text(
-                            text = s.common.nextLevel,
-                            style = btnTextStyle,
-                            fontWeight = FontWeight.Bold,
-                            modifier = btnPadding
-                        )
+                    if (!hasInteracted || stepCompleted) {
+                        FilledTonalButton(
+                            onClick = { advanceLevel() },
+                            shape = RoundedCornerShape(24.dp),
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = ButtonYellow,
+                                contentColor = OnButtonYellow
+                            )
+                        ) {
+                            Text(
+                                text = s.common.nextLevel,
+                                style = btnTextStyle,
+                                fontWeight = FontWeight.Bold,
+                                modifier = btnPadding
+                            )
+                        }
                     }
                 }
 
@@ -727,9 +734,10 @@ fun LargeNumbersWritingScreen(
                 }
 
                 if (onNavigateToAnotherWayToCount != null) {
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(8.dp))
                     FilledTonalButton(
                         onClick = onNavigateToAnotherWayToCount,
+                        modifier = Modifier.keepButtonsWhole(),
                         colors = ButtonDefaults.filledTonalButtonColors(
                             containerColor = Color(0xFF4CAF50),
                             contentColor = Color.White
@@ -742,179 +750,181 @@ fun LargeNumbersWritingScreen(
                     }
                 }
 
-                Spacer(Modifier.height(24.dp))
-            }
-        }
-    }
-
-    LaunchedEffect(currentValue, targetValue.longValue) {
-        if (currentValue == targetValue.longValue && !showCongrats.value) {
-            showCongrats.value = true
-            completedLevel = currentLevel
-            onScoreChanged(currentScore + 2)
-            preferences.recordLessonCompletion()
-            preferences.markAnotherWayToCountSectionCompleted("large_numbers_writing")
-            stepCompleted = true
-            isFeedbackPositive = true
-        }
-    }
-
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(bottom = 8.dp, start = 8.dp)
-        ) {
-            val uriHandler = LocalUriHandler.current
-            val context = LocalContext.current
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .clickable { showSourcesMenu = true }
-                    .padding(8.dp)
-            ) {
-                Icon(
-                    Icons.Filled.Book,
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
                 Spacer(Modifier.height(4.dp))
-                Text(
-                    text = s.common.sources,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
 
-            DropdownMenu(
-                expanded = showSourcesMenu && !showMainTextSubmenu && !showAPalSubmenu && !showTomokoSubmenu && !showJessicaSubmenu,
-                onDismissRequest = { showSourcesMenu = false }
-            ) {
-                DropdownMenuItem(
-                    text = { Text(hts.jessicaAmarteifio) },
-                    trailingIcon = {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                    },
-                    onClick = { showJessicaSubmenu = true }
-                )
-                DropdownMenuItem(
-                    text = { Text(hts.aPal) },
-                    trailingIcon = {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                    },
-                    onClick = { showAPalSubmenu = true }
-                )
-                DropdownMenuItem(
-                    text = { Text(hts.tomokoHoult) },
-                    trailingIcon = {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                    },
-                    onClick = { showTomokoSubmenu = true }
-                )
-                DropdownMenuItem(
-                    text = { Text(s.common.originalText) },
-                    trailingIcon = {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                    },
-                    onClick = { showMainTextSubmenu = true }
-                )
-            }
+            LessonFooterSpacer()
+        }
 
-            DropdownMenu(
-                expanded = showSourcesMenu && showMainTextSubmenu,
-                onDismissRequest = { showMainTextSubmenu = false }
-            ) {
-                DropdownMenuItem(
-                    text = { Text(s.common.copyUrl) },
-                    onClick = {
-                        showSourcesMenu = false
-                        showMainTextSubmenu = false
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.historytracers.org/index.html?page=class_content&arg=4dc32200-392c-4d20-ae2d-0089b3c288bb"))
-                        Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
-                    }
-                )
-                DropdownMenuItem(
-                    text = { Text(s.common.goToUrl) },
-                    onClick = {
-                        showSourcesMenu = false
-                        showMainTextSubmenu = false
-                        safeOpenUri(uriHandler, "https://www.historytracers.org/index.html?page=class_content&arg=4dc32200-392c-4d20-ae2d-0089b3c288bb")
-                    }
-                )
+        LaunchedEffect(currentValue, targetValue.longValue) {
+            if (currentValue == targetValue.longValue && !showCongrats.value) {
+                showCongrats.value = true
+                completedLevel = currentLevel
+                onScoreChanged(currentScore + 2)
+                preferences.recordLessonCompletion()
+                preferences.markAnotherWayToCountSectionCompleted("large_numbers_writing")
+                stepCompleted = true
+                isFeedbackPositive = true
             }
+        }
 
-            DropdownMenu(
-                expanded = showSourcesMenu && showAPalSubmenu,
-                onDismissRequest = { showAPalSubmenu = false }
+            Box(
+                modifier = Modifier
+                    .lessonFooter(Alignment.BottomStart)
+                    .padding(bottom = 8.dp, start = 8.dp)
             ) {
-                DropdownMenuItem(
-                    text = { Text(s.common.copyUrl) },
-                    onClick = {
-                        showSourcesMenu = false
-                        showAPalSubmenu = false
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.apalconnect.org/wp-content/uploads/2018/12/Chinese-Abacus-Introduction.pdf"))
-                        Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
-                    }
-                )
-                DropdownMenuItem(
-                    text = { Text(s.common.goToUrl) },
-                    onClick = {
-                        showSourcesMenu = false
-                        showAPalSubmenu = false
-                        safeOpenUri(uriHandler, "https://www.apalconnect.org/wp-content/uploads/2018/12/Chinese-Abacus-Introduction.pdf")
-                    }
-                )
-            }
+                val uriHandler = LocalUriHandler.current
+                val context = LocalContext.current
 
-            DropdownMenu(
-                expanded = showSourcesMenu && showTomokoSubmenu,
-                onDismissRequest = { showTomokoSubmenu = false }
-            ) {
-                DropdownMenuItem(
-                    text = { Text(s.common.copyUrl) },
-                    onClick = {
-                        showSourcesMenu = false
-                        showTomokoSubmenu = false
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.youtube.com/watch?v=-br2yp3tQ1M"))
-                        Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
-                    }
-                )
-                DropdownMenuItem(
-                    text = { Text(s.common.goToUrl) },
-                    onClick = {
-                        showSourcesMenu = false
-                        showTomokoSubmenu = false
-                        safeOpenUri(uriHandler, "https://www.youtube.com/watch?v=-br2yp3tQ1M")
-                    }
-                )
-            }
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .clickable { showSourcesMenu = true }
+                        .padding(8.dp)
+                ) {
+                    Icon(
+                        Icons.Filled.Book,
+                        contentDescription = null,
+                        modifier = Modifier.size(32.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = s.common.sources,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
 
-            DropdownMenu(
-                expanded = showSourcesMenu && showJessicaSubmenu,
-                onDismissRequest = { showJessicaSubmenu = false }
-            ) {
-                DropdownMenuItem(
-                    text = { Text(s.common.copyUrl) },
-                    onClick = {
-                        showSourcesMenu = false
-                        showJessicaSubmenu = false
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.researchgate.net/publication/373989506_FACILITATORS'_GUIDE_TO_THE_MS_II_A_MODIFIED_S'CHYOTY_ABACUS"))
-                        Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
-                    }
-                )
-                DropdownMenuItem(
-                    text = { Text(s.common.goToUrl) },
-                    onClick = {
-                        showSourcesMenu = false
-                        showJessicaSubmenu = false
-                        safeOpenUri(uriHandler, "https://www.researchgate.net/publication/373989506_FACILITATORS'_GUIDE_TO_THE_MS_II_A_MODIFIED_S'CHYOTY_ABACUS")
-                    }
-                )
+                DropdownMenu(
+                    expanded = showSourcesMenu && !showMainTextSubmenu && !showAPalSubmenu && !showTomokoSubmenu && !showJessicaSubmenu,
+                    onDismissRequest = { showSourcesMenu = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(hts.jessicaAmarteifio) },
+                        trailingIcon = {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                        },
+                        onClick = { showJessicaSubmenu = true }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(hts.aPal) },
+                        trailingIcon = {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                        },
+                        onClick = { showAPalSubmenu = true }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(hts.tomokoHoult) },
+                        trailingIcon = {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                        },
+                        onClick = { showTomokoSubmenu = true }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(s.common.originalText) },
+                        trailingIcon = {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                        },
+                        onClick = { showMainTextSubmenu = true }
+                    )
+                }
+
+                DropdownMenu(
+                    expanded = showSourcesMenu && showMainTextSubmenu,
+                    onDismissRequest = { showMainTextSubmenu = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(s.common.copyUrl) },
+                        onClick = {
+                            showSourcesMenu = false
+                            showMainTextSubmenu = false
+                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.historytracers.org/index.html?page=class_content&arg=4dc32200-392c-4d20-ae2d-0089b3c288bb"))
+                            Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(s.common.goToUrl) },
+                        onClick = {
+                            showSourcesMenu = false
+                            showMainTextSubmenu = false
+                            safeOpenUri(uriHandler, "https://www.historytracers.org/index.html?page=class_content&arg=4dc32200-392c-4d20-ae2d-0089b3c288bb")
+                        }
+                    )
+                }
+
+                DropdownMenu(
+                    expanded = showSourcesMenu && showAPalSubmenu,
+                    onDismissRequest = { showAPalSubmenu = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(s.common.copyUrl) },
+                        onClick = {
+                            showSourcesMenu = false
+                            showAPalSubmenu = false
+                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.apalconnect.org/wp-content/uploads/2018/12/Chinese-Abacus-Introduction.pdf"))
+                            Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(s.common.goToUrl) },
+                        onClick = {
+                            showSourcesMenu = false
+                            showAPalSubmenu = false
+                            safeOpenUri(uriHandler, "https://www.apalconnect.org/wp-content/uploads/2018/12/Chinese-Abacus-Introduction.pdf")
+                        }
+                    )
+                }
+
+                DropdownMenu(
+                    expanded = showSourcesMenu && showTomokoSubmenu,
+                    onDismissRequest = { showTomokoSubmenu = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(s.common.copyUrl) },
+                        onClick = {
+                            showSourcesMenu = false
+                            showTomokoSubmenu = false
+                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.youtube.com/watch?v=-br2yp3tQ1M"))
+                            Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(s.common.goToUrl) },
+                        onClick = {
+                            showSourcesMenu = false
+                            showTomokoSubmenu = false
+                            safeOpenUri(uriHandler, "https://www.youtube.com/watch?v=-br2yp3tQ1M")
+                        }
+                    )
+                }
+
+                DropdownMenu(
+                    expanded = showSourcesMenu && showJessicaSubmenu,
+                    onDismissRequest = { showJessicaSubmenu = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(s.common.copyUrl) },
+                        onClick = {
+                            showSourcesMenu = false
+                            showJessicaSubmenu = false
+                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            clipboard.setPrimaryClip(ClipData.newPlainText("URL", "https://www.researchgate.net/publication/373989506_FACILITATORS'_GUIDE_TO_THE_MS_II_A_MODIFIED_S'CHYOTY_ABACUS"))
+                            Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(s.common.goToUrl) },
+                        onClick = {
+                            showSourcesMenu = false
+                            showJessicaSubmenu = false
+                            safeOpenUri(uriHandler, "https://www.researchgate.net/publication/373989506_FACILITATORS'_GUIDE_TO_THE_MS_II_A_MODIFIED_S'CHYOTY_ABACUS")
+                        }
+                    )
+                }
             }
         }
     }

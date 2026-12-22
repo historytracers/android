@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.HANDS_MAX_WIDTH
+import com.historytracers.app.ui.components.HANDS_NUMBERS_ROOM
+import com.historytracers.app.ui.components.HAND_HEIGHT_UNITS
+import com.historytracers.app.ui.components.handsCenterY
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -50,8 +54,13 @@ import com.historytracers.app.ui.features.totallyEqualScreenStringsForLanguage
 import com.historytracers.common.HTSource
 import com.historytracers.common.SMGameContent
 import com.historytracers.common.SMGameFile
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonNavRow
+import androidx.compose.foundation.layout.heightIn
 
 private const val SMARTPHONE_GAME_FILE = "e8178512-5c58-429e-9776-024bb9bff0b0"
 private const val HISTORYTRACERS_ORIGIN = "https://www.historytracers.org/"
@@ -228,51 +237,56 @@ private fun EqualityHandsController(html: String, modifier: Modifier = Modifier)
             color = MaterialTheme.colorScheme.primary
         )
 
-        Canvas(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(2f)
-        ) {
-            val scale = size.width / 600f
-            val cx = size.width / 2f
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            val handsWidth = minOf(maxWidth, HANDS_MAX_WIDTH)
+            // Exactly the height of the drawing: no empty band between the numbers and the hands.
+            Canvas(
+                modifier = Modifier.size(
+                    handsWidth,
+                    HANDS_NUMBERS_ROOM + handsWidth * (0.55f / 600f * HAND_HEIGHT_UNITS)
+                )
+            ) {
+                val scale = size.width / 600f
+                val cx = size.width / 2f
 
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color(0xFFF4C2A1).toArgb()
-                style = Paint.Style.FILL
-                strokeJoin = Paint.Join.ROUND
+                val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color(0xFFF4C2A1).toArgb()
+                    style = Paint.Style.FILL
+                    strokeJoin = Paint.Join.ROUND
+                }
+                val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.WHITE
+                    textAlign = Paint.Align.CENTER
+                    style = Paint.Style.FILL
+                }
+                val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.BLACK
+                    textAlign = Paint.Align.CENTER
+                    style = Paint.Style.STROKE
+                    strokeWidth = 3f
+                }
+
+                val handScale = 0.55f * scale
+                val handCy = handsCenterY(HANDS_NUMBERS_ROOM.toPx(), handScale)
+                val leftCx = cx - 90.dp.toPx()
+                val rightCx = cx + 90.dp.toPx()
+
+                drawOneHand(leftCx, handCy, handScale, isLeft = true, paint, handPath)
+                drawOneHand(rightCx, handCy, handScale, isLeft = false, paint, handPath)
+
+                drawHandNumbers(
+                    numbers = rightNums,
+                    cx = rightCx, cy = handCy, handScale = handScale,
+                    isLeft = false, textPaint = textPaint, strokePaint = strokePaint,
+                    extraOffsets = RIGHT_HAND_NUMBER_EXTRA_OFFSETS
+                )
+                drawHandNumbers(
+                    numbers = leftNums,
+                    cx = leftCx, cy = handCy, handScale = handScale,
+                    isLeft = true, textPaint = textPaint, strokePaint = strokePaint,
+                    extraOffsets = LEFT_HAND_NUMBER_EXTRA_OFFSETS
+                )
             }
-            val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = android.graphics.Color.WHITE
-                textAlign = Paint.Align.CENTER
-                style = Paint.Style.FILL
-            }
-            val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = android.graphics.Color.BLACK
-                textAlign = Paint.Align.CENTER
-                style = Paint.Style.STROKE
-                strokeWidth = 3f
-            }
-
-            val handScale = 0.55f * scale
-            val handCy = 120f * scale
-            val leftCx = cx - 90.dp.toPx()
-            val rightCx = cx + 90.dp.toPx()
-
-            drawOneHand(leftCx, handCy, handScale, isLeft = true, paint, handPath)
-            drawOneHand(rightCx, handCy, handScale, isLeft = false, paint, handPath)
-
-            drawHandNumbers(
-                numbers = rightNums,
-                cx = rightCx, cy = handCy, handScale = handScale,
-                isLeft = false, textPaint = textPaint, strokePaint = strokePaint,
-                extraOffsets = RIGHT_HAND_NUMBER_EXTRA_OFFSETS
-            )
-            drawHandNumbers(
-                numbers = leftNums,
-                cx = leftCx, cy = handCy, handScale = handScale,
-                isLeft = true, textPaint = textPaint, strokePaint = strokePaint,
-                extraOffsets = LEFT_HAND_NUMBER_EXTRA_OFFSETS
-            )
         }
 
         Spacer(Modifier.height(8.dp))
@@ -370,9 +384,7 @@ private fun TotallyEqualGameContent(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = xs.title,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -384,7 +396,7 @@ private fun TotallyEqualGameContent(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
             when {
                 game == null && error == null -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -403,7 +415,8 @@ private fun TotallyEqualGameContent(
                 else -> Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(lessonScrollState)
+                        .heightIn(min = viewportHeight)
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -431,10 +444,8 @@ private fun TotallyEqualGameContent(
 
                     Spacer(Modifier.height(24.dp))
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    Spacer(Modifier.weight(1f))
+                    LessonNavRow {
                         if (onNavigatePrev != null) {
                             FilledTonalButton(
                                 onClick = onNavigatePrev,
@@ -475,6 +486,7 @@ private fun TotallyEqualGameContent(
                         Spacer(Modifier.height(16.dp))
                         FilledTonalButton(
                             onClick = onNavigateToIAmNotLikeYou,
+                            modifier = Modifier.keepButtonsWhole(),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = Color(0xFF4CAF50),
                                 contentColor = Color.White
@@ -484,7 +496,7 @@ private fun TotallyEqualGameContent(
                         }
                     }
 
-                    Spacer(Modifier.height(48.dp))
+                    LessonFooterSpacer()
                 }
             }
 
@@ -493,7 +505,7 @@ private fun TotallyEqualGameContent(
                     text = smileEmoji(node.smile),
                     fontSize = 40.sp,
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
+                        .lessonFooter(Alignment.BottomEnd)
                         .padding(bottom = 8.dp, end = 8.dp)
                 )
             }
@@ -501,7 +513,7 @@ private fun TotallyEqualGameContent(
             content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                 SourcesMenu(
                     sources = sources,
-                    modifier = Modifier.align(Alignment.BottomStart)
+                    modifier = Modifier.lessonFooter(Alignment.BottomStart)
                 )
             }
         }
@@ -534,7 +546,10 @@ private fun AnswerSection(
     Spacer(Modifier.height(16.dp))
 
     if (!hasSubmitted) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.keepButtonsWhole(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Button(
                 onClick = { submit("yes") },
                 colors = ButtonDefaults.buttonColors(

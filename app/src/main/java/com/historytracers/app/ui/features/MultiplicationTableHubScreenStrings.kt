@@ -29,7 +29,7 @@ data class MultiplicationTableHubScreenStrings(
 )
 
 val EnMultiplicationTableHubScreenStrings = MultiplicationTableHubScreenStrings(
-    whatIsIt = "What is it?",
+    whatIsIt = "What Is It?",
     theSameResult = "The Same Result",
     equalSides = "Equal Sides",
     doubleValues = "Double Values",

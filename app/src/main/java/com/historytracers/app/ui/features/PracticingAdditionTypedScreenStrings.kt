@@ -5,7 +5,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 
 data class PracticingAdditionTypedScreenStrings(
     // Intro screen
-    val introTitle: String,
     val introBody: String,
     val checkingBody: String,
     val complementBody: String,
@@ -35,7 +34,6 @@ data class PracticingAdditionTypedScreenStrings(
 )
 
 val EnPracticingAdditionTypedScreenStrings = PracticingAdditionTypedScreenStrings(
-    introTitle = "Practice Exercise",
     introBody = "Reading about addition helps, but practice is essential for real understanding. Below is an addition written vertically, column by column, from the units to the hundreds.",
     checkingBody = "The values are checked as you type. If a digit is wrong, the squares are colored to match the number you wrote, and a tip reminds you of the complement. If the sum carries, the squares beyond the group of ten are colored, showing the digit that stays in the column. When both values are right, the squares fill in, a congratulation appears, and the button that moves to the next column is shown.",
     complementBody = "Before typing, look at the complement of the value already in the column: the complement tells you how many squares are still missing to reach ten. If the bottom digit is at least the complement, the sum reaches ten and 1 is carried to the next order; the squares left outside the group of ten are the digit that stays in the column.",
@@ -64,7 +62,6 @@ val EnPracticingAdditionTypedScreenStrings = PracticingAdditionTypedScreenString
 )
 
 val PtPracticingAdditionTypedScreenStrings = PracticingAdditionTypedScreenStrings(
-    introTitle = "Exerc\u00edcio de pr\u00e1tica",
     introBody = "Ler sobre a soma ajuda, mas praticar \u00e9 essencial para compreend\u00ea-la de verdade. Abaixo h\u00e1 uma soma escrita na vertical, coluna por coluna, das unidades \u00e0s centenas.",
     checkingBody = "Os valores s\u00e3o verificados \u00e0 medida que voc\u00ea digita. Se um d\u00edgito estiver incorreto, os quadrados s\u00e3o coloridos de acordo com o n\u00famero digitado, e uma dica lembra o complemento. Quando a soma transporta, os quadrados al\u00e9m do grupo de dez s\u00e3o coloridos, mostrando o d\u00edgito que fica na coluna. Quando os dois valores est\u00e3o corretos, os quadrados s\u00e3o preenchidos, aparece um parab\u00e9ns e \u00e9 mostrado o bot\u00e3o que passa para a pr\u00f3xima coluna.",
     complementBody = "Antes de digitar, observe o complemento do valor que j\u00e1 est\u00e1 na coluna: o complemento diz quantos quadrados ainda faltam para chegar a dez. Se o d\u00edgito de baixo for pelo menos o complemento, a soma chega a dez e o 1 \u00e9 transportado para a pr\u00f3xima ordem; os quadrados que ficam fora do grupo de dez s\u00e3o o d\u00edgito que fica na coluna.",
@@ -93,7 +90,6 @@ val PtPracticingAdditionTypedScreenStrings = PracticingAdditionTypedScreenString
 )
 
 val EsPracticingAdditionTypedScreenStrings = PracticingAdditionTypedScreenStrings(
-    introTitle = "Ejercicio de pr\u00e1ctica",
     introBody = "Leer sobre la suma ayuda, pero practicar es esencial para comprenderla de verdad. A continuaci\u00f3n hay una suma escrita en vertical, columna por columna, desde las unidades hasta las centenas.",
     checkingBody = "Los valores se comprueban a medida que escribes. Si un d\u00edgito es incorrecto, los cuadrados se colorean seg\u00fan el n\u00famero escrito, y una pista te recuerda el complemento. Si la suma acarrea, se colorean los cuadrados m\u00e1s all\u00e1 del grupo de diez, mostrando el d\u00edgito que queda en la columna. Cuando los dos valores son correctos, los cuadrados se llenan, aparece una felicitaci\u00f3n y se muestra el bot\u00f3n que pasa a la siguiente columna.",
     complementBody = "Antes de escribir, observa el complemento del valor que ya est\u00e1 en la columna: el complemento indica cu\u00e1ntos cuadrados faltan para llegar a diez. Si el d\u00edgito inferior es al menos el complemento, la suma llega a diez y se acarrea 1 al siguiente orden; los cuadrados que quedan fuera del grupo de diez son el d\u00edgito que queda en la columna.",

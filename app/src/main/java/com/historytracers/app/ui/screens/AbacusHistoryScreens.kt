@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import androidx.compose.ui.platform.LocalDensity
+import com.historytracers.app.ui.components.boardMaxHeight
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -57,8 +59,13 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlin.random.Random
 import kotlinx.coroutines.launch
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonNavRow
+import androidx.compose.foundation.layout.heightIn
 
 private const val SMARTPHONE_GAME_FILE = "973b0f27-bd58-443b-a780-bd9e22aed8bd"
 private const val SECTION_ID = "abacus_history"
@@ -394,9 +401,7 @@ fun CalculiScreen(
                     horizontalArrangement = Arrangement.Start,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = onNavigateBack) {
-                        BackArrowIcon()
-                    }
+                    ScreenBackButton(onClick = onNavigateBack)
                     AutoSizeTitleText(
                         text = xs.title,
                         modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -594,33 +599,58 @@ internal fun AbacusApp(
         onValueChange?.invoke(currentValue)
     }
 
-    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    // Never taller than its share of the screen: in landscape a full-width board would be
+    // taller than the window. The headings share the board's width, so they stay above
+    // their columns when the board gets narrower.
+    val maxBoardWidth = boardMaxHeight() * (860f / 400f) + 16.dp
+    Box(modifier = modifier, contentAlignment = Alignment.TopCenter) {
+    Column(
+        modifier = Modifier.widthIn(max = maxBoardWidth),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         if (columnHeadings.isNotEmpty()) {
+            // The place values sit side by side: past 1.2x they would touch on a small phone.
+            val placeStyle = MaterialTheme.typography.labelSmall
+            val placeFontSize = placeStyle.fontSize *
+                minOf(1f, 1.2f / LocalDensity.current.fontScale)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp)
             ) {
+                // Same proportions as the board (28 of 860 on each side), so every heading is
+                // centered above its rod.
+                Spacer(Modifier.weight(28f))
                 columnHeadings.forEachIndexed { index, heading ->
                     Column(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight((860f - 2f * 28f) / columns),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
                             text = heading,
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF40280F)
+                            color = Color(0xFF40280F),
+                            maxLines = 1,
+                            softWrap = false,
+                            // Large fonts: spill evenly over the column instead of breaking the number.
+                            modifier = Modifier.wrapContentWidth(unbounded = true)
                         )
                         if (columnPlaces != null) {
                             Text(
                                 text = columnPlaces[index].toString(),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFF7A4A24)
+                                style = placeStyle,
+                                fontSize = placeFontSize,
+                                color = Color(0xFF7A4A24),
+                                maxLines = 1,
+                                softWrap = false,
+                                // Large fonts: spill evenly over the column instead of breaking the number.
+                                modifier = Modifier.wrapContentWidth(unbounded = true)
                             )
                         }
                     }
                 }
+                Spacer(Modifier.weight(28f))
             }
             Spacer(Modifier.height(4.dp))
         }
@@ -799,6 +829,7 @@ internal fun AbacusApp(
             }
         }
     }
+    }
 }
 
 private fun DrawScope.drawAbacusColumn(
@@ -882,8 +913,12 @@ private fun SchyotyApp(modifier: Modifier = Modifier) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Canvas(
             modifier = Modifier
+                // Never taller than its share of the screen (landscape).
+                .heightIn(max = boardMaxHeight())
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp)
+                // A height-limited abacus gets narrower (centered) and keeps its proportions.
+                .wrapContentWidth()
                 .aspectRatio(640f / 360f)
                 .pointerInput(Unit) {
                     detectTapGestures { offset ->
@@ -1118,9 +1153,7 @@ private fun AbacusHistoryGameContent(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = xs.title,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -1132,7 +1165,7 @@ private fun AbacusHistoryGameContent(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
             when {
                 game == null && error == null -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -1151,7 +1184,8 @@ private fun AbacusHistoryGameContent(
                 else -> Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(lessonScrollState)
+                        .heightIn(min = viewportHeight)
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -1189,10 +1223,8 @@ private fun AbacusHistoryGameContent(
 
                     Spacer(Modifier.height(24.dp))
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    Spacer(Modifier.weight(1f))
+                    LessonNavRow {
                         if (onNavigatePrev != null) {
                             FilledTonalButton(
                                 onClick = onNavigatePrev,
@@ -1233,6 +1265,7 @@ private fun AbacusHistoryGameContent(
                         Spacer(Modifier.height(16.dp))
                         FilledTonalButton(
                             onClick = onNavigateToAbacus,
+                            modifier = Modifier.keepButtonsWhole(),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = Color(0xFF4CAF50),
                                 contentColor = Color.White
@@ -1242,7 +1275,7 @@ private fun AbacusHistoryGameContent(
                         }
                     }
 
-                    Spacer(Modifier.height(48.dp))
+                    LessonFooterSpacer()
                 }
             }
 
@@ -1251,7 +1284,7 @@ private fun AbacusHistoryGameContent(
                     text = smileEmoji(node.smile),
                     fontSize = 40.sp,
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
+                        .lessonFooter(Alignment.BottomEnd)
                         .padding(bottom = 8.dp, end = 8.dp)
                 )
             }
@@ -1259,7 +1292,7 @@ private fun AbacusHistoryGameContent(
             content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                 AbacusHistorySourcesMenu(
                     sources = sources,
-                    modifier = Modifier.align(Alignment.BottomStart)
+                    modifier = Modifier.lessonFooter(Alignment.BottomStart)
                 )
             }
         }
@@ -1297,7 +1330,10 @@ private fun AbacusHistoryAnswerSection(
     Spacer(Modifier.height(16.dp))
 
     if (!hasSubmitted) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.keepButtonsWhole(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Button(
                 onClick = { submit("yes") },
                 colors = ButtonDefaults.buttonColors(

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -10,7 +10,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -43,6 +42,14 @@ import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.OnButtonYellow
 import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.AbacusFit
+import com.historytracers.app.ui.components.rememberAbacusFit
+import com.historytracers.app.ui.components.abacusContent
+import androidx.compose.ui.layout.onSizeChanged
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.BoxWithConstraints
 
 private const val ORIGINAL_TEXT_URL = "https://www.historytracers.org/index.html?page=class_content&arg=71a07afa-964d-4e43-93c1-b2e0ed330acb"
 private const val SECTION_ID = "the_result_is"
@@ -106,12 +113,12 @@ private fun EquationRow(
     showControls: Boolean,
     xs: TheResultIsScreenStrings,
     onUp: () -> Unit,
-    onDown: () -> Unit
+    onDown: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(88.dp),
+        modifier = modifier
+            .fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(3.2f).fillMaxHeight()) {
@@ -153,13 +160,15 @@ private fun EquationRow(
                 )
             }
         }
-        Box(
+        BoxWithConstraints(
             modifier = Modifier
                 .weight(1.3f)
                 .fillMaxHeight()
                 .padding(start = 6.dp),
             contentAlignment = Alignment.Center
         ) {
+            // Both arrows fit in the row, however short the board made it.
+            val arrowSize = ((maxHeight - 4.dp) / 2).coerceIn(24.dp, 38.dp)
             if (showControls) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -167,8 +176,8 @@ private fun EquationRow(
                 ) {
                     FilledIconButton(
                         onClick = onUp,
-                        modifier = Modifier.size(38.dp),
-                        shape = RoundedCornerShape(19.dp),
+                        modifier = Modifier.size(arrowSize),
+                        shape = RoundedCornerShape(arrowSize / 2),
                         colors = IconButtonDefaults.filledIconButtonColors(
                             containerColor = GreenText,
                             contentColor = Color.White
@@ -179,8 +188,8 @@ private fun EquationRow(
                     Spacer(Modifier.height(4.dp))
                     FilledIconButton(
                         onClick = onDown,
-                        modifier = Modifier.size(38.dp),
-                        shape = RoundedCornerShape(19.dp),
+                        modifier = Modifier.size(arrowSize),
+                        shape = RoundedCornerShape(arrowSize / 2),
                         colors = IconButtonDefaults.filledIconButtonColors(
                             containerColor = RedButton,
                             contentColor = Color.White
@@ -202,7 +211,8 @@ private fun CalculationCard(
     solvedRows: List<Boolean>,
     xs: TheResultIsScreenStrings,
     onUp: () -> Unit,
-    onDown: () -> Unit
+    onDown: () -> Unit,
+    fit: AbacusFit
 ) {
     Surface(
         shape = RoundedCornerShape(16.dp),
@@ -210,6 +220,10 @@ private fun CalculationCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
+            // The board is the flexible part: it takes the height the rest of the page leaves
+            // free (up to its natural size), so the hint and the buttons stay on screen.
+            .height(minOf(CARD_NATURAL_HEIGHT, fit.maxAbacusHeight))
+            .onSizeChanged { fit.abacusPx = it.height }
     ) {
         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
             for (i in 0 until 3) {
@@ -236,7 +250,8 @@ private fun CalculationCard(
                     showControls = isActive && !isSolved,
                     xs = xs,
                     onUp = onUp,
-                    onDown = onDown
+                    onDown = onDown,
+                    modifier = Modifier.weight(1f).heightIn(max = 88.dp)
                 )
                 if (i < 2) Spacer(Modifier.height(8.dp))
             }
@@ -248,6 +263,7 @@ private fun CalculationCard(
 private fun TimesTableCard(
     set: ResultSet,
     xs: TheResultIsScreenStrings,
+    fit: AbacusFit,
     modifier: Modifier = Modifier
 ) {
     val m = set.multiple
@@ -257,6 +273,9 @@ private fun TimesTableCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
+            // Like the calculation card, the table takes only the height the page leaves free.
+            .height(minOf(TABLE_NATURAL_HEIGHT, fit.maxAbacusHeight))
+            .onSizeChanged { fit.abacusPx = it.height }
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
@@ -273,6 +292,8 @@ private fun TimesTableCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .weight(1f)
+                        .heightIn(max = 36.dp)
                         .padding(vertical = 3.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -293,7 +314,7 @@ private fun TimesTableCell(
 ) {
     Box(
         modifier = modifier
-            .height(30.dp)
+            .fillMaxHeight()
             .background(NumCellBg, RoundedCornerShape(6.dp))
             .border(1.dp, CellBorder, RoundedCornerShape(6.dp)),
         contentAlignment = Alignment.Center
@@ -376,37 +397,37 @@ fun TheResultIsScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Surface(
-                tonalElevation = 3.dp,
-                modifier = Modifier.fillMaxWidth()
+    Column(modifier = Modifier.fillMaxSize()) {
+        Surface(
+            tonalElevation = 3.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 4.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.Start,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(onClick = onNavigateBack) {
-                        BackArrowIcon()
-                    }
-                    AutoSizeTitleText(
-                        text = xs.title,
-                        modifier = Modifier.padding(start = 8.dp).weight(1f)
-                    )
-                    ScreenAudioButton(
-                        lessonId = THE_RESULT_IS_FILE,
-                        contentId = THE_RESULT_IS_CONTENT_ID
-                    )
-                }
+                ScreenBackButton(onClick = onNavigateBack)
+                AutoSizeTitleText(
+                    text = xs.title,
+                    modifier = Modifier.padding(start = 8.dp).weight(1f)
+                )
+                ScreenAudioButton(
+                    lessonId = THE_RESULT_IS_FILE,
+                    contentId = THE_RESULT_IS_CONTENT_ID
+                )
             }
+        }
 
+        LessonFrame {
+            val boardFit = rememberAbacusFit(viewportHeight, minAbacusHeight = 150.dp)
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(lessonScrollState)
+                    .abacusContent(boardFit),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Spacer(Modifier.height(12.dp))
@@ -429,10 +450,11 @@ fun TheResultIsScreen(
                         solvedRows = solvedRows,
                         xs = xs,
                         onUp = { adjustValue(1) },
-                        onDown = { adjustValue(-1) }
+                        onDown = { adjustValue(-1) },
+                        fit = boardFit
                     )
                 } else {
-                    TimesTableCard(set = set, xs = xs)
+                    TimesTableCard(set = set, xs = xs, fit = boardFit)
                 }
 
                 Spacer(Modifier.height(12.dp))
@@ -440,7 +462,8 @@ fun TheResultIsScreen(
                 Text(
                     text = if (roundComplete) xs.medal else stepMessage,
                     fontSize = if (roundComplete) 40.sp else MaterialTheme.typography.bodyMedium.fontSize,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 24.dp)
                 )
 
                 if (roundComplete) {
@@ -498,73 +521,79 @@ fun TheResultIsScreen(
                     }
                 }
 
-                Spacer(Modifier.height(24.dp))
+                LessonFooterSpacer()
             }
-        }
 
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(bottom = 8.dp, start = 8.dp)
-        ) {
-            val uriHandler = LocalUriHandler.current
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
+            Box(
                 modifier = Modifier
-                    .clickable { showSourcesMenu = true }
-                    .padding(8.dp)
+                    .lessonFooter(Alignment.BottomStart)
+                    .padding(bottom = 8.dp, start = 8.dp)
             ) {
-                Icon(
-                    Icons.Filled.Book,
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = s.common.sources,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+                val uriHandler = LocalUriHandler.current
 
-            DropdownMenu(
-                expanded = showSourcesMenu && !showMainTextSubmenu,
-                onDismissRequest = { showSourcesMenu = false }
-            ) {
-                DropdownMenuItem(
-                    text = { Text(s.common.originalText) },
-                    trailingIcon = {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                    },
-                    onClick = { showMainTextSubmenu = true }
-                )
-            }
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .clickable { showSourcesMenu = true }
+                        .padding(8.dp)
+                ) {
+                    Icon(
+                        Icons.Filled.Book,
+                        contentDescription = null,
+                        modifier = Modifier.size(32.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = s.common.sources,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
 
-            DropdownMenu(
-                expanded = showSourcesMenu && showMainTextSubmenu,
-                onDismissRequest = { showMainTextSubmenu = false; showSourcesMenu = false }
-            ) {
-                DropdownMenuItem(
-                    text = { Text(s.common.copyUrl) },
-                    onClick = {
-                        showSourcesMenu = false
-                        showMainTextSubmenu = false
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("URL", ORIGINAL_TEXT_URL))
-                        Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
-                    }
-                )
-                DropdownMenuItem(
-                    text = { Text(s.common.goToUrl) },
-                    onClick = {
-                        showSourcesMenu = false
-                        showMainTextSubmenu = false
-                        safeOpenUri(uriHandler, ORIGINAL_TEXT_URL)
-                    }
-                )
+                DropdownMenu(
+                    expanded = showSourcesMenu && !showMainTextSubmenu,
+                    onDismissRequest = { showSourcesMenu = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(s.common.originalText) },
+                        trailingIcon = {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                        },
+                        onClick = { showMainTextSubmenu = true }
+                    )
+                }
+
+                DropdownMenu(
+                    expanded = showSourcesMenu && showMainTextSubmenu,
+                    onDismissRequest = { showMainTextSubmenu = false; showSourcesMenu = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(s.common.copyUrl) },
+                        onClick = {
+                            showSourcesMenu = false
+                            showMainTextSubmenu = false
+                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            clipboard.setPrimaryClip(ClipData.newPlainText("URL", ORIGINAL_TEXT_URL))
+                            Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(s.common.goToUrl) },
+                        onClick = {
+                            showSourcesMenu = false
+                            showMainTextSubmenu = false
+                            safeOpenUri(uriHandler, ORIGINAL_TEXT_URL)
+                        }
+                    )
+                }
             }
         }
     }
 }
+
+/** Natural height of the calculation card: three 88 dp rows, two 8 dp gaps and 12 dp padding. */
+private val CARD_NATURAL_HEIGHT = 88.dp * 3 + 8.dp * 2 + 24.dp
+
+/** Natural height of the times-table card: title, gap, five 36 dp rows and 12 dp padding. */
+private val TABLE_NATURAL_HEIGHT = 28.dp + 10.dp + 36.dp * 5 + 24.dp

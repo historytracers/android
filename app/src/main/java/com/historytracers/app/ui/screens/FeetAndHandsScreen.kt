@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.ReservedMessage
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -47,6 +49,11 @@ import com.historytracers.app.ui.theme.parseHexColor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.historytracers.app.ui.components.safeOpenUri
+import com.historytracers.app.ui.components.LessonNavRow
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import android.graphics.RectF
 
 private const val FEET_HANDS_SMARTPHONE_FILE = "9d5dfaf2-3c11-4bb8-8523-8178c243a300"
 private const val FEET_HANDS_CONTENT_ID = "96566e1b-3a04-44f8-b9cd-cf761d24b953"
@@ -191,6 +198,7 @@ fun FeetAndHandsScreen(
     val bs = bodyExerciseStringsForLanguage(LocalAppLanguage.current)
     val handColor = remember(skinColor) { parseHexColor(skinColor) }
     val handPath = remember { buildHandPath() }
+    val handBounds = remember(handPath) { RectF().also { handPath.computeBounds(it, true) } }
     val footPathResult = remember { buildFootPath() }
     val footPath = footPathResult.first
     val footBounds = footPathResult.second
@@ -208,6 +216,7 @@ fun FeetAndHandsScreen(
     var showMainTextSubmenu by remember { mutableStateOf(false) }
 
     val scope = rememberCoroutineScope()
+    val localDensity = LocalDensity.current
     val clapProgress = remember { Animatable(0f) }
     val footZoomProgress = remember { Animatable(0f) }
     var stepIsLeft by remember { mutableStateOf(true) }
@@ -232,7 +241,7 @@ fun FeetAndHandsScreen(
         onDispose { soundPool.release() }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    LessonFrame {
         Column(modifier = Modifier.fillMaxSize()) {
             Surface(
                 tonalElevation = 3.dp,
@@ -245,9 +254,7 @@ fun FeetAndHandsScreen(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = { onNavigateBack() }) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = { onNavigateBack() })
                 AutoSizeTitleText(
                     text = bs.exercisingFeetAndHands,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -259,6 +266,21 @@ fun FeetAndHandsScreen(
             }
         }
 
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        // The instructions are always shown whole: when the page does not fit, the whole page
+        // scrolls instead of squeezing (cutting) the text. The completion message has a slot
+        // reserved below the controls, so it never covers them.
+        val figureHeight = (maxHeight * 0.24f).coerceIn(80.dp, 220.dp)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(this@LessonFrame.lessonScrollState),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+        ) {
         Text(
             text = bs.feetAndHandsReinforce,
             style = MaterialTheme.typography.bodyMedium,
@@ -282,13 +304,14 @@ fun FeetAndHandsScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp, vertical = 4.dp)
         )
+        }
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 10.dp)
+                .padding(top = 8.dp)
         ) {
             FilledIconButton(
                 onClick = {
@@ -417,15 +440,19 @@ fun FeetAndHandsScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f)
+                .height(figureHeight)
         ) {
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()
             ) {
-                val s = minOf(size.width / 600f, size.height / 600f)
-                val cx = size.width * 0.5f + 90f * density
-                val cy = size.height * 0.5f
+                // Hands in the upper part and feet in the lower part, both fitted to the canvas
+                // from their real bounds, so the figure never leaves its area on any screen.
+                val hbw = handBounds.width()
+                val hbh = handBounds.height()
+                val handScale = minOf(size.height * 0.5f / hbh, size.width / (hbw * 2.6f))
+                val s = handScale / 0.7f
+                val cx = size.width * 0.5f - handBounds.centerX() * handScale
 
                 val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     color = handColor.hashCode()
@@ -433,13 +460,16 @@ fun FeetAndHandsScreen(
                     strokeJoin = Paint.Join.ROUND
                 }
 
-                val footScale = s * (0.125f / 0.6f) * 0.7f
-                val footY = cy + 60f * s + 30f * density - 70f * density
-                val footBaseX = cx - 20f * density
-                val handY = cy - 200f * s - 140f * density + 10f * density
+                val fbw = footBounds.maxX - footBounds.minX
+                val fbh = footBounds.maxY - footBounds.minY
+                val footScale = minOf(size.height * 0.36f / fbh, size.width / (fbw * 5f))
+                val footY = size.height * 0.78f
+                val footBaseX = size.width * 0.5f
+                val handY = size.height * 0.27f - handBounds.centerY() * handScale
+                val footGap = fbw * 0.7f * footScale
 
                 if (mode == Mode.CLAP) {
-                    val restOff = 120f * s
+                    val restOff = hbw * 0.65f * handScale
                     val prog = clapProgress.value
                     val leftOff = -restOff + restOff * prog
                     val rightOff = restOff - restOff * prog
@@ -458,7 +488,7 @@ fun FeetAndHandsScreen(
                     right.addPath(handPath, rightMatrix)
                     drawContext.canvas.nativeCanvas.drawPath(right, paint)
                 } else {
-                    val restOff = 120f * s
+                    val restOff = hbw * 0.65f * handScale
                     val leftOff = -restOff
                     val rightOff = restOff
 
@@ -496,7 +526,7 @@ fun FeetAndHandsScreen(
                 if (mode == Mode.STEPS && isPlaying) {
                     val p = footZoomProgress.value
                     val stepPhase = if (p < 0.5f) p * 2f else (1f - (p - 0.5f) * 2f)
-                    val rise = -40f * s * stepPhase
+                    val rise = -size.height * 0.12f * stepPhase
                     val zoom = 1f + stepPhase * 0.1f
                     leftZoom = if (stepIsLeft) zoom else 1f
                     rightZoom = if (!stepIsLeft) zoom else 1f
@@ -515,29 +545,27 @@ fun FeetAndHandsScreen(
                     rightYOff = 0f
                 }
 
-                drawFoot(-45f * s, mirrorX = true, leftZoom, leftYOff)
-                drawFoot(45f * s, mirrorX = false, rightZoom, rightYOff)
+                drawFoot(-footGap, mirrorX = true, leftZoom, leftYOff)
+                drawFoot(footGap, mirrorX = false, rightZoom, rightYOff)
                 }
             }
-
             Column(
-                modifier = Modifier.offset(y = (-90).dp),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Column(
                     modifier = Modifier.padding(horizontal = 16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    // Wraps on narrow phones or large fonts instead of overflowing.
+                    LessonNavRow {
                         Text("${bs.clapCounter} $clapCompleted / $count", style = MaterialTheme.typography.bodySmall)
                         Text("${bs.stepsCounter} $stepsCompleted / $count", style = MaterialTheme.typography.bodySmall)
                         Text("${bs.jumpsCounter} $jumpsCompleted / $count", style = MaterialTheme.typography.bodySmall)
                     }
 
                     Row(
+                        modifier = Modifier.fillMaxWidth().widthIn(max = 360.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -546,7 +574,7 @@ fun FeetAndHandsScreen(
                             value = sliderPos,
                             onValueChange = { if (!isPlaying) sliderPos = it },
                             valueRange = 400f..2000f,
-                            modifier = Modifier.width(180.dp),
+                            modifier = Modifier.weight(1f),
                             enabled = !isPlaying
                         )
                         Text(bs.fast, style = MaterialTheme.typography.bodySmall)
@@ -556,7 +584,11 @@ fun FeetAndHandsScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("${bs.numberOfClapsStepsJumps} ", style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            "${bs.numberOfClapsStepsJumps} ",
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
                         FilledIconButton(
                             onClick = { if (!isPlaying && count > 1) count-- },
                             modifier = Modifier.size(32.dp),
@@ -581,26 +613,21 @@ fun FeetAndHandsScreen(
                     }
                 }
 
-                Spacer(Modifier.height(8.dp))
+                ReservedMessage(
+                    text = if (showCompletionMessage) bs.exercisingFeetAndHandsCompletionMessage else null,
+                    reserved = listOf(bs.exercisingFeetAndHandsCompletionMessage),
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+
+                // Room for the Sources menu (measured: it grows with the font scale).
+            }
             }
         }
-
-        if (showCompletionMessage) {
-            Text(
-                text = bs.exercisingFeetAndHandsCompletionMessage,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF2E7D32),
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 40.dp)
-            )
         }
 
         Box(
             modifier = Modifier
-                .align(Alignment.BottomStart)
+                .lessonFooter(Alignment.BottomStart)
                 .padding(bottom = 8.dp, start = 8.dp)
         ) {
             val uriHandler = LocalUriHandler.current

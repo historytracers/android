@@ -44,7 +44,7 @@ val EnAddingLargeNumbersScreenStrings = AddingLargeNumbersScreenStrings(
     feedbackCorrect = "\u2705 Correct! Click 'Next step' to continue.",
     feedbackPerfect = "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 PERFECT! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n%d + %d = %d\nGreat job using the abacus!",
     feedbackCongratulations = "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 CONGRATULATIONS! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\nYou calculated %d + %d = %d\nClick 'New exercise' to practice more!",
-    lastLevelMessage = "\uD83C\uDF89\uD83C\uDFC6 ALL LEVELS COMPLETE! \uD83C\uDFC6\uD83C\uDF89\nYou mastered adding large numbers with the abacus! Click \"New exercise\" to start again at level 1.",
+    lastLevelMessage = "\uD83C\uDF89\uD83C\uDFC6 ALL LEVELS COMPLETE! \uD83C\uDFC6\uD83C\uDF89\nYou mastered adding large numbers with the abacus! Click \"Next Level\" to start again at level 1.",
 )
 
 val PtAddingLargeNumbersScreenStrings = AddingLargeNumbersScreenStrings(
@@ -66,7 +66,7 @@ val PtAddingLargeNumbersScreenStrings = AddingLargeNumbersScreenStrings(
     feedbackCorrect = "\u2705 Correto! Clique em 'Pr\u00f3ximo passo' para continuar.",
     feedbackPerfect = "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 PERFEITO! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n%d + %d = %d\n\u00d3timo trabalho usando o \u00e1baco!",
     feedbackCongratulations = "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 PARAB\u00c9NS! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\nVoc\u00ea calculou %d + %d = %d\nClique em 'Novo exerc\u00edcio' para praticar mais!",
-    lastLevelMessage = "\uD83C\uDF89\uD83C\uDFC6 TODOS OS N\u00cdVEIS CONCLU\u00cdDOS! \uD83C\uDFC6\uD83C\uDF89\nVoc\u00ea dominou a soma de n\u00fameros grandes com o \u00e1baco! Clique em \"Novo exerc\u00edcio\" para come\u00e7ar novamente no n\u00edvel 1.",
+    lastLevelMessage = "\uD83C\uDF89\uD83C\uDFC6 TODOS OS N\u00cdVEIS CONCLU\u00cdDOS! \uD83C\uDFC6\uD83C\uDF89\nVoc\u00ea dominou a soma de n\u00fameros grandes com o \u00e1baco! Clique em \"Pr\u00f3ximo n\u00edvel\" para come\u00e7ar novamente no n\u00edvel 1.",
 )
 
 val EsAddingLargeNumbersScreenStrings = AddingLargeNumbersScreenStrings(
@@ -88,7 +88,7 @@ val EsAddingLargeNumbersScreenStrings = AddingLargeNumbersScreenStrings(
     feedbackCorrect = "\u2705 \u00a1Correcto! Haz clic en 'Siguiente paso' para continuar.",
     feedbackPerfect = "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 \u00a1PERFECTO! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n%d + %d = %d\n\u00a1Gran trabajo usando el \u00e1baco!",
     feedbackCongratulations = "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 \u00a1FELICITACIONES! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\nHas calculado %d + %d = %d\n\u00a1Haz clic en 'Nuevo ejercicio' para practicar m\u00e1s!",
-    lastLevelMessage = "\uD83C\uDF89\uD83C\uDFC6 \u00a1TODOS LOS NIVELES COMPLETADOS! \uD83C\uDFC6\uD83C\uDF89\n\u00a1Dominaste la suma de n\u00fameros grandes con el \u00e1baco! Haz clic en \"Nuevo ejercicio\" para empezar de nuevo en el nivel 1.",
+    lastLevelMessage = "\uD83C\uDF89\uD83C\uDFC6 \u00a1TODOS LOS NIVELES COMPLETADOS! \uD83C\uDFC6\uD83C\uDF89\n\u00a1Dominaste la suma de n\u00fameros grandes con el \u00e1baco! Haz clic en \"Siguiente nivel\" para empezar de nuevo en el nivel 1.",
 )
 
 val LocalAddingLargeNumbersScreenStrings = staticCompositionLocalOf { EnAddingLargeNumbersScreenStrings }

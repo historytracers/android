@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.topBarIconButtonSize
+import com.historytracers.app.ui.components.ScreenBackButton
 import com.historytracers.app.ui.components.HubPreviousButton
 import com.historytracers.app.ui.components.observeAllCompleted
 import androidx.compose.foundation.ScrollState
@@ -29,7 +30,6 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
-import com.historytracers.app.ui.features.practicingAdditionStringsForLanguage
 import com.historytracers.app.ui.features.yupanaScreenStringsForLanguage
 import com.historytracers.app.ui.features.yupanaSharedStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
@@ -58,7 +58,6 @@ fun YupanaScreen(
     val s = LocalUiStrings.current
     val xs = yupanaScreenStringsForLanguage(LocalAppLanguage.current)
     val ys = yupanaSharedStringsForLanguage(LocalAppLanguage.current)
-    val pas = practicingAdditionStringsForLanguage(LocalAppLanguage.current)
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
     val completedSections by preferences.completedYupanaSections.collectAsState(initial = emptySet())
@@ -120,16 +119,16 @@ fun YupanaScreen(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = ys.yupana,
-                    modifier = Modifier.padding(start = 8.dp)
+                    modifier = Modifier.padding(start = 8.dp).weight(1f)
                 )
-                Spacer(Modifier.weight(1f))
                 Box {
-                    IconButton(onClick = { showResetMenu = true }) {
+                    IconButton(
+                        onClick = { showResetMenu = true },
+                        modifier = Modifier.size(topBarIconButtonSize())
+                    ) {
                         Icon(
                             Icons.Default.MoreVert,
                             contentDescription = s.common.menu,
@@ -209,7 +208,7 @@ fun YupanaScreen(
                 Spacer(Modifier.height(24.dp))
 
                 Text(
-                    text = pas.practicingAddition,
+                    text = xs.practicingAdditionYupana,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Normal,
                     textAlign = TextAlign.Center,

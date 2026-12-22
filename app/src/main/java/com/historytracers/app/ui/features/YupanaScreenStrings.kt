@@ -4,6 +4,7 @@ package com.historytracers.app.ui.features
 import androidx.compose.runtime.staticCompositionLocalOf
 
 data class YupanaScreenStrings(
+    val practicingAdditionYupana: String,
     val movingInYupana: String,
     val practicingMultiplicationYupana: String,
     val quipuOnTheYupana: String,
@@ -12,6 +13,7 @@ data class YupanaScreenStrings(
 )
 
 val EnYupanaScreenStrings = YupanaScreenStrings(
+    practicingAdditionYupana = "Practicing with the Yupana (Addition)",
     movingInYupana = "Moving in Yupana",
     practicingMultiplicationYupana = "Practicing Multiplication with Yupana",
     quipuOnTheYupana = "Quipu on the Yupana",
@@ -20,6 +22,7 @@ val EnYupanaScreenStrings = YupanaScreenStrings(
 )
 
 val PtYupanaScreenStrings = YupanaScreenStrings(
+    practicingAdditionYupana = "Exercitando com a Yupana (Adi\u00e7\u00e3o)",
     movingInYupana = "Movendo no Yupana",
     practicingMultiplicationYupana = "Praticando Multiplica\u00e7\u00e3o com a Yupana",
     quipuOnTheYupana = "Quipu na Yupana",
@@ -28,6 +31,7 @@ val PtYupanaScreenStrings = YupanaScreenStrings(
 )
 
 val EsYupanaScreenStrings = YupanaScreenStrings(
+    practicingAdditionYupana = "Ejercitando con la Yupana (Adici\u00f3n)",
     movingInYupana = "Movi\u00e9ndose en Yupana",
     practicingMultiplicationYupana = "Practicando Multiplicaci\u00f3n con la Yupana",
     quipuOnTheYupana = "Quipu en la Yupana",

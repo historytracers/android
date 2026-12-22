@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -43,8 +43,13 @@ import com.historytracers.app.ui.features.whereAreTheyScreenStringsForLanguage
 import com.historytracers.common.HTSource
 import com.historytracers.common.SMGameContent
 import com.historytracers.common.SMGameFile
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonNavRow
+import androidx.compose.foundation.layout.heightIn
 
 private const val SMARTPHONE_GAME_FILE = "93b8800e-6f1d-4a79-b53f-7607a59f96b2"
 private const val HISTORYTRACERS_ORIGIN = "https://www.historytracers.org/"
@@ -268,15 +273,40 @@ private fun parseSvgTexts(html: String): List<DiagramText> {
     }.toList()
 }
 
+/** Free space (in viewBox units) above the drawing for the names, which rise from the branch tips. */
+private const val DIAGRAM_HEADROOM = 60f
+
+/**
+ * Puts each name at the tip of its own branch. The positions in the JSON are adjusted by hand to
+ * the font of the website; with the app's font the names covered each other and the text above.
+ * Names and tips are both listed from left to right. When they do not match one to one, the
+ * positions of the JSON are kept.
+ */
+private fun anchorNamesToTips(texts: List<DiagramText>, lines: List<DiagramLine>): List<DiagramText> {
+    val top = lines.minOfOrNull { minOf(it.y1, it.y2) } ?: return texts
+    val tips = lines.flatMap { listOf(it.x1 to it.y1, it.x2 to it.y2) }
+        .filter { it.second == top }
+        .map { it.first }
+        .sorted()
+    if (tips.size != texts.size) return texts
+    return texts.mapIndexed { i, text ->
+        val x = tips[i] + 4f
+        val y = top - 4f
+        text.copy(x = x, y = y, rotCx = x, rotCy = y)
+    }
+}
+
 @Composable
 private fun CircleDiagram(html: String, modifier: Modifier = Modifier) {
     val lines = remember(html) { parseSvgLines(html) }
-    val texts = remember(html) { parseSvgTexts(html) }
+    val texts = remember(html) { anchorNamesToTips(parseSvgTexts(html), lines) }
 
     Canvas(
         modifier = modifier
+            // At full width it would be taller than a landscape screen.
+            .widthIn(max = 480.dp)
             .fillMaxWidth()
-            .aspectRatio(600f / 340f)
+            .aspectRatio(600f / (340f + DIAGRAM_HEADROOM))
     ) {
         val s = size.width / 600f
 
@@ -287,13 +317,15 @@ private fun CircleDiagram(html: String, modifier: Modifier = Modifier) {
         }
         val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = android.graphics.Color.BLACK
-            textSize = 16f * s
+            textSize = 15f * s
             typeface = android.graphics.Typeface.create(
                 android.graphics.Typeface.DEFAULT,
                 android.graphics.Typeface.ITALIC
             )
         }
 
+        drawContext.canvas.nativeCanvas.save()
+        drawContext.canvas.nativeCanvas.translate(0f, DIAGRAM_HEADROOM * s)
         lines.forEach { line ->
             drawContext.canvas.nativeCanvas.drawLine(
                 line.x1 * s, line.y1 * s, line.x2 * s, line.y2 * s, linePaint
@@ -306,6 +338,7 @@ private fun CircleDiagram(html: String, modifier: Modifier = Modifier) {
             drawContext.canvas.nativeCanvas.drawText(text.label, text.x * s, text.y * s, textPaint)
             drawContext.canvas.nativeCanvas.restore()
         }
+        drawContext.canvas.nativeCanvas.restore()
     }
 }
 
@@ -372,9 +405,7 @@ private fun WhereAreTheyGameContent(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = xs.title,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -386,7 +417,7 @@ private fun WhereAreTheyGameContent(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
             when {
                 game == null && error == null -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -405,7 +436,8 @@ private fun WhereAreTheyGameContent(
                 else -> Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(lessonScrollState)
+                        .heightIn(min = viewportHeight)
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -440,10 +472,8 @@ private fun WhereAreTheyGameContent(
 
                     Spacer(Modifier.height(24.dp))
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    Spacer(Modifier.weight(1f))
+                    LessonNavRow {
                         if (onNavigatePrev != null) {
                             FilledTonalButton(
                                 onClick = onNavigatePrev,
@@ -484,6 +514,7 @@ private fun WhereAreTheyGameContent(
                         Spacer(Modifier.height(16.dp))
                         FilledTonalButton(
                             onClick = onNavigateToFirstSteps,
+                            modifier = Modifier.keepButtonsWhole(),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = Color(0xFF4CAF50),
                                 contentColor = Color.White
@@ -493,7 +524,7 @@ private fun WhereAreTheyGameContent(
                         }
                     }
 
-                    Spacer(Modifier.height(48.dp))
+                    LessonFooterSpacer()
                 }
             }
 
@@ -502,7 +533,7 @@ private fun WhereAreTheyGameContent(
                     text = smileEmoji(node.smile),
                     fontSize = 40.sp,
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
+                        .lessonFooter(Alignment.BottomEnd)
                         .padding(bottom = 8.dp, end = 8.dp)
                 )
             }
@@ -510,7 +541,7 @@ private fun WhereAreTheyGameContent(
             content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                 SourcesMenu(
                     sources = sources,
-                    modifier = Modifier.align(Alignment.BottomStart)
+                    modifier = Modifier.lessonFooter(Alignment.BottomStart)
                 )
             }
         }
@@ -543,7 +574,10 @@ private fun AnswerSection(
     Spacer(Modifier.height(16.dp))
 
     if (!hasSubmitted) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.keepButtonsWhole(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Button(
                 onClick = { submit("yes") },
                 colors = ButtonDefaults.buttonColors(

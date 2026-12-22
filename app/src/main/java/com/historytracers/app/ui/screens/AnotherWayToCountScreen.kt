@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.topBarIconButtonSize
+import com.historytracers.app.ui.components.ScreenBackButton
 import com.historytracers.app.ui.components.HubPreviousButton
+import com.historytracers.app.ui.components.HubSymbol
 import com.historytracers.app.ui.components.observeAllCompleted
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -156,16 +158,16 @@ fun AnotherWayToCountScreen(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = hts.anotherWayToCount,
-                    modifier = Modifier.padding(start = 8.dp)
+                    modifier = Modifier.padding(start = 8.dp).weight(1f)
                 )
-                Spacer(Modifier.weight(1f))
                 Box {
-                    IconButton(onClick = { showResetMenu = true }) {
+                    IconButton(
+                        onClick = { showResetMenu = true },
+                        modifier = Modifier.size(topBarIconButtonSize())
+                    ) {
                         Icon(
                             Icons.Default.MoreVert,
                             contentDescription = s.common.menu,
@@ -1061,13 +1063,15 @@ fun AnotherWayToCountScreen(
                         containerColor = if ("i_represent_you" in completedSections) ButtonYellowDark else ButtonYellow
                     )
                 ) {
-                    Text(
-                        text = "10 = X",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                        color = Color(0xFF8B1A1A)
-                    )
+                    HubSymbol {
+                        Text(
+                            text = "10 = X",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            color = Color(0xFF8B1A1A)
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(24.dp))

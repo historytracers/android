@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -245,6 +246,7 @@ fun ScreenAudioButton(
 
     Box(modifier = modifier) {
         IconButton(
+            modifier = Modifier.size(topBarIconButtonSize()),
             onClick = {
                 if (controller.isActive) {
                     controller.release()

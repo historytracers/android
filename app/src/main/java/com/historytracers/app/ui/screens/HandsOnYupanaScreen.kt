@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.lessonImage
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import com.historytracers.app.ui.components.LessonNavRow
+import com.historytracers.app.ui.components.AutoSizeTitleText
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -88,35 +93,35 @@ fun HandsOnYupanaScreen(
     var imageFailed by remember { mutableStateOf(false) }
     val uriHandler = LocalUriHandler.current
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(ys.handsOnYupana) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        BackArrowIcon()
-                    }
-                },
-                actions = {
-                    contentId?.let { id ->
-                        ScreenAudioButton(
-                            lessonId = HANDS_ON_YUPANA_FILE,
-                            contentId = id
-                        )
-                    }
+    // Same compact top bar as the other lesson screens, outside LessonFrame so the frame's
+    // viewport is the body only (see AGENTS.md, Responsive Layout Rules).
+    Column(modifier = Modifier.fillMaxSize()) {
+        Surface(tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ScreenBackButton(onClick = onNavigateBack)
+                AutoSizeTitleText(
+                    text = ys.handsOnYupana,
+                    modifier = Modifier.padding(start = 8.dp).weight(1f)
+                )
+                contentId?.let { id ->
+                    ScreenAudioButton(
+                        lessonId = HANDS_ON_YUPANA_FILE,
+                        contentId = id
+                    )
                 }
-            )
+            }
         }
-    ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
+        LessonFrame {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(lessonScrollState)
+                    .heightIn(min = viewportHeight)
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -178,7 +183,9 @@ fun HandsOnYupanaScreen(
                         contentDescription = ys.handsOnYupana,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(max = maxHeight)
+                            // Shrinks (down to the frame's minimum) so the button fits above the
+                            // Sources menu instead of being cut by its strip.
+                            .lessonImage(maxHeight)
                             .padding(horizontal = 8.dp),
                         contentScale = ContentScale.Fit,
                         onError = { imageFailed = true }
@@ -196,7 +203,9 @@ fun HandsOnYupanaScreen(
                 )
 
                 Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.weight(1f))
 
+                LessonNavRow {
                 FilledTonalButton(
                     onClick = onNavigateToDrawingToCount,
                     colors = ButtonDefaults.filledTonalButtonColors(
@@ -215,11 +224,13 @@ fun HandsOnYupanaScreen(
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                     )
                 }
+                }
+                LessonFooterSpacer()
             }
 
             Box(
                 modifier = Modifier
-                    .align(Alignment.BottomStart)
+                    .lessonFooter(Alignment.BottomStart)
                     .padding(bottom = 8.dp, start = 8.dp)
             ) {
                 Column(

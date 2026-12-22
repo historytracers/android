@@ -1,14 +1,13 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -37,13 +36,19 @@ import com.historytracers.app.ui.components.HtmlRenderer
 import com.historytracers.app.ui.components.MarkdownText
 import com.historytracers.app.ui.components.MultiplicationTableVisualizer
 import com.historytracers.app.ui.components.ScreenAudioButton
-import com.historytracers.app.ui.components.multiplicationTableFitsOnScreen
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.features.miscStringsForLanguage
 import com.historytracers.app.ui.features.multiplicationTableMultiplyingWithFlowersScreenStringsForLanguage
 import com.historytracers.common.HTSource
 import com.historytracers.common.SMGameContent
 import com.historytracers.common.SMGameFile
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.abacusContent
+import com.historytracers.app.ui.components.rememberAbacusFit
+import com.historytracers.app.ui.components.LessonNavRow
+import androidx.compose.foundation.layout.heightIn
 
 private const val SMARTPHONE_GAME_FILE = "600c0c57-4120-478f-b5fa-66e7ecb6372d"
 private const val HISTORYTRACERS_ORIGIN = "https://www.historytracers.org/"
@@ -275,12 +280,6 @@ private fun MultiplicationTableMultiplyingWithFlowersGameContent(
 
     val showTable = showVisualizer && contentId == VISUALIZING_ID
 
-    // Every screen keeps its navigation buttons visible: only the lesson text
-    // scrolls, and only when the screen is too short to hold it. On very short
-    // windows (for example in landscape) the whole page scrolls instead of
-    // clipping the content.
-    val fitsOnScreen = multiplicationTableFitsOnScreen()
-
     fun award(points: Int) {
         if (points <= 0) return
         // Award on top of the latest shared score instead of the snapshot taken
@@ -317,9 +316,7 @@ private fun MultiplicationTableMultiplyingWithFlowersGameContent(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = xs.title,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -331,7 +328,11 @@ private fun MultiplicationTableMultiplyingWithFlowersGameContent(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
+            // The table screen sizes the table from the height the text leaves free, so
+            // the table never squeezes (cuts) the lesson text; below the minimum the page
+            // scrolls (AGENTS.md: no game may cover, overlap or cut text or buttons).
+            val tableFit = rememberAbacusFit(viewportHeight, minAbacusHeight = 190.dp)
             when {
                 game == null && error == null -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -351,27 +352,16 @@ private fun MultiplicationTableMultiplyingWithFlowersGameContent(
                     modifier = Modifier
                         .fillMaxSize()
                         .then(
-                            if (fitsOnScreen) Modifier
-                            else Modifier.verticalScroll(rememberScrollState())
+                            if (showTable) Modifier.verticalScroll(lessonScrollState).abacusContent(tableFit)
+                            else Modifier.verticalScroll(lessonScrollState).heightIn(min = viewportHeight)
                         )
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // The lesson text is the only part that may scroll, and only
-                    // on screens too short to hold it, so the navigation buttons
-                    // always stay visible.
+                    // Text, figures and buttons share one scrolling page, so nothing is
+                    // cut above the buttons on a small phone or at a large font size.
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .then(
-                                if (fitsOnScreen) {
-                                    Modifier
-                                        .weight(1f, fill = false)
-                                        .verticalScroll(rememberScrollState())
-                                } else {
-                                    Modifier
-                                }
-                            ),
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         content.text?.forEach { text ->
@@ -412,16 +402,15 @@ private fun MultiplicationTableMultiplyingWithFlowersGameContent(
                     if (showTable) {
                         MultiplicationTableVisualizer(
                             factor = TABLE_OF_SIX,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
+                            fit = tableFit
                         )
                     }
 
-                    Spacer(Modifier.height(if (fitsOnScreen) 12.dp else 24.dp))
+                    if (!showTable) Spacer(Modifier.weight(1f))
+                    Spacer(Modifier.height(12.dp))
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    LessonNavRow {
                         if (onNavigatePrev != null) {
                             FilledTonalButton(
                                 onClick = onNavigatePrev,
@@ -462,6 +451,7 @@ private fun MultiplicationTableMultiplyingWithFlowersGameContent(
                         Spacer(Modifier.height(16.dp))
                         FilledTonalButton(
                             onClick = onNavigateToMultiplicationTableHub,
+                            modifier = Modifier.keepButtonsWhole(),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = Color(0xFF4CAF50),
                                 contentColor = Color.White
@@ -471,7 +461,7 @@ private fun MultiplicationTableMultiplyingWithFlowersGameContent(
                         }
                     }
 
-                    Spacer(Modifier.height(if (fitsOnScreen) 8.dp else 48.dp))
+                    LessonFooterSpacer()
                 }
             }
 
@@ -480,7 +470,7 @@ private fun MultiplicationTableMultiplyingWithFlowersGameContent(
                     text = smileEmoji(node.smile),
                     fontSize = 40.sp,
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
+                        .lessonFooter(Alignment.BottomEnd)
                         .padding(bottom = 8.dp, end = 8.dp)
                 )
             }
@@ -488,7 +478,7 @@ private fun MultiplicationTableMultiplyingWithFlowersGameContent(
             content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                 MultiplicationTableMultiplyingWithFlowersSourcesMenu(
                     sources = sources,
-                    modifier = Modifier.align(Alignment.BottomStart)
+                    modifier = Modifier.lessonFooter(Alignment.BottomStart)
                 )
             }
         }
@@ -521,7 +511,10 @@ private fun MultiplicationTableMultiplyingWithFlowersAnswerSection(
     Spacer(Modifier.height(16.dp))
 
     if (!hasSubmitted) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.keepButtonsWhole(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Button(
                 onClick = { submit("yes") },
                 colors = ButtonDefaults.buttonColors(

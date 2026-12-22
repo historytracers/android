@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
-import com.historytracers.app.ui.components.BackArrowIcon
+import com.historytracers.app.ui.components.HANDS_MAX_WIDTH
+import com.historytracers.app.ui.components.HAND_HEIGHT_UNITS
+import com.historytracers.app.ui.components.HANDS_NUMBERS_ROOM
+import com.historytracers.app.ui.components.handsCenterY
+import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -44,8 +48,13 @@ import com.historytracers.app.ui.features.numbersScreenStringsForLanguage
 import com.historytracers.common.HTSource
 import com.historytracers.common.SMGameContent
 import com.historytracers.common.SMGameFile
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.LessonFooterSpacer
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonNavRow
+import androidx.compose.foundation.layout.heightIn
 
 private const val SMARTPHONE_GAME_FILE = "52b5d243-a900-492d-8f6f-2d0cc9b88565"
 private const val HISTORYTRACERS_ORIGIN = "https://www.historytracers.org/"
@@ -175,49 +184,53 @@ private fun isHandsSvg(text: String?): Boolean =
 private fun isSvgStyle(text: String?): Boolean =
     text?.startsWith("<style>") == true
 
+/** Size of one unit of the hand drawing, as a fraction of the canvas width. */
+private const val HANDS_SCALE = 0.0012f
+
 @Composable
 private fun HandsWithNumbers(modifier: Modifier = Modifier) {
     val handPath = remember { buildHandPath() }
-    Canvas(
-        modifier = modifier
-            .fillMaxWidth()
-            .aspectRatio(3f)
-    ) {
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color(0xFFF4C2A1).hashCode()
-            style = Paint.Style.FILL
-            strokeJoin = Paint.Join.ROUND
-        }
-        val numberPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.WHITE
-            textAlign = Paint.Align.CENTER
-            style = Paint.Style.FILL
-        }
-        val numberStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.BLACK
-            textAlign = Paint.Align.CENTER
-            style = Paint.Style.STROKE
-            strokeWidth = 3f
-        }
+    BoxWithConstraints(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val handsWidth = minOf(maxWidth, HANDS_MAX_WIDTH)
+        // Exactly the height of the drawing, so it never reaches the buttons below it.
+        val handsHeight = HANDS_NUMBERS_ROOM + handsWidth * (HANDS_SCALE * HAND_HEIGHT_UNITS)
+        Canvas(modifier = Modifier.size(handsWidth, handsHeight)) {
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color(0xFFF4C2A1).hashCode()
+                style = Paint.Style.FILL
+                strokeJoin = Paint.Join.ROUND
+            }
+            val numberPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = android.graphics.Color.WHITE
+                textAlign = Paint.Align.CENTER
+                style = Paint.Style.FILL
+            }
+            val numberStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = android.graphics.Color.BLACK
+                textAlign = Paint.Align.CENTER
+                style = Paint.Style.STROKE
+                strokeWidth = 3f
+            }
 
-        val s = minOf(size.width / 500f, size.height / 500f) * 1.8f
-        val leftCx = size.width * 0.35f - 40.dp.toPx()
-        val rightCx = size.width * 0.65f + 40.dp.toPx()
-        val cy = size.height * 0.6f - 30.dp.toPx()
+            val s = size.width * HANDS_SCALE
+            val leftCx = size.width * 0.35f - 40.dp.toPx()
+            val rightCx = size.width * 0.65f + 40.dp.toPx()
+            val cy = handsCenterY(HANDS_NUMBERS_ROOM.toPx(), s)
 
-        drawOneHand(leftCx, cy, s, isLeft = true, paint, handPath)
-        drawHandNumbers(
-            numbers = listOf(6 to 0, 7 to 1, 8 to 2, 9 to 3),
-            cx = leftCx, cy = cy, handScale = s, isLeft = true,
-            textPaint = numberPaint, strokePaint = numberStrokePaint
-        )
+            drawOneHand(leftCx, cy, s, isLeft = true, paint, handPath)
+            drawHandNumbers(
+                numbers = listOf(6 to 0, 7 to 1, 8 to 2, 9 to 3),
+                cx = leftCx, cy = cy, handScale = s, isLeft = true,
+                textPaint = numberPaint, strokePaint = numberStrokePaint
+            )
 
-        drawOneHand(rightCx, cy, s, isLeft = false, paint, handPath)
-        drawHandNumbers(
-            numbers = listOf(1 to 4, 2 to 3, 3 to 2, 4 to 1, 5 to 0),
-            cx = rightCx, cy = cy, handScale = s, isLeft = false,
-            textPaint = numberPaint, strokePaint = numberStrokePaint
-        )
+            drawOneHand(rightCx, cy, s, isLeft = false, paint, handPath)
+            drawHandNumbers(
+                numbers = listOf(1 to 4, 2 to 3, 3 to 2, 4 to 1, 5 to 0),
+                cx = rightCx, cy = cy, handScale = s, isLeft = false,
+                textPaint = numberPaint, strokePaint = numberStrokePaint
+            )
+        }
     }
 }
 
@@ -284,9 +297,7 @@ private fun NumbersGameContent(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onNavigateBack) {
-                    BackArrowIcon()
-                }
+                ScreenBackButton(onClick = onNavigateBack)
                 AutoSizeTitleText(
                     text = xs.title,
                     modifier = Modifier.padding(start = 8.dp).weight(1f)
@@ -298,7 +309,7 @@ private fun NumbersGameContent(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
             when {
                 game == null && error == null -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -317,7 +328,8 @@ private fun NumbersGameContent(
                 else -> Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(lessonScrollState)
+                        .heightIn(min = viewportHeight)
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -349,10 +361,8 @@ private fun NumbersGameContent(
 
                     Spacer(Modifier.height(24.dp))
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    Spacer(Modifier.weight(1f))
+                    LessonNavRow {
                         if (onNavigatePrev != null) {
                             FilledTonalButton(
                                 onClick = onNavigatePrev,
@@ -393,6 +403,7 @@ private fun NumbersGameContent(
                         Spacer(Modifier.height(16.dp))
                         FilledTonalButton(
                             onClick = onNavigateToFirstSteps,
+                            modifier = Modifier.keepButtonsWhole(),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = Color(0xFF4CAF50),
                                 contentColor = Color.White
@@ -402,7 +413,7 @@ private fun NumbersGameContent(
                         }
                     }
 
-                    Spacer(Modifier.height(48.dp))
+                    LessonFooterSpacer()
                 }
             }
 
@@ -411,7 +422,7 @@ private fun NumbersGameContent(
                     text = smileEmoji(node.smile),
                     fontSize = 40.sp,
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
+                        .lessonFooter(Alignment.BottomEnd)
                         .padding(bottom = 8.dp, end = 8.dp)
                 )
             }
@@ -419,7 +430,7 @@ private fun NumbersGameContent(
             content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                 SourcesMenu(
                     sources = sources,
-                    modifier = Modifier.align(Alignment.BottomStart)
+                    modifier = Modifier.lessonFooter(Alignment.BottomStart)
                 )
             }
         }
@@ -452,7 +463,10 @@ private fun AnswerSection(
     Spacer(Modifier.height(16.dp))
 
     if (!hasSubmitted) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.keepButtonsWhole(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Button(
                 onClick = { submit("yes") },
                 colors = ButtonDefaults.buttonColors(

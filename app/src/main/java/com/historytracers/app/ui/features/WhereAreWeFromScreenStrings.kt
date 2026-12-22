@@ -22,13 +22,13 @@ val EnWhereAreWeFromScreenStrings = WhereAreWeFromScreenStrings(
     sharedOrigin = "Shared Origin",
     matterAndEnergy = "Matter and Energy",
     everythingWasTogether = "Everything Was Together",
-    sharedWithWho = "Shared with Who?",
+    sharedWithWho = "Sharing with Whom?",
     theSameResult = "The Same Result",
     halfPiece = "Half Piece",
     oddOrEven = "Odd or Even?",
-    oddOrEvenGame = "Odd or Even? (Game)",
+    oddOrEvenGame = "Odd or Even? (The Game)",
     expanding = "Expanding...",
-    groupingThrees = "Grouping Threes",
+    groupingThrees = "Grouping in Threes",
 )
 
 val PtWhereAreWeFromScreenStrings = WhereAreWeFromScreenStrings(
@@ -36,13 +36,13 @@ val PtWhereAreWeFromScreenStrings = WhereAreWeFromScreenStrings(
     sharedOrigin = "Origem Compartilhada",
     matterAndEnergy = "Mat\u00e9ria e Energia",
     everythingWasTogether = "Tudo Estava Junto",
-    sharedWithWho = "Compartilhado com Quem?",
+    sharedWithWho = "Compartilhar com quem?",
     theSameResult = "O Mesmo Resultado",
     halfPiece = "Meio Peda\u00e7o",
     oddOrEven = "Par ou \u00cdmpar?",
-    oddOrEvenGame = "Par ou \u00cdmpar? (Jogo)",
+    oddOrEvenGame = "\u00cdmpar ou par? (O Jogo)",
     expanding = "Ampliando...",
-    groupingThrees = "Agrupando de Tr\u00eas em Tr\u00eas",
+    groupingThrees = "Agrupando de Três em Três",
 )
 
 val EsWhereAreWeFromScreenStrings = WhereAreWeFromScreenStrings(
@@ -50,11 +50,11 @@ val EsWhereAreWeFromScreenStrings = WhereAreWeFromScreenStrings(
     sharedOrigin = "Origen Compartido",
     matterAndEnergy = "Materia y Energ\u00eda",
     everythingWasTogether = "Todo Estaba Junto",
-    sharedWithWho = "\u00bfCompartido con Qui\u00e9n?",
+    sharedWithWho = "\u00bfCompartir con qui\u00e9n?",
     theSameResult = "El Mismo Resultado",
     halfPiece = "Medio Pedazo",
     oddOrEven = "\u00bfPar o Impar?",
-    oddOrEvenGame = "\u00bfPar o Impar? (Juego)",
+    oddOrEvenGame = "\u00bfImpar o par? (El Juego)",
     expanding = "Ampliando...",
     groupingThrees = "Agrupando de Tres en Tres",
 )
