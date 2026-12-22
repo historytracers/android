@@ -179,49 +179,60 @@ private fun isHandsSvg(text: String?): Boolean =
 private fun isSvgStyle(text: String?): Boolean =
     text?.startsWith("<style>") == true
 
+/** Width the two hands are designed for; wider screens center the same drawing. */
+private val HANDS_MAX_WIDTH = 380.dp
+
+/** Room (dp) above the fingertips for the numbers, whose offsets do not grow with the hands. */
+private val HANDS_NUMBERS_ROOM = 36.dp
+
+/** Size of one unit of the hand drawing, as a fraction of the canvas width. */
+private const val HANDS_SCALE = 0.0012f
+
 @Composable
 private fun HandsWithNumbers(modifier: Modifier = Modifier) {
     val handPath = remember { buildHandPath() }
-    Canvas(
-        modifier = modifier
-            .fillMaxWidth()
-            .aspectRatio(3f)
-    ) {
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color(0xFFF4C2A1).hashCode()
-            style = Paint.Style.FILL
-            strokeJoin = Paint.Join.ROUND
-        }
-        val numberPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.WHITE
-            textAlign = Paint.Align.CENTER
-            style = Paint.Style.FILL
-        }
-        val numberStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.BLACK
-            textAlign = Paint.Align.CENTER
-            style = Paint.Style.STROKE
-            strokeWidth = 3f
-        }
+    BoxWithConstraints(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val handsWidth = minOf(maxWidth, HANDS_MAX_WIDTH)
+        // Exactly the height of the drawing, so it never reaches the buttons below it.
+        val handsHeight = HANDS_NUMBERS_ROOM + handsWidth * (HANDS_SCALE * 101f)
+        Canvas(modifier = Modifier.size(handsWidth, handsHeight)) {
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color(0xFFF4C2A1).hashCode()
+                style = Paint.Style.FILL
+                strokeJoin = Paint.Join.ROUND
+            }
+            val numberPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = android.graphics.Color.WHITE
+                textAlign = Paint.Align.CENTER
+                style = Paint.Style.FILL
+            }
+            val numberStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = android.graphics.Color.BLACK
+                textAlign = Paint.Align.CENTER
+                style = Paint.Style.STROKE
+                strokeWidth = 3f
+            }
 
-        val s = minOf(size.width / 500f, size.height / 500f) * 1.8f
-        val leftCx = size.width * 0.35f - 40.dp.toPx()
-        val rightCx = size.width * 0.65f + 40.dp.toPx()
-        val cy = size.height * 0.6f - 30.dp.toPx()
+            val s = size.width * HANDS_SCALE
+            val leftCx = size.width * 0.35f - 40.dp.toPx()
+            val rightCx = size.width * 0.65f + 40.dp.toPx()
+            // The fingertips are at y = 225 and the wrists at y = 338 of the hand path, drawn at 0.7.
+            val cy = HANDS_NUMBERS_ROOM.toPx() + s * (28f - 225f) * 0.7f
 
-        drawOneHand(leftCx, cy, s, isLeft = true, paint, handPath)
-        drawHandNumbers(
-            numbers = listOf(6 to 0, 7 to 1, 8 to 2, 9 to 3),
-            cx = leftCx, cy = cy, handScale = s, isLeft = true,
-            textPaint = numberPaint, strokePaint = numberStrokePaint
-        )
+            drawOneHand(leftCx, cy, s, isLeft = true, paint, handPath)
+            drawHandNumbers(
+                numbers = listOf(6 to 0, 7 to 1, 8 to 2, 9 to 3),
+                cx = leftCx, cy = cy, handScale = s, isLeft = true,
+                textPaint = numberPaint, strokePaint = numberStrokePaint
+            )
 
-        drawOneHand(rightCx, cy, s, isLeft = false, paint, handPath)
-        drawHandNumbers(
-            numbers = listOf(1 to 4, 2 to 3, 3 to 2, 4 to 1, 5 to 0),
-            cx = rightCx, cy = cy, handScale = s, isLeft = false,
-            textPaint = numberPaint, strokePaint = numberStrokePaint
-        )
+            drawOneHand(rightCx, cy, s, isLeft = false, paint, handPath)
+            drawHandNumbers(
+                numbers = listOf(1 to 4, 2 to 3, 3 to 2, 4 to 1, 5 to 0),
+                cx = rightCx, cy = cy, handScale = s, isLeft = false,
+                textPaint = numberPaint, strokePaint = numberStrokePaint
+            )
+        }
     }
 }
 

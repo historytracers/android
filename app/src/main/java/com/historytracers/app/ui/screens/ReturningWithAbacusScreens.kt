@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.LessonFooterSpacer
 import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonNavRow
+import com.historytracers.app.ui.components.ReservedMessage
 import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -276,34 +279,34 @@ private fun ReturningWithAbacusContent(
         }
     }
 
-    LessonFrame {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Surface(
-                tonalElevation = 3.dp,
-                modifier = Modifier.fillMaxWidth()
+    Column(modifier = Modifier.fillMaxSize()) {
+        Surface(
+            tonalElevation = 3.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 4.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.Start,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    ScreenBackButton(onClick = onNavigateBack)
-                    AutoSizeTitleText(
-                        text = xs.title,
-                        modifier = Modifier.padding(start = 8.dp).weight(1f)
-                    )
-                    ScreenAudioButton(
-                        lessonId = RWA_SMARTPHONE_FILE,
-                        contentId = contentId
-                    )
-                }
+                ScreenBackButton(onClick = onNavigateBack)
+                AutoSizeTitleText(
+                    text = xs.title,
+                    modifier = Modifier.padding(start = 8.dp).weight(1f)
+                )
+                ScreenAudioButton(
+                    lessonId = RWA_SMARTPHONE_FILE,
+                    contentId = contentId
+                )
             }
+        }
 
+        LessonFrame {
             when {
                 game == null && error == null -> Box(
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator()
@@ -316,121 +319,114 @@ private fun ReturningWithAbacusContent(
                     text = "${s.common.error}: ${s.common.unsupportedContentType}",
                     modifier = Modifier.padding(16.dp)
                 )
-                else -> {
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .verticalScroll(this@LessonFrame.lessonScrollState)
-                            .padding(horizontal = 16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Spacer(Modifier.height(8.dp))
+                else -> Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(lessonScrollState)
+                        .heightIn(min = viewportHeight)
+                        .padding(horizontal = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Spacer(Modifier.height(8.dp))
 
-                        content.text?.forEach { text ->
-                            if (text == null) return@forEach
-                            if (text.format?.contains("markdown") == true) {
-                                MarkdownText(text = text.text ?: "")
-                            } else {
-                                TextRenderer(text = text, repo = repo)
-                            }
-                            Spacer(Modifier.height(8.dp))
+                    content.text?.forEach { text ->
+                        if (text == null) return@forEach
+                        if (text.format?.contains("markdown") == true) {
+                            MarkdownText(text = text.text ?: "")
+                        } else {
+                            TextRenderer(text = text, repo = repo)
                         }
-
-                        if (content.answer != null) {
-                            ReturningWithAbacusAnswerSection(
-                                content = content,
-                                onAnswered = { points -> award(points) }
-                            )
-                        }
-
                         Spacer(Modifier.height(8.dp))
                     }
+
+                    if (content.answer != null) {
+                        ReturningWithAbacusAnswerSection(
+                            content = content,
+                            onAnswered = { points -> award(points) }
+                        )
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+                    // The free space goes above the abacus, so on tall screens the board and
+                    // the buttons sit right above the Sources menu; short ones scroll.
+                    Spacer(Modifier.weight(1f))
 
                     when (contentId) {
                         RWA_CONTENT_VISUALIZING -> ReturningWithAbacusSetAbacus()
                         RWA_CONTENT_PLAY -> ReturningWithAbacusPlayback()
                     }
 
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 8.dp)
-                    ) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(top = 4.dp)
-                        ) {
-                            if (onNavigatePrev != null) {
-                                FilledTonalButton(
-                                    onClick = onNavigatePrev,
-                                    colors = ButtonDefaults.filledTonalButtonColors(
-                                        containerColor = Color(0xFF4CAF50),
-                                        contentColor = Color.White
-                                    )
-                                ) {
-                                    Icon(
-                                        Icons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(s.common.previous, fontWeight = FontWeight.Bold)
-                                }
-                            }
-                            if (onNavigateNext != null) {
-                                FilledTonalButton(
-                                    onClick = onNavigateNext,
-                                    colors = ButtonDefaults.filledTonalButtonColors(
-                                        containerColor = Color(0xFF4CAF50),
-                                        contentColor = Color.White
-                                    )
-                                ) {
-                                    Text(s.common.next, fontWeight = FontWeight.Bold)
-                                    Spacer(Modifier.width(8.dp))
-                                    Icon(
-                                        Icons.AutoMirrored.Filled.ArrowForward,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                }
-                            }
-                        }
-
-                        if (onNavigateToAbacus != null) {
+                    Spacer(Modifier.height(8.dp))
+                    LessonNavRow {
+                        if (onNavigatePrev != null) {
                             FilledTonalButton(
-                                onClick = onNavigateToAbacus,
+                                onClick = onNavigatePrev,
                                 colors = ButtonDefaults.filledTonalButtonColors(
                                     containerColor = Color(0xFF4CAF50),
                                     contentColor = Color.White
-                                ),
-                                modifier = Modifier.padding(top = 8.dp)
+                                )
                             ) {
-                                Text(hts.abacus, fontWeight = FontWeight.Bold)
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(s.common.previous, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                        if (onNavigateNext != null) {
+                            FilledTonalButton(
+                                onClick = onNavigateNext,
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = Color(0xFF4CAF50),
+                                    contentColor = Color.White
+                                )
+                            ) {
+                                Text(s.common.next, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.width(8.dp))
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowForward,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(24.dp)
+                                )
                             }
                         }
                     }
+
+                    if (onNavigateToAbacus != null) {
+                        FilledTonalButton(
+                            onClick = onNavigateToAbacus,
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = Color(0xFF4CAF50),
+                                contentColor = Color.White
+                            ),
+                            modifier = Modifier.padding(top = 8.dp)
+                        ) {
+                            Text(hts.abacus, fontWeight = FontWeight.Bold)
+                        }
+                    }
+
+                    LessonFooterSpacer()
                 }
             }
-        }
 
-        content?.takeIf { it.smile.isNotEmpty() }?.let { node ->
-            Text(
-                text = rwaSmileEmoji(node.smile),
-                fontSize = 40.sp,
-                modifier = Modifier
-                    .lessonFooter(Alignment.BottomEnd)
-                    .padding(bottom = 8.dp, end = 8.dp)
-            )
-        }
+            content?.takeIf { it.smile.isNotEmpty() }?.let { node ->
+                Text(
+                    text = rwaSmileEmoji(node.smile),
+                    fontSize = 40.sp,
+                    modifier = Modifier
+                        .lessonFooter(Alignment.BottomEnd)
+                        .padding(bottom = 8.dp, end = 8.dp)
+                )
+            }
 
-        content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
-            ReturningWithAbacusSourcesMenu(
-                sources = sources,
-                modifier = Modifier.lessonFooter(Alignment.BottomStart)
-            )
+            content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
+                ReturningWithAbacusSourcesMenu(
+                    sources = sources,
+                    modifier = Modifier.lessonFooter(Alignment.BottomStart)
+                )
+            }
         }
     }
 }
@@ -556,6 +552,7 @@ private fun rwaLowerActiveY(layout: RwaLayout, index: Int): Float =
 private fun rwaLowerInactiveY(layout: RwaLayout, index: Int): Float =
     layout.beamBottom + layout.beadRadius + (index + 1) * layout.beadRadius * 2.04f
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ReturningWithAbacusSetAbacus() {
     val s = LocalUiStrings.current
@@ -617,13 +614,15 @@ private fun ReturningWithAbacusSetAbacus() {
 
         Spacer(Modifier.height(8.dp))
 
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        // Wraps instead of breaking a label in the middle on narrow phones or with large fonts.
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Surface(
                 shape = RoundedCornerShape(40.dp),
-                color = Color(0xFF2E241F)
+                color = Color(0xFF2E241F),
+                modifier = Modifier.align(Alignment.CenterVertically)
             ) {
                 Text(
                     text = "${s.common.valuePrefix}${rwaValue(abacusState.value)}",
@@ -645,6 +644,7 @@ private fun ReturningWithAbacusSetAbacus() {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ReturningWithAbacusPlayback() {
     val s = LocalUiStrings.current
@@ -695,20 +695,19 @@ private fun ReturningWithAbacusPlayback() {
 
         Spacer(Modifier.height(6.dp))
 
-        Text(
+        // The slot fits the longest caption, so the board does not move during the demonstration.
+        ReservedMessage(
             text = captions[step.coerceIn(0, captions.size - 1)],
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-            color = Color(0xFF2E7D32),
+            reserved = captions,
             modifier = Modifier.padding(horizontal = 8.dp)
         )
 
         Spacer(Modifier.height(8.dp))
 
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        // Wraps instead of breaking a label in the middle on narrow phones or with large fonts.
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             FilledTonalButton(
                 onClick = {

@@ -206,7 +206,8 @@ private fun resolveCaptionText(
         sources?.getOrNull(index)?.text ?: ""
     }
     result = HTCITE_PLAIN_REGEX.replace(result, "")
-    return TAG_STRIP_REGEX.replace(result, "").trim()
+    // The caption's outer "*" marks (Markdown) are not part of the text: CaptionText is italic.
+    return TAG_STRIP_REGEX.replace(result, "").trim().removeSurrounding("*").trim()
 }
 
 @Composable

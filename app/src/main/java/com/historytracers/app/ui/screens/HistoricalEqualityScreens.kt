@@ -61,7 +61,8 @@ private const val MESOAMERICA_MAP_URL =
 
 private val IMG_TAG_REGEX = Regex("""<img[^>]*/?>""")
 private val IMG_SRC_REGEX = Regex("""<img[^>]*src\s*=\s*"([^"]*)"[^>]*/?>""")
-private val HTCITE_REGEX = Regex("""<htcite\d+>""")
+// With the parentheses around it, so removing the citation does not leave an empty "()".
+private val HTCITE_REGEX = Regex("""\s*\(\s*<htcite\d+>\s*\)|<htcite\d+>""")
 private val TAG_STRIP_REGEX = Regex("""<[^>]+>""")
 
 @Composable

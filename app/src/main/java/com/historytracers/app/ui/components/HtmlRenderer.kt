@@ -2,6 +2,7 @@
 package com.historytracers.app.ui.components
 
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -15,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -38,7 +40,13 @@ private fun enlargeSvgFontSizes(html: String): String {
     }
 }
 
-private fun wrapHtml(body: String, scaleSvgText: Boolean): String {
+/**
+ * The body's almost white border is there on purpose, although nobody sees it: with software
+ * rendering, a page that paints only a part of its area, such as a narrow table, is drawn squeezed
+ * by painted size / page size. The border makes the painted part reach every edge of the page (a
+ * plain white background does not count).
+ */
+private fun wrapHtml(body: String, scaleSvgText: Boolean, maxSvgHeight: Int): String {
     val content = if (scaleSvgText) enlargeSvgFontSizes(body) else body
     return """
     <!DOCTYPE html>
@@ -48,13 +56,15 @@ private fun wrapHtml(body: String, scaleSvgText: Boolean): String {
         <style>
             body {
                 margin: 0;
-                padding: 8px;
+                padding: 7px;
+                border: 1px solid #fefefe;
                 display: flex;
                 justify-content: center;
                 align-items: center;
             }
             svg {
                 max-width: 100%;
+                max-height: ${maxSvgHeight}px;
                 height: auto;
             }
             .desc {
@@ -71,15 +81,38 @@ private fun wrapHtml(body: String, scaleSvgText: Boolean): String {
     """.trimIndent()
 }
 
+/** Padding and border of the page body in [wrapHtml]: 8px above and 8px below the figure. */
+private const val BODY_VERTICAL_PADDING = 16
+
+/** Drawings are never scaled below this height (px), however short the window is. */
+private const val MIN_SVG_HEIGHT = 120
+
+/**
+ * Draws one HTML/SVG figure or table of a lesson page at its natural height; the page scrolls when
+ * it does not fit. A drawing (`<svg>`) is scaled down, keeping its proportions, to at most half of
+ * the screen height, so it is seen whole in landscape instead of losing its lower part.
+ */
 @Composable
 fun HtmlRenderer(html: String, modifier: Modifier = Modifier, scaleSvgText: Boolean = false) {
     val configuration = LocalConfiguration.current
-    val maxHeight = with(LocalDensity.current) { (configuration.screenHeightDp * 0.5f).dp }
-    var lastLoadedHtml by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    // One CSS px is one dp here (viewport width=device-width).
+    val maxSvgHeight = (configuration.screenHeightDp / 2 - BODY_VERTICAL_PADDING).coerceAtLeast(MIN_SVG_HEIGHT)
+    // A software layer (see below) bigger than the drawing cache is not drawn at all: a table
+    // taller than that, which is about a whole screen, scrolls inside the figure instead.
+    val maxHeight = with(density) {
+        val widthPx = configuration.screenWidthDp.dp.toPx()
+        (ViewConfiguration.get(context).scaledMaximumDrawingCacheSize / (4f * widthPx)).toDp()
+    }
+    val page = remember(html, scaleSvgText, maxSvgHeight) {
+        wrapHtml(rewriteImageSourcesToLocal(html), scaleSvgText, maxSvgHeight)
+    }
+    var lastLoadedPage by remember { mutableStateOf("") }
 
     AndroidView(
-        factory = { context ->
-            WebView(context).apply {
+        factory = { viewContext ->
+            WebView(viewContext).apply {
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
@@ -100,11 +133,11 @@ fun HtmlRenderer(html: String, modifier: Modifier = Modifier, scaleSvgText: Bool
             }
         },
         update = { webView ->
-            if (html != lastLoadedHtml) {
-                lastLoadedHtml = html
+            if (page != lastLoadedPage) {
+                lastLoadedPage = page
                 webView.loadDataWithBaseURL(
                     null,
-                    wrapHtml(rewriteImageSourcesToLocal(html), scaleSvgText),
+                    page,
                     "text/html",
                     "UTF-8",
                     null

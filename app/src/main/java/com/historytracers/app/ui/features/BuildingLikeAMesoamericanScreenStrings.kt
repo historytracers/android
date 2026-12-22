@@ -11,7 +11,7 @@ data class BuildingLikeAMesoamericanScreenStrings(
 )
 
 val EnBuildingLikeAMesoamericanScreenStrings = BuildingLikeAMesoamericanScreenStrings(
-    title = "Building Like an Mesoamerican",
+    title = "Building Like a Mesoamerican",
     instruction = "Tap the question marks to reveal the hidden Maya numbers. Reveal them all to complete the level.",
     completionMessage = "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 CORRECT! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\nYou revealed all the Maya numbers!\nGreat job!",
     congratsMessage = "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 CONGRATULATIONS! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\nYou completed all the levels!\nExcellent work!",
