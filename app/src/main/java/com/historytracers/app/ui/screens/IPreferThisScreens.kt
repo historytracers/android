@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.WholeWordText
 import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -273,11 +274,14 @@ private fun MayaVerticalNine(modifier: Modifier = Modifier) {
 
 @Composable
 private fun TableValue(text: String) {
-    Text(
+    WholeWordText(
         text = text,
-        style = MaterialTheme.typography.bodyLarge,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurface
+        style = MaterialTheme.typography.bodyLarge.copy(
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center
+        ),
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.padding(horizontal = 2.dp)
     )
 }
 
@@ -302,10 +306,9 @@ private fun ComparisonTable(
         ) {
             rowLabels.forEachIndexed { rowIndex, label ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
+                    WholeWordText(
                         text = label,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.width(labelCellWidth)
                     )

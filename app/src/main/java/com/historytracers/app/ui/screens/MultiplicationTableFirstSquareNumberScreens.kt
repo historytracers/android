@@ -8,7 +8,6 @@ import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -35,7 +34,6 @@ import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.components.HtmlRenderer
 import com.historytracers.app.ui.components.MarkdownText
 import com.historytracers.app.ui.components.MultiplicationTableVisualizer
-import com.historytracers.app.ui.components.multiplicationTableFitsOnScreen
 import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.features.miscStringsForLanguage
@@ -255,9 +253,8 @@ private fun MultiplicationTableFirstSquareNumberGameContent(
     val content = contentList.firstOrNull { it.id == contentId }
 
     // The interactive table stays composed on every screen size; on short
-    // windows the page scrolls instead, so the fit check only picks the layout.
+    // windows the page scrolls instead.
     val wantsVisualizer = showVisualizer && contentId == VISUALIZING_ID
-    val fitsOnScreen = multiplicationTableFitsOnScreen()
 
     val initialScore = remember { currentScore }
     var totalAwarded by remember { mutableIntStateOf(0) }
@@ -334,27 +331,15 @@ private fun MultiplicationTableFirstSquareNumberGameContent(
                         .fillMaxSize()
                         .then(
                             if (wantsVisualizer) Modifier.verticalScroll(lessonScrollState).abacusContent(tableFit)
-                            else if (fitsOnScreen) Modifier.heightIn(min = viewportHeight)
-                            else Modifier.verticalScroll(rememberScrollState()).heightIn(min = viewportHeight)
+                            else Modifier.verticalScroll(lessonScrollState).heightIn(min = viewportHeight)
                         )
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // The lesson text is the only part that may scroll, and only
-                    // on screens too short to hold it, so the interactive table
-                    // and the navigation buttons always stay visible.
+                    // Text, figures and buttons share one scrolling page, so nothing is
+                    // cut above the buttons on a small phone or at a large font size.
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .then(
-                                if (fitsOnScreen && !wantsVisualizer) {
-                                    Modifier
-                                        .weight(1f)
-                                        .verticalScroll(rememberScrollState())
-                                } else {
-                                    Modifier
-                                }
-                            ),
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         content.text?.forEach { text ->
@@ -393,6 +378,7 @@ private fun MultiplicationTableFirstSquareNumberGameContent(
                         )
                     }
 
+                    if (!wantsVisualizer) Spacer(Modifier.weight(1f))
                     Spacer(Modifier.height(if (wantsVisualizer) 12.dp else 24.dp))
 
                     LessonNavRow {

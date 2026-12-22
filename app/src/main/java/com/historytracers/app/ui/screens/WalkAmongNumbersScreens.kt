@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.HANDS_MAX_WIDTH
+import com.historytracers.app.ui.components.HANDS_NUMBERS_ROOM
+import com.historytracers.app.ui.components.HAND_HEIGHT_UNITS
+import com.historytracers.app.ui.components.handsCenterY
 import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -353,50 +357,55 @@ private fun NumberAxis(html: String, modifier: Modifier = Modifier) {
 private fun HandsPair(modifier: Modifier = Modifier) {
     val handPath = remember { buildHandPath() }
 
-    Canvas(
-        modifier = modifier
-            .fillMaxWidth()
-            .aspectRatio(2f)
-    ) {
-        val scale = size.width / 600f
-        val cx = size.width / 2f
+    BoxWithConstraints(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val handsWidth = minOf(maxWidth, HANDS_MAX_WIDTH)
+        // Exactly the height of the drawing: no empty band above or below the hands.
+        Canvas(
+            modifier = Modifier.size(
+                handsWidth,
+                HANDS_NUMBERS_ROOM + handsWidth * (0.55f / 600f * HAND_HEIGHT_UNITS)
+            )
+        ) {
+            val scale = size.width / 600f
+            val cx = size.width / 2f
 
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color(0xFFF4C2A1).toArgb()
-            style = Paint.Style.FILL
-            strokeJoin = Paint.Join.ROUND
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color(0xFFF4C2A1).toArgb()
+                style = Paint.Style.FILL
+                strokeJoin = Paint.Join.ROUND
+            }
+            val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = android.graphics.Color.WHITE
+                textAlign = Paint.Align.CENTER
+                style = Paint.Style.FILL
+            }
+            val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = android.graphics.Color.BLACK
+                textAlign = Paint.Align.CENTER
+                style = Paint.Style.STROKE
+                strokeWidth = 3f
+            }
+
+            val handScale = 0.55f * scale
+            val handCy = handsCenterY(HANDS_NUMBERS_ROOM.toPx(), handScale)
+            val leftCx = cx - 100.dp.toPx()
+            val rightCx = cx + 100.dp.toPx()
+
+            drawOneHand(leftCx, handCy, handScale, isLeft = true, paint, handPath)
+            drawOneHand(rightCx, handCy, handScale, isLeft = false, paint, handPath)
+
+            val rightNums = (1..5).map { it to (5 - it) }
+            val numberExtraOffsets = mapOf(
+                1 to Offset(5f, 0f),
+                2 to Offset(5f, 0f),
+            )
+            drawHandNumbers(
+                numbers = rightNums,
+                cx = rightCx, cy = handCy, handScale = handScale, isLeft = false,
+                textPaint = textPaint, strokePaint = strokePaint,
+                extraOffsets = numberExtraOffsets
+            )
         }
-        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.WHITE
-            textAlign = Paint.Align.CENTER
-            style = Paint.Style.FILL
-        }
-        val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.BLACK
-            textAlign = Paint.Align.CENTER
-            style = Paint.Style.STROKE
-            strokeWidth = 3f
-        }
-
-        val handScale = 0.55f * scale
-        val handCy = 120f * scale
-        val leftCx = cx - 100.dp.toPx()
-        val rightCx = cx + 100.dp.toPx()
-
-        drawOneHand(leftCx, handCy, handScale, isLeft = true, paint, handPath)
-        drawOneHand(rightCx, handCy, handScale, isLeft = false, paint, handPath)
-
-        val rightNums = (1..5).map { it to (5 - it) }
-        val numberExtraOffsets = mapOf(
-            1 to Offset(5f, 0f),
-            2 to Offset(5f, 0f),
-        )
-        drawHandNumbers(
-            numbers = rightNums,
-            cx = rightCx, cy = handCy, handScale = handScale, isLeft = false,
-            textPaint = textPaint, strokePaint = strokePaint,
-            extraOffsets = numberExtraOffsets
-        )
     }
 }
 

@@ -24,11 +24,11 @@ import kotlin.math.roundToInt
 
 private val SVG_FONT_SIZE_REGEX = Regex("""font-size="(\d+(?:\.\d+)?)"""")
 
-private val SVG_BOTTOM_LABEL_REGEX = Regex("""(<text\b[^>]*\by="275"[^>]*font-size=")\d+(")""")
+private val SVG_BOTTOM_LABEL_REGEX = Regex("""(<text\b[^>]*\by="268"[^>]*font-size=")\d+(")""")
 
 private const val SVG_FONT_SCALE = 1.5f
 
-private const val SVG_BOTTOM_LABEL_FONT_SIZE = 24
+private const val SVG_BOTTOM_LABEL_FONT_SIZE = 18
 
 private fun enlargeSvgFontSizes(html: String): String {
     val scaled = SVG_FONT_SIZE_REGEX.replace(html) { match ->
@@ -48,6 +48,7 @@ private fun enlargeSvgFontSizes(html: String): String {
  */
 private fun wrapHtml(body: String, scaleSvgText: Boolean, maxSvgHeight: Int): String {
     val content = if (scaleSvgText) enlargeSvgFontSizes(body) else body
+    val bodyClass = if (content.trimStart().startsWith("<p")) " class=\"paragraphs\"" else ""
     return """
     <!DOCTYPE html>
     <html>
@@ -61,6 +62,15 @@ private fun wrapHtml(body: String, scaleSvgText: Boolean, maxSvgHeight: Int): St
                 display: flex;
                 justify-content: center;
                 align-items: center;
+            }
+            /* A drawing and its caption in two paragraphs: the caption goes below. */
+            body.paragraphs {
+                flex-direction: column;
+            }
+            body.paragraphs > p {
+                width: 100%;
+                margin: 4px 0;
+                text-align: center;
             }
             svg {
                 max-width: 100%;
@@ -76,7 +86,7 @@ private fun wrapHtml(body: String, scaleSvgText: Boolean, maxSvgHeight: Int): St
             }
         </style>
     </head>
-    <body>$content</body>
+    <body$bodyClass>$content</body>
     </html>
     """.trimIndent()
 }

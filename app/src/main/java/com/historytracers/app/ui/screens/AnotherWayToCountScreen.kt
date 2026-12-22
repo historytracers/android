@@ -4,6 +4,7 @@ package com.historytracers.app.ui.screens
 import com.historytracers.app.ui.components.topBarIconButtonSize
 import com.historytracers.app.ui.components.ScreenBackButton
 import com.historytracers.app.ui.components.HubPreviousButton
+import com.historytracers.app.ui.components.HubSymbol
 import com.historytracers.app.ui.components.observeAllCompleted
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -1062,13 +1063,15 @@ fun AnotherWayToCountScreen(
                         containerColor = if ("i_represent_you" in completedSections) ButtonYellowDark else ButtonYellow
                     )
                 ) {
-                    Text(
-                        text = "10 = X",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                        color = Color(0xFF8B1A1A)
-                    )
+                    HubSymbol {
+                        Text(
+                            text = "10 = X",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            color = Color(0xFF8B1A1A)
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(24.dp))

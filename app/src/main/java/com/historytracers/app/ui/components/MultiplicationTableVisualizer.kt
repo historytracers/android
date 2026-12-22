@@ -127,7 +127,13 @@ fun MultiplicationTableVisualizer(
     // With a [fit] (from `rememberAbacusFit`, as in the abacus games) the panels
     // take only the height the rest of the page leaves free, so they never
     // squeeze (cut) the lesson text above them; below the minimum the page scrolls.
-    val panelHeight = fit?.maxAbacusHeight?.coerceAtMost(340.dp)
+    // With a large system font on a portrait phone the page scrolls anyway, so the
+    // minimum is higher there: eleven rows need it to stay readable.
+    val configuration = LocalConfiguration.current
+    val largeFontMinimum =
+        if (LocalDensity.current.fontScale > 1.2f && configuration.screenHeightDp > configuration.screenWidthDp) 260.dp
+        else 0.dp
+    val panelHeight = fit?.maxAbacusHeight?.coerceIn(largeFontMinimum, 340.dp)
         ?: (LocalConfiguration.current.screenHeightDp * 0.34f)
             .dp
             .coerceIn(190.dp, 340.dp)
@@ -217,38 +223,46 @@ fun MultiplicationTableVisualizer(
                 // an equal share of the available height, which also shrinks the
                 // font on short screens.
                 BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                    val rowHeight = maxHeight / 11
                     // Text grows with the user's font scale, so the row height
                     // must be compared with the scaled line height: shrink the
                     // font instead of clipping the equations when the rows are
                     // short or the font scale is large.
                     val fontScale = LocalDensity.current.fontScale
+                    // A wide but short panel (landscape) shows the table in two columns,
+                    // so the rows stay large enough to read and tap.
+                    val twoColumns = maxHeight / 11 < 22.dp * fontScale && maxWidth >= 230.dp * fontScale
+                    val columns = if (twoColumns) listOf(0..5, 6..10) else listOf(0..10)
+                    val rowHeight = maxHeight / columns.first().count()
                     val preferredFontSize = if (rowHeight < 22.dp * fontScale) 12f else 14f
                     val fittingFontSize = rowHeight.value / (LINE_HEIGHT_FACTOR * fontScale)
                     val rowFontSize =
                         minOf(preferredFontSize, fittingFontSize).coerceAtLeast(6f).sp
 
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        (0..10).forEach { e ->
-                            val selected = selectedMultiplier == e
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(rowHeight)
-                                    .padding(vertical = 1.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(if (selected) SELECTED_ROW_BLUE else Color.Transparent)
-                                    .clickable { selectedMultiplier = e },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = "${factor * e} = $factor \u00D7 $e",
-                                    fontSize = rowFontSize,
-                                    maxLines = 1,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                                    color = PANEL_TEXT,
-                                    textAlign = TextAlign.Center
-                                )
+                    Row(modifier = Modifier.fillMaxSize()) {
+                        columns.forEach { multipliers ->
+                            Column(modifier = Modifier.weight(1f)) {
+                                multipliers.forEach { e ->
+                                    val selected = selectedMultiplier == e
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(rowHeight)
+                                            .padding(vertical = 1.dp)
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(if (selected) SELECTED_ROW_BLUE else Color.Transparent)
+                                            .clickable { selectedMultiplier = e },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = "${factor * e} = $factor \u00D7 $e",
+                                            fontSize = rowFontSize,
+                                            maxLines = 1,
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                            color = PANEL_TEXT,
+                                            textAlign = TextAlign.Center
+                                        )
+                                    }
+                                }
                             }
                         }
                     }

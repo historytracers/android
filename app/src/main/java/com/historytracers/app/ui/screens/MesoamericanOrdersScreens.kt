@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.WholeWordText
 import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -384,12 +385,13 @@ private fun androidx.compose.foundation.layout.RowScope.TableCell(
     header: Boolean = false,
     weight: Float = 1f
 ) {
-    Text(
+    WholeWordText(
         text = text,
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = if (header) FontWeight.Bold else FontWeight.Normal,
+        style = MaterialTheme.typography.labelSmall.copy(
+            fontWeight = if (header) FontWeight.Bold else FontWeight.Normal,
+            textAlign = TextAlign.Center
+        ),
         color = if (header) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-        textAlign = TextAlign.Center,
         modifier = Modifier
             .weight(weight)
             .padding(horizontal = 2.dp, vertical = 6.dp)

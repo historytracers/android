@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.historytracers.app.data.ContentRepository
 import com.historytracers.app.data.ContentResult
@@ -71,6 +72,7 @@ private fun SuanpanValue(state: List<SuanpanColumnState>): Long {
     return result
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SuanpanWritingScreen(
     onNavigateBack: () -> Unit = {},
@@ -141,17 +143,7 @@ fun SuanpanWritingScreen(
         // The instruction is always shown whole: when the page does not fit, the whole page
         // scrolls instead of squeezing (cutting) the text. The congratulation has a slot
         // reserved from the start, so showing it never moves or covers anything.
-        val abacusMaxHeight = viewportHeight * 0.32f
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-            ) {
+        val instructionBlock: @Composable () -> Unit = {
             val instruction = instructionText
             if (instruction != null) {
                 MarkdownText(
@@ -166,19 +158,13 @@ fun SuanpanWritingScreen(
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
                 )
             }
-
-            }
-
-            Spacer(Modifier.height(4.dp))
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Canvas(
+        }
+        val board: @Composable (Dp) -> Unit = { maxBoardHeight ->
+            Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp)
-                    .heightIn(max = abacusMaxHeight)
+                    .heightIn(max = maxBoardHeight)
                     .wrapContentWidth()
                     .aspectRatio(860f / 400f)
                     .pointerInput(showCongrats.value) {
@@ -318,13 +304,14 @@ fun SuanpanWritingScreen(
                     style = Stroke(width = 1.8f / 400f * canvasHeight)
                 )
             }
-
-            Spacer(Modifier.height(8.dp))
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = 24.dp)
+        }
+        val controls: @Composable (Boolean) -> Unit = { wide ->
+            val valueStyle =
+                if (wide) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(horizontal = if (wide) 8.dp else 24.dp)
             ) {
                 Surface(
                     shape = RoundedCornerShape(40.dp),
@@ -333,9 +320,9 @@ fun SuanpanWritingScreen(
                     Text(
                         text = "${s.common.value}: $currentValue",
                         color = Color(0xFFF2ECD8),
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = valueStyle,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                        modifier = Modifier.padding(horizontal = if (wide) 16.dp else 24.dp, vertical = if (wide) 6.dp else 8.dp)
                     )
                 }
 
@@ -346,9 +333,9 @@ fun SuanpanWritingScreen(
                     Text(
                         text = "${s.common.write}: ${targetValue.intValue}",
                         color = Color(0xFF2E241F),
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = valueStyle,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                        modifier = Modifier.padding(horizontal = if (wide) 16.dp else 24.dp, vertical = if (wide) 6.dp else 8.dp)
                     )
                 }
             }
@@ -394,11 +381,49 @@ fun SuanpanWritingScreen(
                     modifier = Modifier.padding(horizontal = 32.dp)
                 )
             }
+        }
 
-            Spacer(Modifier.height(8.dp))
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val bodyHeight = maxHeight
+            if (maxWidth >= bodyHeight * 2f) {
+                // Wide, short window (landscape): the board stands at the right with the full
+                // body height, instead of being a tiny board between the text and the buttons.
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .weight(0.42f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Spacer(Modifier.height(8.dp))
+                        controls(true)
+                        instructionBlock()
+                        LessonFooterSpacer()
+                    }
+                    Box(modifier = Modifier.weight(0.58f), contentAlignment = Alignment.Center) {
+                        board(bodyHeight - 16.dp)
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) { instructionBlock() }
+                    Spacer(Modifier.height(4.dp))
+                    board(bodyHeight * 0.32f)
+                    Spacer(Modifier.height(8.dp))
+                    controls(false)
+                    Spacer(Modifier.height(8.dp))
+                    LessonFooterSpacer()
+                }
             }
-
-            LessonFooterSpacer()
         }
 
         Box(

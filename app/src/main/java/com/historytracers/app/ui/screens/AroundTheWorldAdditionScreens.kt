@@ -833,10 +833,7 @@ private fun AtwAdditionExercise(tool: AtwAddTool, viewportHeight: Dp, onSolved: 
         exerciseKey++
     }
 
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    val instruction: @Composable () -> Unit = {
         if (!isStepTool) {
             Text(
                 text = xs.represent.format(a, b),
@@ -884,9 +881,8 @@ private fun AtwAdditionExercise(tool: AtwAddTool, viewportHeight: Dp, onSolved: 
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp)
             )
         }
-
-        Spacer(Modifier.height(8.dp))
-
+    }
+    val board: @Composable () -> Unit = {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1030,7 +1026,8 @@ private fun AtwAdditionExercise(tool: AtwAddTool, viewportHeight: Dp, onSolved: 
             }
         }
         }
-
+    }
+    val feedback: @Composable () -> Unit = {
         Column(
             modifier = Modifier.fillMaxWidth().bringIntoViewRequester(feedbackRequester),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -1093,6 +1090,36 @@ private fun AtwAdditionExercise(tool: AtwAddTool, viewportHeight: Dp, onSolved: 
                 )
             }
         }
+        }
+    }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        if (isStepTool && maxWidth >= viewportHeight * 2f) {
+            // Wide, short window (landscape): the sum, the step and the messages stand beside
+            // the board, so the instruction stays on screen while the beads are moved.
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                Column(
+                    modifier = Modifier.weight(0.42f),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    instruction()
+                    feedback()
+                }
+                Box(modifier = Modifier.weight(0.58f)) { board() }
+            }
+        } else {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                instruction()
+                Spacer(Modifier.height(8.dp))
+                board()
+                feedback()
+            }
         }
     }
 }

@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.historytracers.app.ui.components.HubPreviousButton
+import com.historytracers.app.ui.components.HubSymbol
 import com.historytracers.app.R
 import com.historytracers.app.data.LevelGroupController
 import com.historytracers.app.data.UserPreferences
@@ -442,12 +443,14 @@ fun MultiplicationTableHubScreen(
                         contentColor = OnButtonYellow
                     )
                 ) {
-                    Text(
-                        text = "\u00D7 0, 1\n2, 3",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
+                    HubSymbol {
+                        Text(
+                            text = "\u00D7 0, 1\n2, 3",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(24.dp))
@@ -545,12 +548,14 @@ fun MultiplicationTableHubScreen(
                         contentColor = OnButtonYellow
                     )
                 ) {
-                    Text(
-                        text = "2 \u00d7 2 \u00d7 N\n= 4 \u00d7 N",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
+                    HubSymbol {
+                        Text(
+                            text = "2 \u00d7 2 \u00d7 N\n= 4 \u00d7 N",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(24.dp))
@@ -643,12 +648,14 @@ fun MultiplicationTableHubScreen(
                         contentColor = OnButtonYellow
                     )
                 ) {
-                    Text(
-                        text = "2 \u00d7 3\n= 3 \u00d7 2",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
+                    HubSymbol {
+                        Text(
+                            text = "2 \u00d7 3\n= 3 \u00d7 2",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(24.dp))
@@ -708,12 +715,14 @@ fun MultiplicationTableHubScreen(
                         contentColor = OnButtonYellow
                     )
                 ) {
-                    Text(
-                        text = "6 \u00d7 N + N\n= 7 \u00d7 N",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
+                    HubSymbol {
+                        Text(
+                            text = "6 \u00d7 N + N\n= 7 \u00d7 N",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(24.dp))
@@ -741,12 +750,14 @@ fun MultiplicationTableHubScreen(
                         contentColor = OnButtonYellow
                     )
                 ) {
-                    Text(
-                        text = "\u00D7 4, 5\n6, 7",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
+                    HubSymbol {
+                        Text(
+                            text = "\u00D7 4, 5\n6, 7",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(24.dp))
@@ -844,12 +855,14 @@ fun MultiplicationTableHubScreen(
                         contentColor = OnButtonYellow
                     )
                 ) {
-                    Text(
-                        text = "2 \u00D7 2 \u00D7 2 \u00D7 N =\n4 \u00D7 2 \u00D7 N =\n8 \u00D7 N",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
+                    HubSymbol {
+                        Text(
+                            text = "2 \u00D7 2 \u00D7 2 \u00D7 N =\n4 \u00D7 2 \u00D7 N =\n8 \u00D7 N",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(24.dp))
@@ -909,12 +922,14 @@ fun MultiplicationTableHubScreen(
                         contentColor = OnButtonYellow
                     )
                 ) {
-                    Text(
-                        text = "3 \u00D7 3 \u00D7 N =\n9 \u00D7 N",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
+                    HubSymbol {
+                        Text(
+                            text = "3 \u00D7 3 \u00D7 N =\n9 \u00D7 N",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(24.dp))
@@ -946,11 +961,13 @@ fun MultiplicationTableHubScreen(
                         contentColor = OnButtonYellow
                     )
                 ) {
-                    Text(
-                        text = "\u00D7",
-                        style = MaterialTheme.typography.displayLarge,
-                        fontWeight = FontWeight.Bold
-                    )
+                    HubSymbol {
+                        Text(
+                            text = "\u00D7",
+                            style = MaterialTheme.typography.displayLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(24.dp))
@@ -1024,35 +1041,37 @@ fun MultiplicationTableHubScreen(
                         contentColor = OnButtonYellow
                     )
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.End,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text(
-                            text = "2",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = OnButtonYellow
-                        )
+                    HubSymbol {
                         Column(
-                            modifier = Modifier.width(IntrinsicSize.Max),
-                            horizontalAlignment = Alignment.CenterHorizontally
+                            horizontalAlignment = Alignment.End,
+                            verticalArrangement = Arrangement.Center
                         ) {
                             Text(
-                                text = "\u00D7 9",
-                                style = MaterialTheme.typography.titleSmall,
+                                text = "2",
+                                style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = OnButtonYellow
                             )
-                            // Bar under the one-digit factor, like the line a
-                            // child draws before writing the product.
-                            Box(
-                                modifier = Modifier
-                                    .padding(top = 1.dp)
-                                    .fillMaxWidth()
-                                    .height(2.dp)
-                                    .background(OnButtonYellow)
-                            )
+                            Column(
+                                modifier = Modifier.width(IntrinsicSize.Max),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = "\u00D7 9",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = OnButtonYellow
+                                )
+                                // Bar under the one-digit factor, like the line a
+                                // child draws before writing the product.
+                                Box(
+                                    modifier = Modifier
+                                        .padding(top = 1.dp)
+                                        .fillMaxWidth()
+                                        .height(2.dp)
+                                        .background(OnButtonYellow)
+                                )
+                            }
                         }
                     }
                 }
@@ -1086,50 +1105,52 @@ fun MultiplicationTableHubScreen(
                         contentColor = OnButtonYellow
                     )
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.End,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text(
-                            text = "4",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = OnButtonYellow
-                        )
+                    HubSymbol {
                         Column(
-                            modifier = Modifier.width(IntrinsicSize.Max),
-                            horizontalAlignment = Alignment.End
+                            horizontalAlignment = Alignment.End,
+                            verticalArrangement = Arrangement.Center
                         ) {
                             Text(
-                                text = "\u00D7 4",
-                                style = MaterialTheme.typography.titleSmall,
+                                text = "4",
+                                style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = OnButtonYellow
                             )
-                            // Bar under the one-digit factor, like the line a
-                            // child draws before writing the product.
-                            Box(
-                                modifier = Modifier
-                                    .padding(top = 1.dp)
-                                    .fillMaxWidth()
-                                    .height(2.dp)
-                                    .background(OnButtonYellow)
-                            )
-                            // One box per digit of the product (4 x 4 = 16).
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(2.dp),
-                                modifier = Modifier.padding(top = 2.dp)
+                            Column(
+                                modifier = Modifier.width(IntrinsicSize.Max),
+                                horizontalAlignment = Alignment.End
                             ) {
-                                repeat(2) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(width = 15.dp, height = 13.dp)
-                                            .border(
-                                                width = 1.5.dp,
-                                                color = OnButtonYellow,
-                                                shape = RoundedCornerShape(2.dp)
-                                            )
-                                    )
+                                Text(
+                                    text = "\u00D7 4",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = OnButtonYellow
+                                )
+                                // Bar under the one-digit factor, like the line a
+                                // child draws before writing the product.
+                                Box(
+                                    modifier = Modifier
+                                        .padding(top = 1.dp)
+                                        .fillMaxWidth()
+                                        .height(2.dp)
+                                        .background(OnButtonYellow)
+                                )
+                                // One box per digit of the product (4 x 4 = 16).
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                                    modifier = Modifier.padding(top = 2.dp)
+                                ) {
+                                    repeat(2) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(width = 15.dp, height = 13.dp)
+                                                .border(
+                                                    width = 1.5.dp,
+                                                    color = OnButtonYellow,
+                                                    shape = RoundedCornerShape(2.dp)
+                                                )
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -1164,50 +1185,52 @@ fun MultiplicationTableHubScreen(
                         contentColor = OnButtonYellow
                     )
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.End,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text(
-                            text = "?",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = OnButtonYellow
-                        )
+                    HubSymbol {
                         Column(
-                            modifier = Modifier.width(IntrinsicSize.Max),
-                            horizontalAlignment = Alignment.End
+                            horizontalAlignment = Alignment.End,
+                            verticalArrangement = Arrangement.Center
                         ) {
                             Text(
-                                text = "\u00D7 ?",
-                                style = MaterialTheme.typography.titleSmall,
+                                text = "?",
+                                style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = OnButtonYellow
                             )
-                            // Bar under the one-digit factor, like the line a
-                            // child draws before writing the product.
-                            Box(
-                                modifier = Modifier
-                                    .padding(top = 1.dp)
-                                    .fillMaxWidth()
-                                    .height(2.dp)
-                                    .background(OnButtonYellow)
-                            )
-                            // Boxes where the values of the product are typed.
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(2.dp),
-                                modifier = Modifier.padding(top = 2.dp)
+                            Column(
+                                modifier = Modifier.width(IntrinsicSize.Max),
+                                horizontalAlignment = Alignment.End
                             ) {
-                                repeat(2) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(width = 15.dp, height = 13.dp)
-                                            .border(
-                                                width = 1.5.dp,
-                                                color = OnButtonYellow,
-                                                shape = RoundedCornerShape(2.dp)
-                                            )
-                                    )
+                                Text(
+                                    text = "\u00D7 ?",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = OnButtonYellow
+                                )
+                                // Bar under the one-digit factor, like the line a
+                                // child draws before writing the product.
+                                Box(
+                                    modifier = Modifier
+                                        .padding(top = 1.dp)
+                                        .fillMaxWidth()
+                                        .height(2.dp)
+                                        .background(OnButtonYellow)
+                                )
+                                // Boxes where the values of the product are typed.
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                                    modifier = Modifier.padding(top = 2.dp)
+                                ) {
+                                    repeat(2) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(width = 15.dp, height = 13.dp)
+                                                .border(
+                                                    width = 1.5.dp,
+                                                    color = OnButtonYellow,
+                                                    shape = RoundedCornerShape(2.dp)
+                                                )
+                                        )
+                                    }
                                 }
                             }
                         }

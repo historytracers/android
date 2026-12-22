@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.WholeWordText
 import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -232,16 +233,30 @@ private fun hasImgSrc(text: String?): Boolean = text?.contains("<img") == true
 private data class TensTableBlock(val roman: List<String>, val hindu: List<String>)
 
 @Composable
-private fun TensValueCell(value: String, width: androidx.compose.ui.unit.Dp) {
-    Text(
-        text = value,
-        style = MaterialTheme.typography.bodyLarge,
-        fontWeight = FontWeight.Bold,
-        color = Color(INK),
-        textAlign = TextAlign.Center,
-        modifier = Modifier.width(width)
+private fun RowScope.TensLabel(text: String) {
+    WholeWordText(
+        text = text,
+        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.weight(TENS_LABEL_WEIGHT)
     )
 }
+
+@Composable
+private fun RowScope.TensValueCell(value: String) {
+    WholeWordText(
+        text = value,
+        style = MaterialTheme.typography.bodyLarge.copy(
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center
+        ),
+        color = Color(INK),
+        modifier = Modifier.weight(1f).padding(horizontal = 2.dp)
+    )
+}
+
+/** Width of the label column, relative to one value column. */
+private const val TENS_LABEL_WEIGHT = 1.7f
 
 @Composable
 private fun TensTable(
@@ -249,41 +264,29 @@ private fun TensTable(
     modifier: Modifier = Modifier
 ) {
     val xs = etruscanRomanTensScreenStringsForLanguage(LocalAppLanguage.current)
-    val cellWidth = 56.dp
-    val labelWidth = 92.dp
     val perRow = 4
+    // The columns share the width of the card, so a larger font gets all the room there is.
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = Color.White,
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.widthIn(max = 560.dp).fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             blocks.forEachIndexed { index, block ->
                 if (index > 0) Spacer(Modifier.height(12.dp))
-                val romanChunks = block.roman.chunked(perRow)
                 val hinduChunks = block.hindu.chunked(perRow)
-                romanChunks.forEachIndexed { chunkIndex, romanChunk ->
+                block.roman.chunked(perRow).forEachIndexed { chunkIndex, romanChunk ->
                     if (chunkIndex > 0) Spacer(Modifier.height(10.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = xs.etruscanRoman,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.width(labelWidth)
-                        )
-                        romanChunk.forEach { value -> TensValueCell(value, cellWidth) }
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = xs.hinduArabic,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.width(labelWidth)
-                        )
-                        hinduChunks.getOrNull(chunkIndex)?.forEach { value -> TensValueCell(value, cellWidth) }
+                    listOf(
+                        xs.etruscanRoman to romanChunk,
+                        xs.hinduArabic to hinduChunks.getOrNull(chunkIndex).orEmpty()
+                    ).forEachIndexed { rowIndex, (label, values) ->
+                        if (rowIndex > 0) Spacer(Modifier.height(4.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            TensLabel(label)
+                            values.forEach { value -> TensValueCell(value) }
+                            repeat(perRow - values.size) { Spacer(Modifier.weight(1f)) }
+                        }
                     }
                 }
             }

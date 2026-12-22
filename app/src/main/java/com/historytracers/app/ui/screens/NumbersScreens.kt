@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.HANDS_MAX_WIDTH
+import com.historytracers.app.ui.components.HAND_HEIGHT_UNITS
+import com.historytracers.app.ui.components.HANDS_NUMBERS_ROOM
+import com.historytracers.app.ui.components.handsCenterY
 import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -179,12 +183,6 @@ private fun isHandsSvg(text: String?): Boolean =
 private fun isSvgStyle(text: String?): Boolean =
     text?.startsWith("<style>") == true
 
-/** Width the two hands are designed for; wider screens center the same drawing. */
-private val HANDS_MAX_WIDTH = 380.dp
-
-/** Room (dp) above the fingertips for the numbers, whose offsets do not grow with the hands. */
-private val HANDS_NUMBERS_ROOM = 36.dp
-
 /** Size of one unit of the hand drawing, as a fraction of the canvas width. */
 private const val HANDS_SCALE = 0.0012f
 
@@ -194,7 +192,7 @@ private fun HandsWithNumbers(modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         val handsWidth = minOf(maxWidth, HANDS_MAX_WIDTH)
         // Exactly the height of the drawing, so it never reaches the buttons below it.
-        val handsHeight = HANDS_NUMBERS_ROOM + handsWidth * (HANDS_SCALE * 101f)
+        val handsHeight = HANDS_NUMBERS_ROOM + handsWidth * (HANDS_SCALE * HAND_HEIGHT_UNITS)
         Canvas(modifier = Modifier.size(handsWidth, handsHeight)) {
             val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color(0xFFF4C2A1).hashCode()
@@ -216,8 +214,7 @@ private fun HandsWithNumbers(modifier: Modifier = Modifier) {
             val s = size.width * HANDS_SCALE
             val leftCx = size.width * 0.35f - 40.dp.toPx()
             val rightCx = size.width * 0.65f + 40.dp.toPx()
-            // The fingertips are at y = 225 and the wrists at y = 338 of the hand path, drawn at 0.7.
-            val cy = HANDS_NUMBERS_ROOM.toPx() + s * (28f - 225f) * 0.7f
+            val cy = handsCenterY(HANDS_NUMBERS_ROOM.toPx(), s)
 
             drawOneHand(leftCx, cy, s, isLeft = true, paint, handPath)
             drawHandNumbers(

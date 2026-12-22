@@ -79,6 +79,18 @@ internal fun buildHandPath(): Path {
     }
 }
 
+/** Width the counting hands are designed for; a wider screen centers the same drawing. */
+internal val HANDS_MAX_WIDTH = 380.dp
+
+/** Room above the fingertips for the numbers, whose offsets do not grow with the hands. */
+internal val HANDS_NUMBERS_ROOM = 36.dp
+
+/** `cy` of [drawOneHand] that leaves [room] above the fingertips (y = 155 of the hand path). */
+internal fun handsCenterY(room: Float, scale: Float): Float = room - scale * 0.7f * 155f
+
+/** Height of a hand, from the fingertips to the wrist (y = 338), for a [drawOneHand] scale of 1. */
+internal const val HAND_HEIGHT_UNITS = 0.7f * (338f - 155f)
+
 internal fun DrawScope.drawOneHand(
     cx: Float, cy: Float, scale: Float,
     isLeft: Boolean, fillPaint: Paint, handPath: Path

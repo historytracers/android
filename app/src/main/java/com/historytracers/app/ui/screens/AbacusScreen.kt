@@ -4,6 +4,7 @@ package com.historytracers.app.ui.screens
 import com.historytracers.app.ui.components.topBarIconButtonSize
 import com.historytracers.app.ui.components.ScreenBackButton
 import com.historytracers.app.ui.components.HubPreviousButton
+import com.historytracers.app.ui.components.HubSymbol
 import com.historytracers.app.ui.components.observeAllCompleted
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -185,12 +186,14 @@ fun AbacusScreen(
                     containerColor = if (completedSections.contains("adding_with_abacus")) ButtonYellowDark else ButtonYellow
                 )
             ) {
-                Text(
-                    text = "0 + 1",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = OnButtonYellow
-                )
+                HubSymbol {
+                    Text(
+                        text = "0 + 1",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = OnButtonYellow
+                    )
+                }
             }
 
             Spacer(Modifier.height(24.dp))
@@ -214,12 +217,14 @@ fun AbacusScreen(
                     containerColor = if (completedSections.contains("complement_to_ten")) ButtonYellowDark else ButtonYellow
                 )
             ) {
-                Text(
-                    text = "10 + x = 10",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = OnButtonYellow
-                )
+                HubSymbol {
+                    Text(
+                        text = "10 + x = 10",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = OnButtonYellow
+                    )
+                }
             }
 
             Spacer(Modifier.height(24.dp))
@@ -243,12 +248,14 @@ fun AbacusScreen(
                     containerColor = if (completedSections.contains("adding_large_numbers")) ButtonYellowDark else ButtonYellow
                 )
             ) {
-                Text(
-                    text = "8... + 9...",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = OnButtonYellow
-                )
+                HubSymbol {
+                    Text(
+                        text = "8... + 9...",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = OnButtonYellow
+                    )
+                }
             }
 
             Spacer(Modifier.height(24.dp))
@@ -343,12 +350,14 @@ fun AbacusScreen(
                     containerColor = if (completedSections.contains("multiplication_table")) ButtonYellowDark else ButtonYellow
                 )
             ) {
-                Text(
-                    text = "8 \u00D7 8",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = OnButtonYellow
-                )
+                HubSymbol {
+                    Text(
+                        text = "8 \u00D7 8",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = OnButtonYellow
+                    )
+                }
             }
 
             Spacer(Modifier.height(24.dp))
@@ -430,12 +439,14 @@ fun AbacusScreen(
                     containerColor = if (completedSections.contains("multiplying_with_abacus_l2")) ButtonYellowDark else ButtonYellow
                 )
             ) {
-                Text(
-                    text = "98... \u00D7 9",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = OnButtonYellow
-                )
+                HubSymbol {
+                    Text(
+                        text = "98... \u00D7 9",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = OnButtonYellow
+                    )
+                }
             }
 
             Spacer(Modifier.height(24.dp))
@@ -459,12 +470,14 @@ fun AbacusScreen(
                     containerColor = if (completedSections.contains("multiplying_without_limits")) ButtonYellowDark else ButtonYellow
                 )
             ) {
-                Text(
-                    text = "78.. \u00D7 89..",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = OnButtonYellow
-                )
+                HubSymbol {
+                    Text(
+                        text = "78.. \u00D7 89..",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = OnButtonYellow
+                    )
+                }
             }
 
             Spacer(Modifier.height(24.dp))

@@ -8,7 +8,6 @@ import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -35,7 +34,6 @@ import com.historytracers.app.ui.components.HtmlRenderer
 import com.historytracers.app.ui.components.MarkdownText
 import com.historytracers.app.ui.components.MultiplicationTableVisualizer
 import com.historytracers.app.ui.components.ScreenAudioButton
-import com.historytracers.app.ui.components.multiplicationTableFitsOnScreen
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.features.miscStringsForLanguage
 import com.historytracers.app.ui.features.theLastScreenStringsForLanguage
@@ -239,12 +237,6 @@ private fun TheLastGameContent(
 
     val showTable = showVisualizer && contentId == VISUALIZING_ID
 
-    // Every screen keeps its navigation buttons visible: only the lesson text
-    // scrolls, and only when the screen is too short to hold it. On very short
-    // windows (for example in landscape) the whole page scrolls instead of
-    // clipping the content.
-    val fitsOnScreen = multiplicationTableFitsOnScreen()
-
     fun award(points: Int) {
         if (points <= 0) return
         // Read the shared score at execution time instead of the composition-time
@@ -322,27 +314,15 @@ private fun TheLastGameContent(
                         .fillMaxSize()
                         .then(
                             if (showTable) Modifier.verticalScroll(lessonScrollState).abacusContent(tableFit)
-                            else if (fitsOnScreen) Modifier.heightIn(min = viewportHeight)
-                            else Modifier.verticalScroll(rememberScrollState()).heightIn(min = viewportHeight)
+                            else Modifier.verticalScroll(lessonScrollState).heightIn(min = viewportHeight)
                         )
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // The lesson text is the only part that may scroll, and only
-                    // on screens too short to hold it, so the navigation buttons
-                    // always stay visible.
+                    // Text, figures and buttons share one scrolling page, so nothing is
+                    // cut above the buttons on a small phone or at a large font size.
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .then(
-                                if (fitsOnScreen && !showTable) {
-                                    Modifier
-                                        .weight(1f)
-                                        .verticalScroll(rememberScrollState())
-                                } else {
-                                    Modifier
-                                }
-                            ),
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         content.text?.forEach { text ->
@@ -365,7 +345,8 @@ private fun TheLastGameContent(
                         )
                     }
 
-                    Spacer(Modifier.height(if (fitsOnScreen) 12.dp else 24.dp))
+                    if (!showTable) Spacer(Modifier.weight(1f))
+                    Spacer(Modifier.height(12.dp))
 
                     LessonNavRow {
                         if (onNavigatePrev != null) {

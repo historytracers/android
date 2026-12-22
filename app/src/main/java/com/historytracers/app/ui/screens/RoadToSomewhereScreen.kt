@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.historytracers.app.ui.components.HubPreviousButton
+import com.historytracers.app.ui.components.HubSymbol
 import com.historytracers.app.R
 import com.historytracers.app.data.LevelGroupController
 import com.historytracers.app.data.UserPreferences
@@ -477,13 +478,15 @@ fun RoadToSomewhereScreen(
                         containerColor = if (completedSections.contains("playing_with_axioms")) ButtonYellowDark else ButtonYellow
                     )
                 ) {
-                    Text(
-                        text = xs.axiomsExpression,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = OnButtonYellow,
-                        textAlign = TextAlign.Center
-                    )
+                    HubSymbol {
+                        Text(
+                            text = xs.axiomsExpression,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = OnButtonYellow,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(24.dp))
@@ -648,13 +651,15 @@ fun RoadToSomewhereScreen(
                         containerColor = if (completedSections.contains("practicing_addition_typed")) ButtonYellowDark else ButtonYellow
                     )
                 ) {
-                    Text(
-                        text = "56 + 78",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = OnButtonYellow,
-                        textAlign = TextAlign.Center
-                    )
+                    HubSymbol {
+                        Text(
+                            text = "56 + 78",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = OnButtonYellow,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(24.dp))
@@ -680,13 +685,15 @@ fun RoadToSomewhereScreen(
                         containerColor = if (completedSections.contains("practicing_addition_chosen")) ButtonYellowDark else ButtonYellow
                     )
                 ) {
-                    Text(
-                        text = "?? + ??",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = OnButtonYellow,
-                        textAlign = TextAlign.Center
-                    )
+                    HubSymbol {
+                        Text(
+                            text = "?? + ??",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = OnButtonYellow,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(24.dp))

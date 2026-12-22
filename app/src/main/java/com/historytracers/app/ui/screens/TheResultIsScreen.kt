@@ -463,7 +463,8 @@ fun TheResultIsScreen(
                 Text(
                     text = if (roundComplete) xs.medal else stepMessage,
                     fontSize = if (roundComplete) 40.sp else MaterialTheme.typography.bodyMedium.fontSize,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 24.dp)
                 )
 
                 if (roundComplete) {
