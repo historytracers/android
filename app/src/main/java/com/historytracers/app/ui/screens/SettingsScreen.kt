@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -43,6 +44,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -70,9 +74,15 @@ import com.historytracers.app.calendar.CalendarType
 import java.io.File
 import java.io.IOException
 import java.text.DateFormat
+import java.time.DateTimeException
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Date
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -515,6 +525,7 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
     val s = LocalUiStrings.current
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
+    val language = LocalAppLanguage.current
     val syncManager = remember { DriveSyncManager(context) }
     val scope = rememberCoroutineScope()
 
@@ -715,13 +726,13 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
                 showAgeScreen = false
                 afterAgeAllowed = null
             },
-            onBirthYear = { birthYear ->
+            onBirthDate = { birthDate ->
                 showAgeScreen = false
                 val action = afterAgeAllowed
                 afterAgeAllowed = null
                 scope.launch {
                     // A restricted answer unlinks the account in the same write.
-                    if (syncManager.recordBirthYear(preferences, birthYear)) {
+                    if (syncManager.recordBirthDate(preferences, birthDate)) {
                         action?.invoke()
                     } else {
                         statusText = null
@@ -731,10 +742,9 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
         )
     }
 
-    // Lets someone who typed the wrong year answer the age screen again. The field opens
-    // empty and the new answer replaces the old one; without a pending action, an allowed
-    // answer only re-enables the switch and a restricted one disconnects Drive.
-    val changeBirthYearButton: @Composable () -> Unit = {
+    // The fields open empty. Without a pending action, an allowed answer only re-enables
+    // the switch and a restricted one disconnects Drive.
+    val changeBirthDateButton: @Composable () -> Unit = {
         TextButton(
             onClick = {
                 statusText = null
@@ -749,13 +759,39 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
 
     if (ageStatus == DriveSyncAgeStatus.RESTRICTED) {
         // Everything else in the app stays available; only Google authorization is not
-        // offered.
+        // offered. The answer can be corrected only after the lock ends: a child could
+        // otherwise enter an adult date right after being refused.
         Text(
             text = xs.driveSyncAgeRestricted,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        changeBirthYearButton()
+        val lockedUntil by preferences.driveSyncAgeLockedUntil
+            .collectAsState<Long?, Long?>(initial = null)
+        var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+        LaunchedEffect(Unit) {
+            while (true) {
+                preferences.repairDriveSyncAgeLock()
+                now = System.currentTimeMillis()
+                delay(15_000L)
+            }
+        }
+        lockedUntil?.let { until ->
+            if (now >= until) {
+                changeBirthDateButton()
+            } else {
+                val unlockTime = remember(until, language) {
+                    DateFormat.getDateTimeInstance(
+                        DateFormat.LONG, DateFormat.SHORT, Locale.forLanguageTag(language)
+                    ).format(Date(until))
+                }
+                Text(
+                    text = String.format(xs.driveSyncAgeLocked, unlockTime),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
         return
     }
 
@@ -813,7 +849,7 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
     }
 
     if (ageStatus == DriveSyncAgeStatus.ALLOWED) {
-        changeBirthYearButton()
+        changeBirthDateButton()
     }
 
     statusText?.let { text ->
@@ -887,46 +923,145 @@ private fun DriveSyncSection(xs: SettingsScreenStrings, onScoreSynced: (Int) -> 
 }
 
 /**
- * Neutral age screen shown before Google authorization: it asks for the year of birth
- * with an empty field, no suggested value and no hint of the age that is required.
+ * Neutral age screen shown before Google authorization: it asks for the full date of birth
+ * with empty fields, no suggested value and no hint of the age that is required.
+ *
+ * The typed date is shown back for confirmation before it is used, because a restricted
+ * answer cannot be changed for 24 hours. That step must stay the same for every date: it
+ * must never reveal what the answer unlocks.
  */
 @Composable
 private fun DriveSyncAgeDialog(
     xs: SettingsScreenStrings,
     onDismiss: () -> Unit,
-    onBirthYear: (Int) -> Unit
+    onBirthDate: (LocalDate) -> Unit
 ) {
     val s = LocalUiStrings.current
-    val currentYear = remember { java.time.LocalDate.now().year }
+    val language = LocalAppLanguage.current
+    var dayText by remember { mutableStateOf("") }
+    var monthText by remember { mutableStateOf("") }
     var yearText by remember { mutableStateOf("") }
-    val birthYear = yearText.toIntOrNull()?.takeIf { it in 1900..currentYear }
+    var confirming by remember { mutableStateOf(false) }
+    val birthDate = remember(dayText, monthText, yearText) {
+        parseBirthDate(dayText, monthText, yearText)
+    }
+    val complete = dayText.isNotEmpty() && monthText.isNotEmpty() && yearText.length == 4
 
+    if (confirming && birthDate != null) {
+        val formattedDate = remember(birthDate, language) {
+            birthDate.format(
+                DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
+                    .withLocale(Locale.forLanguageTag(language))
+            )
+        }
+        AlertDialog(
+            onDismissRequest = { confirming = false },
+            title = { Text(xs.driveSyncAgeConfirmTitle) },
+            text = {
+                Text(
+                    text = String.format(xs.driveSyncAgeConfirmMessage, formattedDate),
+                    modifier = Modifier.verticalScroll(rememberScrollState())
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { onBirthDate(birthDate) }) { Text(xs.driveSyncAgeConfirm) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirming = false }) { Text(xs.driveSyncAgeEdit) }
+            }
+        )
+        return
+    }
+
+    val dayField: @Composable RowScope.() -> Unit = {
+        BirthDateField(dayText, xs.driveSyncAgeDayLabel, 2) { dayText = it }
+    }
+    val monthField: @Composable RowScope.() -> Unit = {
+        BirthDateField(monthText, xs.driveSyncAgeMonthLabel, 2) { monthText = it }
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(xs.driveSyncAgeTitle) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 Text(xs.driveSyncAgeMessage)
-                OutlinedTextField(
-                    value = yearText,
-                    onValueChange = { value -> yearText = value.filter { it.isDigit() }.take(4) },
-                    label = { Text(xs.driveSyncAgeYearLabel) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth()
-                )
+                // One compact row leaves more room for the buttons above the keyboard.
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.Bottom
+                ) {
+                    // American English writes the month first.
+                    if (language == "en-US") {
+                        monthField()
+                        dayField()
+                    } else {
+                        dayField()
+                        monthField()
+                    }
+                    BirthDateField(yearText, xs.driveSyncAgeYearLabel, 4, ImeAction.Done) { yearText = it }
+                }
+                if (complete && birthDate == null) {
+                    Text(
+                        text = xs.driveSyncAgeInvalidDate,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
             }
         },
         confirmButton = {
             TextButton(
-                onClick = { birthYear?.let(onBirthYear) },
-                enabled = birthYear != null
+                onClick = { confirming = true },
+                enabled = birthDate != null
             ) { Text(xs.driveSyncAgeContinue) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(s.common.cancel) }
         }
     )
+}
+
+@Composable
+private fun RowScope.BirthDateField(
+    value: String,
+    label: String,
+    maxDigits: Int,
+    imeAction: ImeAction = ImeAction.Next,
+    onValueChange: (String) -> Unit
+) {
+    Column(modifier = Modifier.weight(if (maxDigits > 2) 1.35f else 1f)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.clearAndSetSemantics {}
+        )
+        OutlinedTextField(
+            value = value,
+            onValueChange = { text -> onValueChange(text.filter { it in '0'..'9' }.take(maxDigits)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = imeAction),
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { contentDescription = label }
+        )
+    }
+}
+
+/** The typed date, or null while it is incomplete, does not exist or is in the future. */
+private fun parseBirthDate(day: String, month: String, year: String): LocalDate? {
+    val date = try {
+        LocalDate.of(
+            year.toIntOrNull() ?: return null,
+            month.toIntOrNull() ?: return null,
+            day.toIntOrNull() ?: return null
+        )
+    } catch (_: DateTimeException) {
+        return null
+    }
+    return date.takeIf { it.year >= 1900 && !it.isAfter(LocalDate.now()) }
 }
 
 private fun calendarLabel(calendar: CalendarType, xs: SettingsScreenStrings): String = when (calendar) {
