@@ -52,7 +52,11 @@ import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.LessonFooterSpacer
 import androidx.compose.foundation.layout.heightIn
+import com.historytracers.app.ui.components.AbacusGameAction
+import com.historytracers.app.ui.components.CompactAbacusControls
+import com.historytracers.app.ui.components.CompactAbacusHeader
 import com.historytracers.app.ui.components.LessonNavRow
+import com.historytracers.app.ui.components.isCompactAbacusPage
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.PaddingValues
 import com.historytracers.app.ui.components.rememberAbacusFit
@@ -421,6 +425,8 @@ fun MultiplyingWithoutLimitsScreen(
     }
 
     LessonFrame {
+        // Small phones and large fonts: see CompactAbacusGame.kt.
+        val compact = isCompactAbacusPage(viewportHeight)
         // Sizes the abacus from the free height, so the buttons fit without scrolling.
         val abacusFit = rememberAbacusFit(viewportHeight)
         Column(
@@ -432,89 +438,110 @@ fun MultiplyingWithoutLimitsScreen(
         ) {
             Spacer(Modifier.height(2.dp))
 
-            Text(
-                text = "${exercise.a} \u00D7 ${exercise.fullB} = ?",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(bottom = 4.dp)
-            )
-
-            // Compact mode selector: the buttons in one row, followed by the name of the selected abacus.
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.padding(bottom = 6.dp)
-            ) {
-                val modeEnabled = !exerciseStarted || finalCongratsShown
-                FilledIconButton(
-                    onClick = {
-                        abacusMode = "soroban"
-                        state.value = List(COLUMNS) { MwlColumnState() }
-                    },
-                    enabled = modeEnabled,
-                    modifier = Modifier.size(40.dp),
-                    shape = RoundedCornerShape(24),
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = if (abacusMode == "soroban") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
-                    )
-                ) {
-                    Text(
-                        text = "S",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = if (abacusMode == "soroban") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                FilledIconButton(
-                    onClick = {
-                        abacusMode = "suanpan"
-                        state.value = List(COLUMNS) { MwlColumnState() }
-                    },
-                    enabled = modeEnabled,
-                    modifier = Modifier.size(40.dp),
-                    shape = RoundedCornerShape(24),
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = if (abacusMode == "suanpan") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
-                    )
-                ) {
-                    Text(
-                        text = "S",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = if (abacusMode == "suanpan") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                FilledIconButton(
-                    onClick = {
-                        abacusMode = "schyoty"
-                        schyotyBeads.value = List(9) { 0 }
-                    },
-                    enabled = modeEnabled,
-                    modifier = Modifier.size(40.dp),
-                    shape = RoundedCornerShape(24),
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = if (abacusMode == "schyoty") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
-                    )
-                ) {
-                    Text(
-                        text = "Sc",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = if (abacusMode == "schyoty") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Text(
-                    text = when (abacusMode) {
+            if (compact) {
+                CompactAbacusHeader(
+                    exercise = "${exercise.a} \u00D7 ${exercise.fullB} = ?",
+                    mode = abacusMode,
+                    modeName = when (abacusMode) {
                         "soroban" -> aws.sorobanMode
                         "suanpan" -> aws.suanpanMode
                         else -> aws.schyoty
                     },
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(start = 4.dp)
+                    modeEnabled = !exerciseStarted || finalCongratsShown,
+                    onModeChange = {
+                        abacusMode = it
+                        if (it == "schyoty") {
+                            schyotyBeads.value = List(9) { 0 }
+                        } else {
+                            state.value = List(COLUMNS) { MwlColumnState() }
+                        }
+                    }
                 )
+            } else {
+                Text(
+                    text = "${exercise.a} \u00D7 ${exercise.fullB} = ?",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(bottom = 4.dp)
+                )
+
+                // Compact mode selector: the buttons in one row, followed by the name of the selected abacus.
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(bottom = 6.dp)
+                ) {
+                    val modeEnabled = !exerciseStarted || finalCongratsShown
+                    FilledIconButton(
+                        onClick = {
+                            abacusMode = "soroban"
+                            state.value = List(COLUMNS) { MwlColumnState() }
+                        },
+                        enabled = modeEnabled,
+                        modifier = Modifier.size(40.dp),
+                        shape = RoundedCornerShape(24),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = if (abacusMode == "soroban") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
+                        )
+                    ) {
+                        Text(
+                            text = "S",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if (abacusMode == "soroban") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    FilledIconButton(
+                        onClick = {
+                            abacusMode = "suanpan"
+                            state.value = List(COLUMNS) { MwlColumnState() }
+                        },
+                        enabled = modeEnabled,
+                        modifier = Modifier.size(40.dp),
+                        shape = RoundedCornerShape(24),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = if (abacusMode == "suanpan") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
+                        )
+                    ) {
+                        Text(
+                            text = "S",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if (abacusMode == "suanpan") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    FilledIconButton(
+                        onClick = {
+                            abacusMode = "schyoty"
+                            schyotyBeads.value = List(9) { 0 }
+                        },
+                        enabled = modeEnabled,
+                        modifier = Modifier.size(40.dp),
+                        shape = RoundedCornerShape(24),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = if (abacusMode == "schyoty") ButtonYellow else MaterialTheme.colorScheme.surfaceVariant
+                        )
+                    ) {
+                        Text(
+                            text = "Sc",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if (abacusMode == "schyoty") OnButtonYellow else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Text(
+                        text = when (abacusMode) {
+                            "soroban" -> aws.sorobanMode
+                            "suanpan" -> aws.suanpanMode
+                            else -> aws.schyoty
+                        },
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(start = 4.dp)
+                    )
+                }
             }
 
             if (abacusMode in listOf("soroban", "suanpan")) {
@@ -671,122 +698,140 @@ fun MultiplyingWithoutLimitsScreen(
                 }
             }
 
-            Spacer(Modifier.height(4.dp))
+            if (compact) {
+                val canChange = !exerciseStarted || finalCongratsShown
+                CompactAbacusControls(
+                    value = "${s.common.valuePrefix}${currentMwlValue()}",
+                    status = ms.mwStepStatus.format(currentStepIdx + 1, steps.size),
+                    stored = if (showStoredValue) ms.mwlStoredLabel.format(storedValue) else null,
+                    instruction = when {
+                        currentStep == null -> null
+                        currentStep.isStorePhase -> ms.mwlStoreInstruction.format(storedValue)
+                        currentStep.isResetPhase -> ms.mwlResetInstruction
+                        currentStep.instruction.isEmpty() -> null
+                        else -> (if (currentStep.isSumPhase) "\u2795 " else "\uD83E\uDDEE ") + currentStep.instruction
+                    },
+                    message = feedbackMessage,
+                    messagePositive = isFeedbackPositive,
+                    reservedMessages = listOf(
+                        ms.mwCorrectMessage,
+                        ms.mwPerfectMessage.format(exercise.a, exercise.fullB, exercise.expected),
+                        ms.mwCongratulations.format(exercise.a, exercise.fullB, exercise.expected),
+                        ms.mwlLastLevelMessage
+                    ),
+                    actions = buildList {
+                        if (currentStep?.isResetPhase == true) {
+                            // In the place of New Exercise, which is disabled during this step.
+                            add(AbacusGameAction(xs.resetToZero) {
+                                clearAbacus()
+                                if (!exerciseStarted) exerciseStarted = true
+                                checkStep()
+                            })
+                        } else {
+                            add(AbacusGameAction(s.common.newExercise, canChange) { resetExercise() })
+                        }
+                        if (!finalCongratsShown) {
+                            add(AbacusGameAction(s.common.nextStep) { advanceStep() })
+                        }
+                        add(AbacusGameAction(s.common.nextLevel, canChange) { toggleLevel() })
+                    }
+                )
+            } else {
+                Spacer(Modifier.height(4.dp))
 
-            LessonNavRow {
-                Surface(
-                    shape = RoundedCornerShape(40.dp),
-                    color = Color(0xFF2E241F),
-                ) {
-                    Text(
-                        text = "${s.common.valuePrefix}${currentMwlValue()}",
-                        color = Color(0xFFF2ECD8),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
-                    )
-                }
-
-                if (steps.isNotEmpty()) {
+                LessonNavRow {
                     Surface(
                         shape = RoundedCornerShape(40.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        color = Color(0xFF2E241F),
                     ) {
                         Text(
-                            text = ms.mwStepStatus.format(currentStepIdx + 1, steps.size),
-                            style = MaterialTheme.typography.titleSmall,
+                            text = "${s.common.valuePrefix}${currentMwlValue()}",
+                            color = Color(0xFFF2ECD8),
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
                         )
+                    }
+
+                    if (steps.isNotEmpty()) {
+                        Surface(
+                            shape = RoundedCornerShape(40.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                        ) {
+                            Text(
+                                text = ms.mwStepStatus.format(currentStepIdx + 1, steps.size),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+
+                    if (showStoredValue) {
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                        ) {
+                            Text(
+                                text = ms.mwlStoredLabel.format(storedValue),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                            )
+                        }
                     }
                 }
 
-                if (showStoredValue) {
+                Spacer(Modifier.height(4.dp))
+
+                if (currentStep?.isStorePhase == true) {
                     Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp)
                     ) {
                         Text(
-                            text = ms.mwlStoredLabel.format(storedValue),
-                            style = MaterialTheme.typography.titleSmall,
+                            text = ms.mwlStoreInstruction.format(storedValue),
+                            style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        )
+                    }
+                } else if (currentStep?.isResetPhase == true) {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    ) {
+                        Text(
+                            text = ms.mwlResetInstruction,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        )
+                    }
+                } else if (currentStep != null && currentStep.instruction.isNotEmpty()) {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    ) {
+                        Text(
+                            text = (if (currentStep.isSumPhase) "\u2795 " else "\uD83E\uDDEE ") + currentStep.instruction,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                         )
                     }
                 }
-            }
 
-            Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(4.dp))
 
-            if (currentStep?.isStorePhase == true) {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                ) {
-                    Text(
-                        text = ms.mwlStoreInstruction.format(storedValue),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                    )
-                }
-            } else if (currentStep?.isResetPhase == true) {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                ) {
-                    Text(
-                        text = ms.mwlResetInstruction,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                    )
-                }
-            } else if (currentStep != null && currentStep.instruction.isNotEmpty()) {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                ) {
-                    Text(
-                        text = (if (currentStep.isSumPhase) "\u2795 " else "\uD83E\uDDEE ") + currentStep.instruction,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(4.dp))
-
-            // Compact action buttons in one wrapping row (two rows on narrow phones or large fonts).
-            LessonNavRow(spacing = 8.dp) {
-                FilledTonalButton(
-                    onClick = { resetExercise() },
-                    enabled = !exerciseStarted || finalCongratsShown,
-                    shape = RoundedCornerShape(24.dp),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = ButtonYellow,
-                        contentColor = OnButtonYellow
-                    )
-                ) {
-                    Text(
-                        text = s.common.newExercise,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                if (currentStep?.isResetPhase == true) {
+                // Compact action buttons in one wrapping row (two rows on narrow phones or large fonts).
+                LessonNavRow(spacing = 8.dp) {
                     FilledTonalButton(
-                        onClick = {
-                            clearAbacus()
-                            if (!exerciseStarted) exerciseStarted = true
-                            checkStep()
-                        },
+                        onClick = { resetExercise() },
+                        enabled = !exerciseStarted || finalCongratsShown,
                         shape = RoundedCornerShape(24.dp),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                         colors = ButtonDefaults.filledTonalButtonColors(
@@ -795,58 +840,80 @@ fun MultiplyingWithoutLimitsScreen(
                         )
                     ) {
                         Text(
-                            text = xs.resetToZero,
+                            text = s.common.newExercise,
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold
                         )
                     }
-                }
 
-                if (!finalCongratsShown) {
-                    FilledTonalButton(
-                        onClick = { advanceStep() },
-                        shape = RoundedCornerShape(24.dp),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = ButtonYellow,
-                            contentColor = OnButtonYellow
-                        )
-                    ) {
-                        Text(
-                            text = s.common.nextStep,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
-                        )
+                    if (currentStep?.isResetPhase == true) {
+                        FilledTonalButton(
+                            onClick = {
+                                clearAbacus()
+                                if (!exerciseStarted) exerciseStarted = true
+                                checkStep()
+                            },
+                            shape = RoundedCornerShape(24.dp),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = ButtonYellow,
+                                contentColor = OnButtonYellow
+                            )
+                        ) {
+                            Text(
+                                text = xs.resetToZero,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
-                }
+
+                    if (!finalCongratsShown) {
+                        FilledTonalButton(
+                            onClick = { advanceStep() },
+                            shape = RoundedCornerShape(24.dp),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = ButtonYellow,
+                                contentColor = OnButtonYellow
+                            )
+                        ) {
+                            Text(
+                                text = s.common.nextStep,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
             
-                FilledTonalButton(
-                    onClick = { toggleLevel() },
-                    enabled = !exerciseStarted || finalCongratsShown,
-                    shape = RoundedCornerShape(24.dp),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = ButtonYellow,
-                        contentColor = OnButtonYellow
-                    )
-                ) {
+                    FilledTonalButton(
+                        onClick = { toggleLevel() },
+                        enabled = !exerciseStarted || finalCongratsShown,
+                        shape = RoundedCornerShape(24.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = ButtonYellow,
+                            contentColor = OnButtonYellow
+                        )
+                    ) {
+                        Text(
+                            text = s.common.nextLevel,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+
+                if (feedbackMessage.isNotEmpty()) {
                     Text(
-                        text = s.common.nextLevel,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
+                        text = feedbackMessage,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isFeedbackPositive) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 2.dp)
                     )
                 }
-            }
-
-            if (feedbackMessage.isNotEmpty()) {
-                Text(
-                    text = feedbackMessage,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = if (isFeedbackPositive) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 2.dp)
-                )
             }
 
             LessonFooterSpacer()

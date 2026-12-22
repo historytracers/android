@@ -257,7 +257,8 @@ internal fun ExercisingMultiplicationBody(
             // Wide, short window (landscape): the multiplication and the hands stay on the left at
             // the full body height; on the right, the buttons and the completion message come first,
             // so they are on screen together with the hands, and the rest follows by scrolling.
-            val availableLine = (maxHeight - 12.dp) / 3
+            // Never negative: the window can be almost flat (split screen, or while it is resizing).
+            val availableLine = ((maxHeight - 12.dp) / 3).coerceAtLeast(12.dp)
             Row(
                 modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
