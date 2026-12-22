@@ -47,6 +47,7 @@ import com.historytracers.app.ui.features.iPreferThisScreenStringsForLanguage
 import com.historytracers.common.HTSource
 import com.historytracers.common.SMGameContent
 import com.historytracers.common.SMGameFile
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.components.LessonFooterSpacer
@@ -357,10 +358,12 @@ private fun MayaNineOrientations() {
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            OrientationColumn(label = xs.horizontalLabel, value = "9") {
+            // Equal halves: the value fills its column, so without a weight the first column took
+            // the whole row and the vertical number was not shown.
+            OrientationColumn(label = xs.horizontalLabel, value = "9", modifier = Modifier.weight(1f)) {
                 MayaNumber(value = 9, modifier = Modifier.size(56.dp))
             }
-            OrientationColumn(label = xs.verticalLabel, value = "9") {
+            OrientationColumn(label = xs.verticalLabel, value = "9", modifier = Modifier.weight(1f)) {
                 MayaVerticalNine(modifier = Modifier.size(56.dp))
             }
         }
@@ -368,8 +371,13 @@ private fun MayaNineOrientations() {
 }
 
 @Composable
-private fun OrientationColumn(label: String, value: String, symbol: @Composable () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+private fun OrientationColumn(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    symbol: @Composable () -> Unit
+) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(modifier = Modifier.size(64.dp), contentAlignment = Alignment.Center) {
             symbol()
         }
@@ -557,6 +565,7 @@ private fun IPreferThisGameContent(
                         Spacer(Modifier.height(16.dp))
                         FilledTonalButton(
                             onClick = onNavigateToAnotherWayToCount,
+                            modifier = Modifier.keepButtonsWhole(),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = Color(0xFF4CAF50),
                                 contentColor = Color.White
@@ -621,7 +630,10 @@ private fun IPreferThisAnswerSection(
     Spacer(Modifier.height(16.dp))
 
     if (!hasSubmitted) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.keepButtonsWhole(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Button(
                 onClick = { submit("yes") },
                 colors = ButtonDefaults.buttonColors(

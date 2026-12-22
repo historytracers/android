@@ -458,7 +458,7 @@ fun CompleteTheMultiplicationTableGameScreen(
                         .fillMaxSize()
                         .then(
                             if (compactLayout) {
-                                Modifier.verticalScroll(rememberScrollState())
+                                Modifier.verticalScroll(this@LessonFrame.lessonScrollState)
                             } else {
                                 Modifier
                             }
@@ -579,7 +579,7 @@ fun CompleteTheMultiplicationTableGameScreen(
 
                     Spacer(Modifier.height(8.dp))
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    LessonNavRow(spacing = 12.dp) {
                         FilledTonalButton(
                             onClick = onNavigatePrev,
                             colors = ButtonDefaults.filledTonalButtonColors(

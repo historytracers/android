@@ -46,6 +46,7 @@ import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.OnButtonYellow
 import kotlin.math.abs
 import kotlin.math.sqrt
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.components.LessonNavRow
 import com.historytracers.app.ui.components.LessonFrame
@@ -319,7 +320,7 @@ fun LargeNumbersWritingScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(lessonScrollState)
                     .abacusContent(abacusFit),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Top
@@ -736,6 +737,7 @@ fun LargeNumbersWritingScreen(
                     Spacer(Modifier.height(8.dp))
                     FilledTonalButton(
                         onClick = onNavigateToAnotherWayToCount,
+                        modifier = Modifier.keepButtonsWhole(),
                         colors = ButtonDefaults.filledTonalButtonColors(
                             containerColor = Color(0xFF4CAF50),
                             contentColor = Color.White

@@ -141,8 +141,9 @@ private fun BoxScope.NewHubSunBadge() {
         contentDescription = null,
         modifier = Modifier
             .align(Alignment.TopEnd)
-            .size(28.dp)
-            .padding(top = 4.dp, end = 4.dp),
+            // Narrower than the button's 24 dp end padding, so it never covers the label.
+            .padding(top = 2.dp)
+            .size(22.dp),
         tint = Color(0xFFFFA000)
     )
 }

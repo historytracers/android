@@ -63,6 +63,7 @@ import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.components.HtmlRenderer
 import com.historytracers.app.ui.components.MarkdownText
 import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.features.hubTitleStringsForLanguage
 import com.historytracers.app.ui.features.oddOrEvenClassScreenStringsForLanguage
@@ -385,6 +386,7 @@ private fun OddOrEvenClassContent(
                         Spacer(Modifier.height(16.dp))
                         FilledTonalButton(
                             onClick = onNavigateToWhereAreWeFrom,
+                            modifier = Modifier.keepButtonsWhole(),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = Color(0xFF4CAF50),
                                 contentColor = Color.White
@@ -444,7 +446,10 @@ private fun OddOrEvenClassAnswerSection(
     Spacer(Modifier.height(16.dp))
 
     if (!hasSubmitted) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.keepButtonsWhole(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Button(
                 onClick = { submit("yes") },
                 colors = ButtonDefaults.buttonColors(

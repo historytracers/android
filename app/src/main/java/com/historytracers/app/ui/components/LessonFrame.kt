@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import com.historytracers.app.ui.LocalAppLanguage
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,16 +72,27 @@ class LessonImageFit internal constructor() {
     /** Current height (px) of every image on the page, keyed by image. */
     internal val heights = mutableStateMapOf<Any, Int>()
 
-    /** Extra space (px) put above Previous/Next to move them fully below the edge; see [LessonNavRow]. */
-    internal var navPushPx by mutableStateOf(0)
+    /** Measured button rows of the page (Yes/No, Previous/Next), keyed by row; see [keepButtonsWhole]. */
+    internal val rows = mutableStateMapOf<Any, LessonButtonRow>()
+
+    /** Extra space (px) requested above each row to move it fully below the edge. */
+    internal val pushes = mutableStateMapOf<Any, Int>()
 
     /**
      * The push the last layout actually used. The page height ([ScrollState.maxValue]) comes from
-     * that layout, so the overflow must subtract this value, not [navPushPx]: a push that was just
+     * that layout, so the overflow must subtract this value, not [pushes]: a push that was just
      * requested is not laid out yet, and subtracting it made the page look like it fit, which
      * removed the push, which made it overflow again, in an endless loop that froze the app.
      */
-    internal var laidOutPushPx by mutableStateOf(0)
+    internal val laidOutPushPx: Int
+        get() = rows.values.sumOf { it.laidOutPushPx }
+
+    /**
+     * How far (px) the page is taller than the body area, without the pushes. 0 when the page does
+     * not scroll with the frame's state: an unused [ScrollState] reports [Int.MAX_VALUE].
+     */
+    internal val overflowPx: Int
+        get() = scrollState?.maxValue?.takeIf { it != Int.MAX_VALUE }?.minus(laidOutPushPx) ?: 0
 
     /** Window y (px) of the top of the body area. */
     internal var bodyTopPx by mutableStateOf(0f)
@@ -89,11 +101,10 @@ class LessonImageFit internal constructor() {
     internal var bodyHeightPx by mutableStateOf(0)
 
     internal var scrollState: ScrollState? = null
-
-    /** Window top (px, at scroll 0, without the push) and height of the Previous/Next row, -1 when absent. */
-    internal var navTopPx by mutableStateOf(-1)
-    internal var navHeightPx by mutableStateOf(0)
 }
+
+/** Window top (px, at scroll 0), height without its push, and laid-out push of a button row. */
+internal data class LessonButtonRow(val topPx: Int, val heightPx: Int, val laidOutPushPx: Int)
 
 /** Provided by [LessonFrame]; null outside a lesson page. */
 val LocalLessonImageFit = compositionLocalOf<LessonImageFit?> { null }
@@ -179,12 +190,20 @@ fun LessonFrame(
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val footerSpace = footerSpaceOf(footerHeights, density)
         val bodyHeight = (maxHeight - footerSpace).coerceAtLeast(0.dp)
-        // A new size or language starts again from the images' natural size.
-        val imageFit = remember(bodyHeight, LocalAppLanguage.current) { LessonImageFit() }
+        val language = LocalAppLanguage.current
+        // One instance for the whole life of the page: its values come from layout callbacks,
+        // which do not run again when only the instance changes. Recreating it for each new body
+        // height (the footer is measured after the first frame) lost the position of Previous/Next,
+        // so they stayed cut at the edge of the body.
+        val imageFit = remember { LessonImageFit() }
         imageFit.scrollState = scrollState
-        LaunchedEffect(imageFit) {
+        LaunchedEffect(bodyHeight, language) {
             val minPx = with(density) { LESSON_IMAGE_MIN_HEIGHT.roundToPx() }
-            snapshotFlow { (scrollState.maxValue - imageFit.laidOutPushPx) to imageFit.heights.values.toList() }
+            // A new size or language starts again from the images' natural size: wait until they
+            // are laid out with it before comparing them with the page.
+            imageFit.capPx = null
+            if (imageFit.heights.isNotEmpty()) repeat(2) { withFrameNanos { } }
+            snapshotFlow { imageFit.overflowPx to imageFit.heights.values.toList() }
                 .collect { (overflow, heights) ->
                     if (overflow <= 0 || heights.isEmpty()) return@collect
                     // Take the overflow from the images, shared equally, never below the minimum:
@@ -199,18 +218,21 @@ fun LessonFrame(
             val gapPx = with(density) { 16.dp.roundToPx() }
             val minImagePx = with(density) { LESSON_IMAGE_MIN_HEIGHT.roundToPx() }
             snapshotFlow {
-                listOf(imageFit.navTopPx - imageFit.bodyTopPx.toInt(), imageFit.navHeightPx, imageFit.bodyHeightPx,
-                    scrollState.maxValue - imageFit.laidOutPushPx,
-                    // 1 while the images can still shrink: they go first.
-                    if (imageFit.heights.values.any { it > minImagePx + 1 }) 1 else 0)
-            }.collect { values ->
-                val (top, height, viewport, overflow, imagesCanShrink) = values
-                if (imageFit.navTopPx < 0 || viewport <= 0) return@collect
-                val bottom = top + height
-                val push = if (imagesCanShrink == 0 && overflow > 0 && top < viewport && bottom > viewport) {
-                    viewport - top + gapPx
-                } else 0
-                if (push != imageFit.navPushPx) imageFit.navPushPx = push
+                val rows = imageFit.rows.toMap()
+                val viewport = imageFit.bodyHeightPx
+                val overflow = imageFit.overflowPx
+                // The images go first: no push while they can still shrink.
+                val imagesCanShrink = imageFit.heights.values.any { it > minImagePx + 1 }
+                if (viewport <= 0 || overflow <= 0 || imagesCanShrink) emptyMap()
+                else rows.mapNotNull { (key, row) ->
+                    val pushAbove = rows.values.filter { it.topPx < row.topPx }.sumOf { it.laidOutPushPx }
+                    val top = row.topPx - pushAbove - imageFit.bodyTopPx.toInt()
+                    if (top < viewport && top + row.heightPx > viewport) key to viewport - top + gapPx
+                    else null
+                }.toMap()
+            }.collect { pushes ->
+                (imageFit.pushes.keys - pushes.keys).forEach { imageFit.pushes.remove(it) }
+                pushes.forEach { (key, push) -> if (imageFit.pushes[key] != push) imageFit.pushes[key] = push }
             }
         }
         // The body area stops where the Sources/smile strip begins. The footer items are
@@ -235,6 +257,41 @@ fun LessonFrame(
 }
 
 /**
+ * For a row of buttons in a lesson's scrolling body (Yes/No, Previous/Next). A page that is still
+ * too tall once its images reached their minimum (long text, tables or figures drawn by a WebView)
+ * scrolls. If the edge of the body would then fall across the buttons, they would look cut by the
+ * Sources strip: this moves them fully below the edge instead, so they appear whole once the user
+ * scrolls. It does nothing outside [LessonFrame].
+ */
+@Composable
+fun Modifier.keepButtonsWhole(): Modifier {
+    val fit = LocalLessonImageFit.current ?: return this
+    val key = remember { Any() }
+    DisposableEffect(fit, key) {
+        onDispose {
+            fit.rows.remove(key)
+            fit.pushes.remove(key)
+        }
+    }
+    // The push this composition lays out; the callback reports it, so the frame compares the
+    // page height with the push that produced it (see LessonImageFit.laidOutPushPx).
+    val appliedPushPx = fit.pushes[key] ?: 0
+    val pushDp = with(LocalDensity.current) { appliedPushPx.toDp() }
+    return this
+        .onGloballyPositioned { coords ->
+            val scroll = fit.scrollState ?: return@onGloballyPositioned
+            // Window top of the row at scroll 0; the push is padding inside it.
+            val row = LessonButtonRow(
+                topPx = (coords.positionInWindow().y + scroll.value).toInt(),
+                heightPx = coords.size.height - appliedPushPx,
+                laidOutPushPx = appliedPushPx
+            )
+            if (fit.rows[key] != row) fit.rows[key] = row
+        }
+        .padding(top = pushDp)
+}
+
+/**
  * Row of lesson navigation buttons (Previous/Next). It wraps the buttons onto a second line on
  * narrow phones or at large font scales instead of pushing them off the screen.
  */
@@ -245,28 +302,8 @@ fun LessonNavRow(
     spacing: Dp = 16.dp,
     content: @Composable () -> Unit
 ) {
-    val fit = LocalLessonImageFit.current
-    // A page that is still too tall once its images reached their minimum (long text, tables
-    // or figures drawn by a WebView) scrolls. If the edge of the body would then fall across
-    // Previous/Next, they would look cut by the Sources strip: move them fully below the edge
-    // instead, so they appear whole once the user scrolls.
-    val pushModifier = if (fit == null) Modifier else {
-        // The push this composition lays out; the callback reports it, so the frame compares the
-        // page height with the push that produced it (see LessonImageFit.laidOutPushPx).
-        val appliedPushPx = fit.navPushPx
-        val pushDp = with(LocalDensity.current) { appliedPushPx.toDp() }
-        Modifier
-            .onGloballyPositioned { coords ->
-                val scroll = fit.scrollState ?: return@onGloballyPositioned
-                // Window top of the row at scroll 0; the push is padding inside it.
-                fit.navTopPx = (coords.positionInWindow().y + scroll.value).toInt()
-                fit.navHeightPx = coords.size.height - appliedPushPx
-                if (fit.laidOutPushPx != appliedPushPx) fit.laidOutPushPx = appliedPushPx
-            }
-            .padding(top = pushDp)
-    }
     FlowRow(
-        modifier = modifier.then(pushModifier).fillMaxWidth(),
+        modifier = modifier.keepButtonsWhole().fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(spacing, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {

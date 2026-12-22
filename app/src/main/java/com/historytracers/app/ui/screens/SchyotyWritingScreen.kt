@@ -159,7 +159,7 @@ fun SchyotyWritingScreen(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .verticalScroll(rememberScrollState()),
+                            .verticalScroll(this@LessonFrame.lessonScrollState),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                 Spacer(Modifier.height(8.dp))

@@ -57,6 +57,7 @@ import com.historytracers.app.ui.features.countingWithBonesScreenStringsForLangu
 import com.historytracers.app.ui.features.hubTitleStringsForLanguage
 import com.historytracers.app.ui.theme.Brown40
 import kotlin.random.Random
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 
 private const val MAX_BONE_MARKS = 20
@@ -478,6 +479,7 @@ fun CountingWithBonesPracticeScreen(
 
                 FilledTonalButton(
                     onClick = onNavigateToFirstSteps,
+                    modifier = Modifier.keepButtonsWhole(),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = Color(0xFF4CAF50),
                         contentColor = Color.White

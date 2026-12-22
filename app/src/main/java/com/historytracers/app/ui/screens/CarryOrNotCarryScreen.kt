@@ -9,7 +9,6 @@ import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -38,6 +37,7 @@ import com.historytracers.app.ui.features.carryOrNotCarryScreenStringsForLanguag
 import com.historytracers.app.ui.features.hubTitleStringsForLanguage
 import kotlinx.coroutines.launch
 import kotlin.random.Random
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.LessonFooterSpacer
@@ -243,7 +243,7 @@ fun CarryOrNotCarryScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(lessonScrollState),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Spacer(Modifier.height(12.dp))
@@ -376,6 +376,7 @@ fun CarryOrNotCarryScreen(
                     Spacer(Modifier.height(12.dp))
                     FilledTonalButton(
                         onClick = onNavigateToRoadToSomewhere,
+                        modifier = Modifier.keepButtonsWhole(),
                         shape = RoundedCornerShape(24.dp),
                         colors = ButtonDefaults.filledTonalButtonColors(
                             containerColor = Color(0xFF4CAF50),

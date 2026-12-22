@@ -465,7 +465,8 @@ fun PracticingMultiplicationWithChosenNumbersGameScreen(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        // The Sources menu has a strip of its own below the page, so it never meets the buttons.
+        LessonFrame {
             when {
                 game == null && error == null -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -494,7 +495,7 @@ fun PracticingMultiplicationWithChosenNumbersGameScreen(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth()
-                            .verticalScroll(rememberScrollState())
+                            .verticalScroll(this@LessonFrame.lessonScrollState)
                             .padding(horizontal = 12.dp, vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -649,11 +650,7 @@ fun PracticingMultiplicationWithChosenNumbersGameScreen(
                         Spacer(Modifier.height(6.dp))
                     }
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement =
-                            Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)
-                    ) {
+                    LessonNavRow(spacing = 12.dp) {
                         FilledTonalButton(
                             onClick = onNavigatePrev,
                             colors = ButtonDefaults.filledTonalButtonColors(
@@ -687,7 +684,7 @@ fun PracticingMultiplicationWithChosenNumbersGameScreen(
             content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
                 TypedValuesSourcesMenu(
                     sources = sources,
-                    modifier = Modifier.align(Alignment.BottomStart)
+                    modifier = Modifier.lessonFooter(Alignment.BottomStart)
                 )
             }
         }

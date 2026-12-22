@@ -396,7 +396,7 @@ fun SuanpanWritingScreen(
                         modifier = Modifier
                             .weight(0.42f)
                             .fillMaxHeight()
-                            .verticalScroll(rememberScrollState()),
+                            .verticalScroll(this@LessonFrame.lessonScrollState),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Spacer(Modifier.height(8.dp))

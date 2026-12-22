@@ -44,6 +44,7 @@ import com.historytracers.app.ui.features.textOrNumberScreenStringsForLanguage
 import com.historytracers.common.HTSource
 import com.historytracers.common.SMGameContent
 import com.historytracers.common.SMGameFile
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.components.LessonFooterSpacer
@@ -565,6 +566,7 @@ private fun TextOrNumberGameContent(
                         Spacer(Modifier.height(16.dp))
                         FilledTonalButton(
                             onClick = onNavigateToAnotherWayToCount,
+                            modifier = Modifier.keepButtonsWhole(),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = Color(0xFF4CAF50),
                                 contentColor = Color.White
@@ -629,7 +631,10 @@ private fun TextOrNumberAnswerSection(
     Spacer(Modifier.height(16.dp))
 
     if (!hasSubmitted) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.keepButtonsWhole(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Button(
                 onClick = { submit("yes") },
                 colors = ButtonDefaults.buttonColors(

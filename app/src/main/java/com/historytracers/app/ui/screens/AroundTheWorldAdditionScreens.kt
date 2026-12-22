@@ -66,6 +66,7 @@ import com.historytracers.app.ui.components.MarkdownText
 import com.historytracers.app.ui.components.TextRenderer
 import com.historytracers.app.ui.components.drawYupanaRow
 import com.historytracers.app.ui.components.getMarkersForDigit
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.features.aroundTheWorldAdditionScreenStringsForLanguage
 import com.historytracers.app.ui.features.hubTitleStringsForLanguage
@@ -670,6 +671,7 @@ private fun AtwAdditionContent(
                         Spacer(Modifier.height(16.dp))
                         FilledTonalButton(
                             onClick = onNavigateToHome,
+                            modifier = Modifier.keepButtonsWhole(),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = Color(0xFF4CAF50),
                                 contentColor = Color.White

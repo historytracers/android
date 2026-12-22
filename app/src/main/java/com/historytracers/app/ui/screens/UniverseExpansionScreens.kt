@@ -50,6 +50,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.LessonFooterSpacer
@@ -364,6 +365,7 @@ fun UniverseExpansionScreen(
                     Spacer(Modifier.height(16.dp))
                     FilledTonalButton(
                         onClick = onNavigateToWhereAreWeFrom,
+                        modifier = Modifier.keepButtonsWhole(),
                         colors = ButtonDefaults.filledTonalButtonColors(
                             containerColor = Color(0xFF4CAF50),
                             contentColor = Color.White
@@ -408,7 +410,10 @@ private fun UniverseQuestionSection(
     }
 
     if (!hasSubmitted) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.keepButtonsWhole(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Button(
                 onClick = { submit("yes") },
                 colors = ButtonDefaults.buttonColors(

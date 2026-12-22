@@ -286,7 +286,7 @@ fun SequenceGameOrdersScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
+                            .verticalScroll(this@LessonFrame.lessonScrollState)
                             .padding(top = 8.dp, bottom = 24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {

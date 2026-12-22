@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.LessonNavRow
 import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -11,10 +13,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -78,6 +77,8 @@ import com.historytracers.app.ui.components.DateUtils
 import com.historytracers.app.ui.components.HtmlRenderer
 import com.historytracers.app.ui.components.MarkdownText
 import com.historytracers.app.ui.components.ScreenAudioButton
+import com.historytracers.app.ui.components.keepButtonsWhole
+import com.historytracers.app.ui.components.lessonImage
 import com.historytracers.app.ui.components.resolveImageSource
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.features.scientificMethodScreenStringsForLanguage
@@ -307,46 +308,46 @@ private fun PracticingMethodContent(
             )
             // The page scrolls in the area above the Sources/smile row; that row has its own
             // strip below it, so it never covers any text or button, scrolled or not.
-            else -> Column(modifier = Modifier.fillMaxSize()) {
-                BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                    val viewportHeight = maxHeight
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .heightIn(min = viewportHeight)
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        PracticingMethodTexts(content)
-                        if (content.answer != null) {
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                PracticingMethodAnswerSection(
-                                    content = content,
-                                    onAnswered = { points -> award(points) }
-                                )
-                            }
+            else -> LessonFrame {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(lessonScrollState)
+                        .heightIn(min = viewportHeight)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    PracticingMethodTexts(content)
+                    if (content.answer != null) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            PracticingMethodAnswerSection(
+                                content = content,
+                                onAnswered = { points -> award(points) }
+                            )
                         }
-
-                        Spacer(Modifier.height(24.dp))
-                        // Short screens: the free space goes above the buttons, so Previous/Next always
-                        // sit right above the Sources menu at the bottom, as in the other lessons.
-                        Spacer(Modifier.weight(1f))
-
-                        PracticingMethodNavigation(
-                            onNavigatePrev = onNavigatePrev,
-                            onNavigateNext = onNavigateNext,
-                            onNavigateToScientificMethod = onNavigateToScientificMethod
-                        )
-
-                        Spacer(Modifier.height(8.dp))
                     }
+
+                    Spacer(Modifier.height(24.dp))
+                    // Short screens: the free space goes above the buttons, so Previous/Next always
+                    // sit right above the Sources menu at the bottom, as in the other lessons.
+                    Spacer(Modifier.weight(1f))
+
+                    PracticingMethodNavigation(
+                        onNavigatePrev = onNavigatePrev,
+                        onNavigateNext = onNavigateNext,
+                        onNavigateToScientificMethod = onNavigateToScientificMethod
+                    )
+
+                    Spacer(Modifier.height(8.dp))
                 }
 
-                PracticingMethodBottomRow(content = content)
+                PracticingMethodBottomRow(
+                    content = content,
+                    modifier = Modifier.lessonFooter(Alignment.BottomStart)
+                )
             }
         }
     }
@@ -391,7 +392,7 @@ private fun PracticingMethodImage(url: String, imgDesc: String?) {
         contentDescription = imgDesc?.trim('*'),
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(max = maxHeight)
+            .lessonImage(maxHeight)
             .padding(vertical = 8.dp),
         contentScale = ContentScale.Fit,
         loading = {
@@ -434,12 +435,7 @@ private fun PracticingMethodNavigation(
         containerColor = Color(0xFF4CAF50),
         contentColor = Color.White
     )
-    // FlowRow wraps the buttons onto a second line on narrow phones or large fonts.
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
+    LessonNavRow {
         if (onNavigatePrev != null) {
             FilledTonalButton(onClick = onNavigatePrev, colors = green) {
                 Icon(
@@ -465,7 +461,11 @@ private fun PracticingMethodNavigation(
     }
     if (onNavigateToScientificMethod != null) {
         Spacer(Modifier.height(12.dp))
-        FilledTonalButton(onClick = onNavigateToScientificMethod, colors = green) {
+        FilledTonalButton(
+            onClick = onNavigateToScientificMethod,
+            modifier = Modifier.keepButtonsWhole(),
+            colors = green
+        ) {
             Text(hub.title, fontWeight = FontWeight.Bold)
         }
     }
@@ -525,7 +525,10 @@ private fun PracticingMethodAnswerSection(
             containerColor = Color(0xFF4CAF50),
             contentColor = Color.White
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.keepButtonsWhole(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Button(onClick = { submit("yes") }, colors = green) { Text(s.common.yes) }
             Button(onClick = { submit("no") }, colors = green) { Text(s.common.no) }
         }

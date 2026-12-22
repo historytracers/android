@@ -534,7 +534,7 @@ fun PracticingMultiplicationWithTypedValuesGameScreen(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth()
-                            .verticalScroll(rememberScrollState())
+                            .verticalScroll(this@LessonFrame.lessonScrollState)
                             .padding(horizontal = 12.dp, vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -674,11 +674,7 @@ fun PracticingMultiplicationWithTypedValuesGameScreen(
                         Spacer(Modifier.height(6.dp))
                     }
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement =
-                            Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)
-                    ) {
+                    LessonNavRow(spacing = 12.dp) {
                         FilledTonalButton(
                             onClick = onNavigatePrev,
                             colors = ButtonDefaults.filledTonalButtonColors(

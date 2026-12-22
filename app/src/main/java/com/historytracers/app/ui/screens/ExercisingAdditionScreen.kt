@@ -50,7 +50,6 @@ import kotlin.random.Random
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.components.LessonNavRow
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import android.graphics.RectF
@@ -374,7 +373,7 @@ fun ExercisingAdditionScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(this@LessonFrame.lessonScrollState),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
             Text(

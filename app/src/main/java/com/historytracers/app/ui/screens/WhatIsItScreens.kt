@@ -40,6 +40,7 @@ import com.historytracers.app.ui.components.TextRenderer
 import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.components.buildHandPath
 import com.historytracers.app.ui.components.drawOneHand
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 import com.historytracers.app.ui.features.miscStringsForLanguage
 import com.historytracers.app.ui.features.whatIsItScreenStringsForLanguage
@@ -203,8 +204,10 @@ private fun PlainHandsPair(modifier: Modifier = Modifier) {
 
     Canvas(
         modifier = modifier
+            // The hands end below 220 units: without the extra height the buttons covered them.
+            .widthIn(max = 480.dp)
             .fillMaxWidth()
-            .aspectRatio(600f / 220f)
+            .aspectRatio(600f / 250f)
     ) {
         val scale = size.width / 600f
         val cx = size.width / 2f
@@ -463,7 +466,10 @@ private fun WhatIsItAnswerSection(
     Spacer(Modifier.height(16.dp))
 
     if (!hasSubmitted) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.keepButtonsWhole(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Button(
                 onClick = { submit("yes") },
                 colors = ButtonDefaults.buttonColors(

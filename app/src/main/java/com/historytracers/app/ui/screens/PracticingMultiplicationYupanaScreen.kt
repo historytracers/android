@@ -5,6 +5,7 @@ import com.historytracers.app.ui.features.placeValueStringsForLanguage
 import com.historytracers.app.ui.components.GameSuccessColor
 import com.historytracers.app.ui.components.YupanaPracticeLayout
 import com.historytracers.app.ui.components.LessonFrame
+import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -38,7 +39,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
@@ -339,7 +339,7 @@ fun PracticingMultiplicationYupanaScreen(
                 Surface(tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
                     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), horizontalArrangement = Arrangement.Start, verticalAlignment = Alignment.CenterVertically) {
                         ScreenBackButton(onClick = onNavigateBack)
-                        Text(text = xs.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 8.dp).weight(1f))
+                        AutoSizeTitleText(text = xs.title, modifier = Modifier.padding(start = 8.dp).weight(1f))
                         ScreenAudioButton(
                             lessonId = MULTIPLYING_YUPANA_SMARTPHONE_FILE,
                             contentId = MULTIPLYING_YUPANA_CONTENT_ID

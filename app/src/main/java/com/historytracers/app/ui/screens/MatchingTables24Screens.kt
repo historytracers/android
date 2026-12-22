@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -469,7 +468,7 @@ fun MatchingTables24GameScreen(
                         .fillMaxSize()
                         .then(
                             if (compactLayout) {
-                                Modifier.verticalScroll(rememberScrollState())
+                                Modifier.verticalScroll(this@LessonFrame.lessonScrollState)
                             } else {
                                 Modifier
                             }
@@ -633,7 +632,7 @@ fun MatchingTables24GameScreen(
 
                     Spacer(Modifier.height(8.dp))
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    LessonNavRow(spacing = 12.dp) {
                         FilledTonalButton(
                             onClick = onNavigatePrev,
                             colors = ButtonDefaults.filledTonalButtonColors(

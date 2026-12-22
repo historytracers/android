@@ -52,6 +52,7 @@ import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.OnButtonYellow
 import kotlinx.coroutines.flow.first
 import kotlin.random.Random
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
 
 private const val HISTORYTRACERS_ORIGIN = "https://www.historytracers.org/"
@@ -497,7 +498,7 @@ fun PracticingWithQuipusScreen(
                 modifier = if (compact) {
                     Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(this@LessonFrame.lessonScrollState)
                         .padding(16.dp)
                 } else {
                     Modifier
@@ -671,6 +672,7 @@ fun PracticingWithQuipusScreen(
                     Spacer(Modifier.height(8.dp))
                     FilledTonalButton(
                         onClick = onNavigateToAnotherWayToCount,
+                        modifier = Modifier.keepButtonsWhole(),
                         colors = ButtonDefaults.filledTonalButtonColors(
                             containerColor = Color(0xFF4CAF50),
                             contentColor = Color.White
