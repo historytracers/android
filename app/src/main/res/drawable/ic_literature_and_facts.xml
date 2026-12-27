@@ -1,0 +1,39 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Literature and Facts: an open book with lines of text. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- background -->
+    <path
+        android:fillColor="#E8F4F8"
+        android:pathData="M4,60 a56,56 0 1,0 112,0 a56,56 0 1,0 -112,0Z" />
+    <!-- cover -->
+    <path
+        android:fillColor="#B5533C"
+        android:strokeColor="#2E4A62"
+        android:strokeWidth="4"
+        android:strokeLineJoin="round"
+        android:pathData="M18,38 L102,38 L102,90 L18,90Z" />
+    <!-- left page -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#2E4A62"
+        android:strokeWidth="4"
+        android:strokeLineJoin="round"
+        android:pathData="M60,40 Q44,27 25,31 L25,81 Q44,77 60,88Z" />
+    <!-- right page -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#2E4A62"
+        android:strokeWidth="4"
+        android:strokeLineJoin="round"
+        android:pathData="M60,40 Q76,27 95,31 L95,81 Q76,77 60,88Z" />
+    <!-- lines of text -->
+    <path
+        android:strokeColor="#3FBFA8"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M34,43 Q43,42 51,47 M34,55 Q43,54 51,59 M34,67 Q43,66 51,71 M86,43 Q77,42 69,47 M86,55 Q77,54 69,59 M86,67 Q77,66 69,71" />
+</vector>
