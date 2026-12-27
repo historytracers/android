@@ -78,7 +78,8 @@ private data class SubjectItem(
 fun SubjectsScreen(
     onNavigateToFundamentals: () -> Unit = {},
     onNavigateToPhysics: () -> Unit = {},
-    onNavigateToChemistry: () -> Unit = {}
+    onNavigateToChemistry: () -> Unit = {},
+    onNavigateToHumanHistory: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val ss = subjectsScreenStringsForLanguage(LocalAppLanguage.current)
@@ -114,6 +115,12 @@ fun SubjectsScreen(
                     tagline = ss.physicsTagline,
                     icons = listOf("⚛️", "⭐"),
                     onClick = onNavigateToPhysics
+                ),
+                SubjectItem(
+                    title = ss.humanHistory,
+                    tagline = ss.humanHistory,
+                    icons = listOf("\uD83E\uDDD1"),
+                    onClick = onNavigateToHumanHistory
                 )
             )
 
@@ -316,14 +323,18 @@ private fun SubjectButton(
                 .background(ButtonYellow)
                 .clickable(role = Role.Button, onClick = subject.onClick)
                 .semantics {
-                    contentDescription = "${subject.title}. ${subject.tagline}"
+                    contentDescription = if (subject.title == subject.tagline) {
+                        subject.title
+                    } else {
+                        "${subject.title}. ${subject.tagline}"
+                    }
                 },
             contentAlignment = Alignment.Center
         ) {
             val baseSize = when {
                 subject.icons.size >= 3 -> 24.dp
                 subject.icons.size == 2 -> 30.dp
-                else -> 38.dp
+                else -> 52.dp
             }
             val iconCount = subject.icons.size.coerceAtLeast(1)
             val iconGap = 2.dp * (iconCount - 1)

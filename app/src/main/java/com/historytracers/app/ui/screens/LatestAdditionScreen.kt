@@ -37,7 +37,7 @@ import com.historytracers.app.ui.features.runningAmongNumbersScreenStringsForLan
 import com.historytracers.app.ui.features.sharedOriginScreenStringsForLanguage
 import com.historytracers.app.ui.features.sharingWithWhomScreenStringsForLanguage
 import com.historytracers.app.ui.features.universeExpansionScreenStringsForLanguage
-import com.historytracers.app.ui.features.whichMethodScreenStringsForLanguage
+import com.historytracers.app.ui.features.whichSourceScreenStringsForLanguage
 import com.historytracers.app.ui.features.ibnAlHaythamScreenStringsForLanguage
 import com.historytracers.app.ui.features.theMethodScreenStringsForLanguage
 import com.historytracers.app.ui.features.practicingMethodScreenStringsForLanguage
@@ -140,7 +140,8 @@ fun LatestAdditionScreen(
     onNavigateToIbnAlHaytham: () -> Unit = {},
     onNavigateToTheMethod: () -> Unit = {},
     onNavigateToPracticingMethod: () -> Unit = {},
-    onNavigateToNothingIsForever: () -> Unit = {}
+    onNavigateToNothingIsForever: () -> Unit = {},
+    onNavigateToWhichSource: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = latestAdditionScreenStringsForLanguage(LocalAppLanguage.current)
@@ -152,7 +153,7 @@ fun LatestAdditionScreen(
     val swws = sharingWithWhomScreenStringsForLanguage(LocalAppLanguage.current)
     val ues = universeExpansionScreenStringsForLanguage(LocalAppLanguage.current)
     val exs = expandingScreenStringsForLanguage(LocalAppLanguage.current)
-    val wms = whichMethodScreenStringsForLanguage(LocalAppLanguage.current)
+    val wss = whichSourceScreenStringsForLanguage(LocalAppLanguage.current)
     val iahs = ibnAlHaythamScreenStringsForLanguage(LocalAppLanguage.current)
     val tms = theMethodScreenStringsForLanguage(LocalAppLanguage.current)
     val pms = practicingMethodScreenStringsForLanguage(LocalAppLanguage.current)
@@ -162,9 +163,24 @@ fun LatestAdditionScreen(
     val completedAbacus by preferences.completedAbacusSections.collectAsState(initial = emptySet())
     val completedReturning by preferences.completedReturningSections.collectAsState(initial = emptySet())
     val completedLongDivision by preferences.completedLongDivisionSections.collectAsState(initial = emptySet())
+    val completedLiteratureAndFacts by preferences.completedLiteratureAndFactsSections.collectAsState(initial = emptySet())
     val completedScientificMethod by preferences.completedScientificMethodSections.collectAsState(initial = emptySet())
 
     val entries = listOf(
+        LatestAdditionEntry(
+            sectionId = WHICH_SOURCE_SECTION_ID,
+            label = wss.title,
+            icon = {
+                Text(
+                    text = "?",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+            },
+            isCompleted = { WHICH_SOURCE_SECTION_ID in completedLiteratureAndFacts },
+            onNavigate = onNavigateToWhichSource
+        ),
         LatestAdditionEntry(
             sectionId = NOTHING_IS_FOREVER_SECTION_ID,
             label = nifs.title,
@@ -216,20 +232,6 @@ fun LatestAdditionScreen(
             },
             isCompleted = { IBN_AL_HAYTHAM_SECTION_ID in completedScientificMethod },
             onNavigate = onNavigateToIbnAlHaytham
-        ),
-        LatestAdditionEntry(
-            sectionId = WHICH_METHOD_SECTION_ID,
-            label = wms.title,
-            icon = {
-                Text(
-                    text = "?",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-            },
-            isCompleted = { WHICH_METHOD_SECTION_ID in completedScientificMethod },
-            onNavigate = onNavigateToWhichMethod
         ),
     )
 
