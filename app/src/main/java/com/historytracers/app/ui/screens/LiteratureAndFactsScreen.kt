@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -91,7 +92,10 @@ private const val LITERATURE_AND_FACTS_LEVEL_BONUS = 10
  * are done.
  */
 val LITERATURE_AND_FACTS_LEVEL_SECTION_IDS = listOf(
-    WHICH_SOURCE_SECTION_ID
+    WHICH_SOURCE_SECTION_ID,
+    FIRST_HUMANS_SECTION_ID,
+    MIDDLE_EAST_ARCHAEOLOGY_SECTION_ID,
+    MESOAMERICAN_ARCHAEOLOGY_SECTION_ID
 )
 
 /** Hub of the Literature and Facts classes, opened from the Human History screen. */
@@ -101,7 +105,10 @@ fun LiteratureAndFactsScreen(
     onScoreChanged: (Int) -> Unit = {},
     onNavigateToCongratulation: () -> Unit = {},
     onNavigateBack: () -> Unit = {},
-    onNavigateToWhichSource: () -> Unit = {}
+    onNavigateToWhichSource: () -> Unit = {},
+    onNavigateToFirstHumans: () -> Unit = {},
+    onNavigateToMiddleEastArchaeology: () -> Unit = {},
+    onNavigateToMesoamericanArchaeology: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = literatureAndFactsScreenStringsForLanguage(LocalAppLanguage.current)
@@ -113,6 +120,9 @@ fun LiteratureAndFactsScreen(
 
     val completedSections by preferences.completedLiteratureAndFactsSections.collectAsState(initial = emptySet())
     val whichSourceDone = WHICH_SOURCE_SECTION_ID in completedSections
+    val firstHumansDone = FIRST_HUMANS_SECTION_ID in completedSections
+    val middleEastArchaeologyDone = MIDDLE_EAST_ARCHAEOLOGY_SECTION_ID in completedSections
+    val mesoamericanArchaeologyDone = MESOAMERICAN_ARCHAEOLOGY_SECTION_ID in completedSections
 
     // "Next Level" flag: enabled once every class above is completed.
     val levelController = remember {
@@ -169,6 +179,44 @@ fun LiteratureAndFactsScreen(
                         color = OnButtonYellow,
                         fontWeight = FontWeight.Bold,
                         fontSize = with(LocalDensity.current) { HUB_CIRCLE_CONTENT_SIZE.toSp() }
+                    )
+                }
+
+                // Turns dark once the class conclusion is reached.
+                LiteratureAndFactsCircleButton(
+                    label = xs.firstHumans,
+                    containerColor = if (firstHumansDone) ButtonYellowDark else ButtonYellow,
+                    onClick = onNavigateToFirstHumans
+                ) {
+                    Text(
+                        text = "\uD83D\uDC80",
+                        fontSize = with(LocalDensity.current) { HUB_CIRCLE_CONTENT_SIZE.toSp() }
+                    )
+                }
+
+                // Turns dark once a game is finished.
+                LiteratureAndFactsCircleButton(
+                    label = xs.middleEastArchaeology,
+                    containerColor = if (middleEastArchaeologyDone) ButtonYellowDark else ButtonYellow,
+                    onClick = onNavigateToMiddleEastArchaeology
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_cuneiform),
+                        contentDescription = null,
+                        modifier = Modifier.size(HUB_CIRCLE_CONTENT_SIZE)
+                    )
+                }
+
+                // Turns dark once a game is finished.
+                LiteratureAndFactsCircleButton(
+                    label = xs.mesoamericanArchaeology,
+                    containerColor = if (mesoamericanArchaeologyDone) ButtonYellowDark else ButtonYellow,
+                    onClick = onNavigateToMesoamericanArchaeology
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_mesoamerican_vase),
+                        contentDescription = null,
+                        modifier = Modifier.size(HUB_CIRCLE_CONTENT_SIZE)
                     )
                 }
 

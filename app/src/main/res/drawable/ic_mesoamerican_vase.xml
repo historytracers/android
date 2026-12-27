@@ -1,0 +1,43 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Mesoamerican Archaeology: a clay vase with the Mesoamerican number 8 (three dots over a bar: 1 + 1 + 1 + 5). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- body -->
+    <path
+        android:fillColor="#C8643C"
+        android:strokeColor="#5E2A17"
+        android:strokeWidth="4"
+        android:strokeLineJoin="round"
+        android:pathData="M40,16 L80,16 Q78,28 88,34 Q110,46 108,68 Q106,94 82,110 L38,110 Q14,94 12,68 Q10,46 32,34 Q42,28 40,16Z" />
+    <!-- light band that holds the number -->
+    <path
+        android:fillColor="#F6E3BC"
+        android:strokeColor="#5E2A17"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round"
+        android:pathData="M16,50 L104,50 Q109,60 108,70 Q107,80 102,90 L18,90 Q13,80 12,70 Q11,60 16,50Z" />
+    <!-- rim -->
+    <path
+        android:fillColor="#A84B29"
+        android:strokeColor="#5E2A17"
+        android:strokeWidth="4"
+        android:strokeLineJoin="round"
+        android:pathData="M34,8 L86,8 L86,18 L34,18Z" />
+    <!-- three dots: 1 + 1 + 1 -->
+    <path
+        android:fillColor="#3A1A0E"
+        android:pathData="M31,63 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0Z" />
+    <path
+        android:fillColor="#3A1A0E"
+        android:pathData="M53,63 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0Z" />
+    <path
+        android:fillColor="#3A1A0E"
+        android:pathData="M75,63 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0Z" />
+    <!-- bar: 5 -->
+    <path
+        android:fillColor="#3A1A0E"
+        android:pathData="M33,74 L87,74 Q90,74 90,77 L90,81 Q90,84 87,84 L33,84 Q30,84 30,81 L30,77 Q30,74 33,74Z" />
+</vector>

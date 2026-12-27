@@ -14,6 +14,14 @@ private val LOCAL_ASSET_IMAGES = mapOf(
         to "MexicoCityMuseo/HomoSapiens.jpg",
     "https://www.historytracers.org/images/MexicoCityMuseo/Oaxaca.jpg"
         to "MexicoCityMuseo/Oaxaca.jpg",
+    "https://www.historytracers.org/images/DonsMaps/dsc03345flores.jpg"
+        to "DonsMaps/dsc03345flores.jpg",
+    "https://www.historytracers.org/images/DonsMaps/img_6647rudolfensis.jpg"
+        to "DonsMaps/img_6647rudolfensis.jpg",
+    "https://www.historytracers.org/images/DonsMaps/img_6776erectusdmanisi.jpg"
+        to "DonsMaps/img_6776erectusdmanisi.jpg",
+    "https://www.historytracers.org/images/DonsMaps/img_6801ferrassie.jpg"
+        to "DonsMaps/img_6801ferrassie.jpg",
     "https://www.historytracers.org/images/DonsMaps/img_6652habilissm.jpg"
         to "DonsMaps/img_6652habilissm.jpg",
     "https://www.historytracers.org/images/ResearchGate/Figura-9-Hueso-de-Lebombo.png"

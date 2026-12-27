@@ -6,21 +6,33 @@ import androidx.compose.runtime.staticCompositionLocalOf
 data class LiteratureAndFactsScreenStrings(
     val title: String,
     val whichSource: String,
+    val firstHumans: String,
+    val middleEastArchaeology: String,
+    val mesoamericanArchaeology: String,
 )
 
 val EnLiteratureAndFactsScreenStrings = LiteratureAndFactsScreenStrings(
     title = "Literature and Facts",
     whichSource = "Which Source Do I Use?",
+    firstHumans = "Are We the First Humans?",
+    middleEastArchaeology = "Middle-East Archaeology",
+    mesoamericanArchaeology = "Mesoamerican Archaeology",
 )
 
 val PtLiteratureAndFactsScreenStrings = LiteratureAndFactsScreenStrings(
     title = "Literatura e fatos",
     whichSource = "Qual fonte eu uso?",
+    firstHumans = "Somos os primeiros humanos?",
+    middleEastArchaeology = "Arqueologia do Oriente Médio",
+    mesoamericanArchaeology = "Arqueologia mesoamericana",
 )
 
 val EsLiteratureAndFactsScreenStrings = LiteratureAndFactsScreenStrings(
     title = "Literatura y hechos",
     whichSource = "¿Qué fuente uso?",
+    firstHumans = "¿Somos los primeros humanos?",
+    middleEastArchaeology = "Arqueología de Oriente Medio",
+    mesoamericanArchaeology = "Arqueología mesoamericana",
 )
 
 val LocalLiteratureAndFactsScreenStrings = staticCompositionLocalOf { EnLiteratureAndFactsScreenStrings }

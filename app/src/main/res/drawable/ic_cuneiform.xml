@@ -1,0 +1,30 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Middle-East Archaeology: a clay tablet with the cuneiform sign AN (sky), made of four crossing wedges. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- clay tablet -->
+    <path
+        android:fillColor="#D2A56D"
+        android:strokeColor="#7A5230"
+        android:strokeWidth="4"
+        android:strokeLineJoin="round"
+        android:pathData="M22,8 Q60,2 98,8 Q112,10 113,24 Q118,60 113,96 Q112,110 98,112 Q60,118 22,112 Q8,110 7,96 Q2,60 7,24 Q8,10 22,8Z" />
+    <!-- horizontal wedge -->
+    <path
+        android:fillColor="#4A2F1A"
+        android:pathData="M18,48 L36,58 L104,60 L36,62 L18,72Z" />
+    <!-- vertical wedge -->
+    <path
+        android:fillColor="#4A2F1A"
+        android:pathData="M48,16 L58,34 L60,104 L62,34 L72,16Z" />
+    <!-- diagonal wedges -->
+    <path
+        android:fillColor="#4A2F1A"
+        android:pathData="M22,37 L41,43 L90,90 L43,41 L37,22Z" />
+    <path
+        android:fillColor="#4A2F1A"
+        android:pathData="M83,22 L77,41 L30,90 L79,43 L98,37Z" />
+</vector>
