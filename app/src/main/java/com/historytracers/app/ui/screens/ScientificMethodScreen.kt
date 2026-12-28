@@ -4,6 +4,7 @@ package com.historytracers.app.ui.screens
 import com.historytracers.app.ui.components.topBarIconButtonSize
 import com.historytracers.app.ui.components.ScreenBackButton
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -105,6 +106,7 @@ val SCIENTIFIC_METHOD_LEVEL_SECTION_IDS = listOf(
 /** Hub of the Scientific Method classes, opened from the Physics screen. */
 @Composable
 fun ScientificMethodScreen(
+    scrollState: ScrollState = rememberScrollState(),
     currentScore: Int = 0,
     onScoreChanged: (Int) -> Unit = {},
     onNavigateToCongratulation: () -> Unit = {},
@@ -172,7 +174,7 @@ fun ScientificMethodScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scrollState)
                     .padding(horizontal = 24.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(itemGap),
                 horizontalAlignment = Alignment.CenterHorizontally

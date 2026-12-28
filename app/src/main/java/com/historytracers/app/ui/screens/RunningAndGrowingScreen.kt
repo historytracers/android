@@ -4,6 +4,7 @@ package com.historytracers.app.ui.screens
 import com.historytracers.app.ui.components.topBarIconButtonSize
 import com.historytracers.app.ui.components.ScreenBackButton
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -47,6 +48,7 @@ private val runningAndGrowingSectionIds = listOf(
 
 @Composable
 fun RunningAndGrowingScreen(
+    scrollState: ScrollState = rememberScrollState(),
     currentScore: Int = 0,
     onScoreChanged: (Int) -> Unit = {},
     onNavigateBack: () -> Unit = {},
@@ -146,7 +148,7 @@ fun RunningAndGrowingScreen(
             contentAlignment = Alignment.Center
         ) {
             Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
+                modifier = Modifier.verticalScroll(scrollState),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {

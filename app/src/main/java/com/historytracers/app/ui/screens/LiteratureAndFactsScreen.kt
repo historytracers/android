@@ -2,6 +2,7 @@
 package com.historytracers.app.ui.screens
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -97,12 +98,14 @@ val LITERATURE_AND_FACTS_LEVEL_SECTION_IDS = listOf(
     MIDDLE_EAST_ARCHAEOLOGY_SECTION_ID,
     MESOAMERICAN_ARCHAEOLOGY_SECTION_ID,
     ARE_YOU_MY_FATHER_SECTION_ID,
-    OUR_SURNAME_SECTION_ID
+    OUR_SURNAME_SECTION_ID,
+    REVIEWING_SECTION_ID
 )
 
 /** Hub of the Literature and Facts classes, opened from the Human History screen. */
 @Composable
 fun LiteratureAndFactsScreen(
+    scrollState: ScrollState = rememberScrollState(),
     currentScore: Int = 0,
     onScoreChanged: (Int) -> Unit = {},
     onNavigateToCongratulation: () -> Unit = {},
@@ -112,7 +115,8 @@ fun LiteratureAndFactsScreen(
     onNavigateToMiddleEastArchaeology: () -> Unit = {},
     onNavigateToMesoamericanArchaeology: () -> Unit = {},
     onNavigateToAreYouMyFather: () -> Unit = {},
-    onNavigateToOurSurname: () -> Unit = {}
+    onNavigateToOurSurname: () -> Unit = {},
+    onNavigateToReviewing: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = literatureAndFactsScreenStringsForLanguage(LocalAppLanguage.current)
@@ -129,6 +133,7 @@ fun LiteratureAndFactsScreen(
     val mesoamericanArchaeologyDone = MESOAMERICAN_ARCHAEOLOGY_SECTION_ID in completedSections
     val areYouMyFatherDone = ARE_YOU_MY_FATHER_SECTION_ID in completedSections
     val ourSurnameDone = OUR_SURNAME_SECTION_ID in completedSections
+    val reviewingDone = REVIEWING_SECTION_ID in completedSections
 
     // "Next Level" flag: enabled once every class above is completed.
     val levelController = remember {
@@ -169,7 +174,7 @@ fun LiteratureAndFactsScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scrollState)
                     .padding(horizontal = 24.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -249,6 +254,18 @@ fun LiteratureAndFactsScreen(
                         painter = painterResource(R.drawable.ic_family),
                         contentDescription = null,
                         modifier = Modifier.size(HUB_CIRCLE_CONTENT_SIZE)
+                    )
+                }
+
+                // Turns dark once the class conclusion is reached.
+                LiteratureAndFactsCircleButton(
+                    label = xs.reviewing,
+                    containerColor = if (reviewingDone) ButtonYellowDark else ButtonYellow,
+                    onClick = onNavigateToReviewing
+                ) {
+                    Text(
+                        text = "\uD83E\uDD14",
+                        fontSize = with(LocalDensity.current) { HUB_CIRCLE_CONTENT_SIZE.toSp() }
                     )
                 }
 

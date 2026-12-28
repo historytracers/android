@@ -111,7 +111,8 @@ import kotlinx.coroutines.withContext
  * (common/src/smartphone/{lang}/<id>.json) with the introduction, the rules, what the sources say
  * in each level and the last screen ([endId]); [levels] has the questions. [sectionId] is
  * recorded in [UserPreferences.completedLiteratureAndFactsSections] when a game is finished.
- * [minKinds] is the minimum number of levels of each kind in one game.
+ * [minKinds] is the minimum number of levels of each kind in one game. A class made only of text
+ * screens has no levels, and [endId] is its conclusion.
  */
 internal class SourcesGame(
     val smartphoneFile: String,
@@ -501,7 +502,11 @@ private fun SourcesGameFeedbackText(text: String, right: Boolean, modifier: Modi
     )
 }
 
-/** A text screen of the lesson: the introduction (image or yes/no question), or the rules. */
+/**
+ * A text screen of the lesson: the introduction (image or yes/no question), the rules, or the
+ * conclusion of a class without a game, which records the class and returns to the hub when
+ * [onNavigateToLiteratureAndFacts] is set.
+ */
 @Composable
 internal fun SourcesGameTextScreen(
     lesson: SourcesGame,
@@ -510,7 +515,8 @@ internal fun SourcesGameTextScreen(
     onScoreChanged: (Int) -> Unit,
     onNavigateBack: () -> Unit,
     onNavigatePrev: (() -> Unit)? = null,
-    onNavigateNext: (() -> Unit)? = null
+    onNavigateNext: (() -> Unit)? = null,
+    onNavigateToLiteratureAndFacts: (() -> Unit)? = null
 ) {
     BackHandler { onNavigateBack() }
     val s = LocalUiStrings.current
@@ -553,6 +559,12 @@ internal fun SourcesGameTextScreen(
         if (node != null && !arrivalHandled) {
             arrivalHandled = true
             award(node.score)
+            if (onNavigateToLiteratureAndFacts != null) {
+                // NonCancellable: leaving right away must not drop the completion or the streak.
+                withContext(NonCancellable) {
+                    preferences.completeLiteratureAndFactsSection(lesson.sectionId)
+                }
+            }
         }
     }
 
@@ -599,7 +611,8 @@ internal fun SourcesGameTextScreen(
 
                     SourcesGameNavigation(
                         onNavigatePrev = onNavigatePrev,
-                        onNavigateNext = onNavigateNext
+                        onNavigateNext = onNavigateNext,
+                        onNavigateToLiteratureAndFacts = onNavigateToLiteratureAndFacts
                     )
 
                     Spacer(Modifier.height(8.dp))
@@ -773,9 +786,11 @@ private fun SourcesGameImage(url: String, imgDesc: String?) {
 @Composable
 private fun SourcesGameNavigation(
     onNavigatePrev: (() -> Unit)?,
-    onNavigateNext: (() -> Unit)?
+    onNavigateNext: (() -> Unit)?,
+    onNavigateToLiteratureAndFacts: (() -> Unit)?
 ) {
     val s = LocalUiStrings.current
+    val hub = literatureAndFactsScreenStringsForLanguage(LocalAppLanguage.current)
     val green = ButtonDefaults.filledTonalButtonColors(
         containerColor = Color(0xFF4CAF50),
         contentColor = Color.White
@@ -802,6 +817,16 @@ private fun SourcesGameNavigation(
                     modifier = Modifier.size(24.dp)
                 )
             }
+        }
+    }
+    if (onNavigateToLiteratureAndFacts != null) {
+        Spacer(Modifier.height(12.dp))
+        FilledTonalButton(
+            onClick = onNavigateToLiteratureAndFacts,
+            modifier = Modifier.keepButtonsWhole(),
+            colors = green
+        ) {
+            Text(hub.title, fontWeight = FontWeight.Bold)
         }
     }
 }

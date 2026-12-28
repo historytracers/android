@@ -38,7 +38,7 @@ import com.historytracers.app.ui.features.sharedOriginScreenStringsForLanguage
 import com.historytracers.app.ui.features.sharingWithWhomScreenStringsForLanguage
 import com.historytracers.app.ui.features.universeExpansionScreenStringsForLanguage
 import com.historytracers.app.ui.features.ourSurnameScreenStringsForLanguage
-import com.historytracers.app.ui.features.firstHumansScreenStringsForLanguage
+import com.historytracers.app.ui.features.reviewingScreenStringsForLanguage
 import com.historytracers.app.ui.features.middleEastArchaeologyScreenStringsForLanguage
 import com.historytracers.app.ui.features.mesoamericanArchaeologyScreenStringsForLanguage
 import com.historytracers.app.ui.features.areYouMyFatherScreenStringsForLanguage
@@ -146,7 +146,8 @@ fun LatestAdditionScreen(
     onNavigateToMiddleEastArchaeology: () -> Unit = {},
     onNavigateToMesoamericanArchaeology: () -> Unit = {},
     onNavigateToAreYouMyFather: () -> Unit = {},
-    onNavigateToOurSurname: () -> Unit = {}
+    onNavigateToOurSurname: () -> Unit = {},
+    onNavigateToReviewing: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = latestAdditionScreenStringsForLanguage(LocalAppLanguage.current)
@@ -159,7 +160,7 @@ fun LatestAdditionScreen(
     val ues = universeExpansionScreenStringsForLanguage(LocalAppLanguage.current)
     val exs = expandingScreenStringsForLanguage(LocalAppLanguage.current)
     val oss = ourSurnameScreenStringsForLanguage(LocalAppLanguage.current)
-    val fhs = firstHumansScreenStringsForLanguage(LocalAppLanguage.current)
+    val rvs = reviewingScreenStringsForLanguage(LocalAppLanguage.current)
     val meas = middleEastArchaeologyScreenStringsForLanguage(LocalAppLanguage.current)
     val mesos = mesoamericanArchaeologyScreenStringsForLanguage(LocalAppLanguage.current)
     val ayfs = areYouMyFatherScreenStringsForLanguage(LocalAppLanguage.current)
@@ -172,6 +173,20 @@ fun LatestAdditionScreen(
     val completedScientificMethod by preferences.completedScientificMethodSections.collectAsState(initial = emptySet())
 
     val entries = listOf(
+        LatestAdditionEntry(
+            sectionId = REVIEWING_SECTION_ID,
+            label = rvs.title,
+            icon = {
+                Text(
+                    text = "\uD83E\uDD14",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+            },
+            isCompleted = { REVIEWING_SECTION_ID in completedLiteratureAndFacts },
+            onNavigate = onNavigateToReviewing
+        ),
         LatestAdditionEntry(
             sectionId = OUR_SURNAME_SECTION_ID,
             label = oss.title,
@@ -223,20 +238,6 @@ fun LatestAdditionScreen(
             },
             isCompleted = { MIDDLE_EAST_ARCHAEOLOGY_SECTION_ID in completedLiteratureAndFacts },
             onNavigate = onNavigateToMiddleEastArchaeology
-        ),
-        LatestAdditionEntry(
-            sectionId = FIRST_HUMANS_SECTION_ID,
-            label = fhs.title,
-            icon = {
-                Text(
-                    text = "\uD83D\uDC80",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-            },
-            isCompleted = { FIRST_HUMANS_SECTION_ID in completedLiteratureAndFacts },
-            onNavigate = onNavigateToFirstHumans
         ),
     )
 

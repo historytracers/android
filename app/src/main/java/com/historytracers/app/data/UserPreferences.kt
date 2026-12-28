@@ -231,7 +231,7 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
             MULTIPLICATION_OBJECT_KEY.name,
             // Taught once on this phone; never restored from Drive on another device.
             SEEN_UI_HINTS_KEY.name
-        )
+        ) + HubScroll.entries.map { it.preferenceName }
 
         // Known preference names and their declared types. Used to reject imports that
         // try to store a value under a known name with the wrong type.
@@ -244,7 +244,7 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
             MULTIPLICATION_TABLE_SCROLL_KEY.name, WHO_AM_I_SCROLL_KEY.name,
             UNIVERSE_EXPANSION_STEP_KEY.name, DRIVE_SYNC_RESET_VERSION_KEY.name,
             MULTIPLICATION_OBJECT_KEY.name
-        )
+        ) + HubScroll.entries.map { it.preferenceName }
         private val LONG_PREFERENCE_NAMES = setOf(
             BREAK_START_TIME_KEY.name, DRIVE_SYNC_LAST_SYNC_KEY.name
         )
@@ -557,6 +557,17 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
     suspend fun setMultiplicationTableScroll(value: Int) {
         context.dataStore.edit { preferences ->
             preferences[MULTIPLICATION_TABLE_SCROLL_KEY] = value
+        }
+    }
+
+    fun hubScroll(hub: HubScroll): Flow<Int> = context.dataStore.data.map { preferences ->
+        preferences[intPreferencesKey(hub.preferenceName)] ?: 0
+    }
+
+    suspend fun setHubScroll(hub: HubScroll, value: Int) {
+        val key = intPreferencesKey(hub.preferenceName)
+        context.dataStore.edit { preferences ->
+            if ((preferences[key] ?: 0) != value) preferences[key] = value
         }
     }
 
