@@ -3,6 +3,7 @@ package com.historytracers.app.ui.screens
 
 import com.historytracers.app.ui.components.topBarIconButtonSize
 import com.historytracers.app.ui.components.ScreenBackButton
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
@@ -58,6 +59,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun ChemistryScreen(
+    scrollState: ScrollState = rememberScrollState(),
     onNavigateBack: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
@@ -79,7 +81,7 @@ fun ChemistryScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scrollState)
                     .padding(vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {

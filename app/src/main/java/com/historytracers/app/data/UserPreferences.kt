@@ -163,6 +163,7 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         private val LONG_DIVISION_SECTIONS_KEY = stringSetPreferencesKey("long_division_sections")
         private val MULTIPLICATION_TABLE_SECTIONS_KEY = stringSetPreferencesKey("multiplication_table_sections")
         private val SCIENTIFIC_METHOD_SECTIONS_KEY = stringSetPreferencesKey("scientific_method_sections")
+        private val LITERATURE_AND_FACTS_SECTIONS_KEY = stringSetPreferencesKey("literature_and_facts_sections")
         private val CLAIMED_LEVELS_KEY = stringSetPreferencesKey("claimed_levels")
         private val ONBOARDING_COMPLETED_KEY = booleanPreferencesKey("onboarding_completed")
         private val NOTIFICATION_PERMISSION_REQUESTED_KEY =
@@ -230,7 +231,7 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
             MULTIPLICATION_OBJECT_KEY.name,
             // Taught once on this phone; never restored from Drive on another device.
             SEEN_UI_HINTS_KEY.name
-        )
+        ) + HubScroll.entries.map { it.preferenceName }
 
         // Known preference names and their declared types. Used to reject imports that
         // try to store a value under a known name with the wrong type.
@@ -243,7 +244,7 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
             MULTIPLICATION_TABLE_SCROLL_KEY.name, WHO_AM_I_SCROLL_KEY.name,
             UNIVERSE_EXPANSION_STEP_KEY.name, DRIVE_SYNC_RESET_VERSION_KEY.name,
             MULTIPLICATION_OBJECT_KEY.name
-        )
+        ) + HubScroll.entries.map { it.preferenceName }
         private val LONG_PREFERENCE_NAMES = setOf(
             BREAK_START_TIME_KEY.name, DRIVE_SYNC_LAST_SYNC_KEY.name
         )
@@ -270,7 +271,8 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
             WHERE_ARE_WE_FROM_SECTIONS_KEY.name, ANOTHER_WAY_TO_COUNT_SECTIONS_KEY.name,
             AROUND_THE_WORLD_SECTIONS_KEY.name, AROUND_THE_WORLD_ADDITION_SECTIONS_KEY.name,
             LONG_DIVISION_SECTIONS_KEY.name, MULTIPLICATION_TABLE_SECTIONS_KEY.name,
-            SCIENTIFIC_METHOD_SECTIONS_KEY.name, CLAIMED_LEVELS_KEY.name,
+            SCIENTIFIC_METHOD_SECTIONS_KEY.name, LITERATURE_AND_FACTS_SECTIONS_KEY.name,
+            CLAIMED_LEVELS_KEY.name,
             SEEN_NEW_HUBS_KEY.name, AWARDED_SCREENS_KEY.name, ARRIVAL_AWARDED_SCREENS_KEY.name,
             SEEN_UI_HINTS_KEY.name
         )
@@ -558,6 +560,17 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         }
     }
 
+    fun hubScroll(hub: HubScroll): Flow<Int> = context.dataStore.data.map { preferences ->
+        preferences[intPreferencesKey(hub.preferenceName)] ?: 0
+    }
+
+    suspend fun setHubScroll(hub: HubScroll, value: Int) {
+        val key = intPreferencesKey(hub.preferenceName)
+        context.dataStore.edit { preferences ->
+            if ((preferences[key] ?: 0) != value) preferences[key] = value
+        }
+    }
+
     val whoAmIScroll: Flow<Int> = context.dataStore.data.map { preferences ->
         preferences[WHO_AM_I_SCROLL_KEY] ?: 0
     }
@@ -785,6 +798,30 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         context.dataStore.edit { preferences ->
             preferences[SCIENTIFIC_METHOD_SECTIONS_KEY] =
                 (preferences[SCIENTIFIC_METHOD_SECTIONS_KEY] ?: emptySet()) + section
+            applyLessonCompletionStreak(preferences)
+        }
+    }
+
+    /** Classes completed inside the Literature and Facts hub (Human History subject). */
+    val completedLiteratureAndFactsSections: Flow<Set<String>> = context.dataStore.data.map { preferences ->
+        preferences[LITERATURE_AND_FACTS_SECTIONS_KEY] ?: emptySet()
+    }
+
+    suspend fun markLiteratureAndFactsSectionCompleted(section: String) {
+        context.dataStore.edit { preferences ->
+            preferences[LITERATURE_AND_FACTS_SECTIONS_KEY] =
+                (preferences[LITERATURE_AND_FACTS_SECTIONS_KEY] ?: emptySet()) + section
+        }
+    }
+
+    /**
+     * Marks a Literature and Facts class as completed and records the day's streak in one
+     * edit, so both are written together (or neither is).
+     */
+    suspend fun completeLiteratureAndFactsSection(section: String) {
+        context.dataStore.edit { preferences ->
+            preferences[LITERATURE_AND_FACTS_SECTIONS_KEY] =
+                (preferences[LITERATURE_AND_FACTS_SECTIONS_KEY] ?: emptySet()) + section
             applyLessonCompletionStreak(preferences)
         }
     }
@@ -1529,6 +1566,7 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         preferences[LONG_DIVISION_SECTIONS_KEY] = emptySet()
         preferences[MULTIPLICATION_TABLE_SECTIONS_KEY] = emptySet()
         preferences[SCIENTIFIC_METHOD_SECTIONS_KEY] = emptySet()
+        preferences[LITERATURE_AND_FACTS_SECTIONS_KEY] = emptySet()
         preferences[CLAIMED_LEVELS_KEY] = emptySet()
         preferences[AWARDED_SCREENS_KEY] = emptySet()
         preferences[ARRIVAL_AWARDED_SCREENS_KEY] = emptySet()

@@ -3,6 +3,7 @@ package com.historytracers.app.ui.screens
 
 import com.historytracers.app.ui.components.topBarIconButtonSize
 import com.historytracers.app.ui.components.ScreenBackButton
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -150,6 +151,7 @@ private fun BoxScope.NewHubSunBadge() {
 
 @Composable
 fun IndexScreen(
+    scrollState: ScrollState = rememberScrollState(),
     onNavigateBack: () -> Unit = {},
     onNavigateToWhoAmI: () -> Unit = {},
     onNavigateToFirstSteps: () -> Unit = {},
@@ -233,7 +235,7 @@ fun IndexScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(top = 64.dp)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(scrollState),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {

@@ -37,11 +37,11 @@ import com.historytracers.app.ui.features.runningAmongNumbersScreenStringsForLan
 import com.historytracers.app.ui.features.sharedOriginScreenStringsForLanguage
 import com.historytracers.app.ui.features.sharingWithWhomScreenStringsForLanguage
 import com.historytracers.app.ui.features.universeExpansionScreenStringsForLanguage
-import com.historytracers.app.ui.features.whichMethodScreenStringsForLanguage
-import com.historytracers.app.ui.features.ibnAlHaythamScreenStringsForLanguage
-import com.historytracers.app.ui.features.theMethodScreenStringsForLanguage
-import com.historytracers.app.ui.features.practicingMethodScreenStringsForLanguage
-import com.historytracers.app.ui.features.nothingIsForeverScreenStringsForLanguage
+import com.historytracers.app.ui.features.ourSurnameScreenStringsForLanguage
+import com.historytracers.app.ui.features.reviewingScreenStringsForLanguage
+import com.historytracers.app.ui.features.middleEastArchaeologyScreenStringsForLanguage
+import com.historytracers.app.ui.features.mesoamericanArchaeologyScreenStringsForLanguage
+import com.historytracers.app.ui.features.areYouMyFatherScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.ButtonYellowDark
 import com.historytracers.app.ui.theme.OnButtonYellow
@@ -140,7 +140,14 @@ fun LatestAdditionScreen(
     onNavigateToIbnAlHaytham: () -> Unit = {},
     onNavigateToTheMethod: () -> Unit = {},
     onNavigateToPracticingMethod: () -> Unit = {},
-    onNavigateToNothingIsForever: () -> Unit = {}
+    onNavigateToNothingIsForever: () -> Unit = {},
+    onNavigateToWhichSource: () -> Unit = {},
+    onNavigateToFirstHumans: () -> Unit = {},
+    onNavigateToMiddleEastArchaeology: () -> Unit = {},
+    onNavigateToMesoamericanArchaeology: () -> Unit = {},
+    onNavigateToAreYouMyFather: () -> Unit = {},
+    onNavigateToOurSurname: () -> Unit = {},
+    onNavigateToReviewing: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = latestAdditionScreenStringsForLanguage(LocalAppLanguage.current)
@@ -152,84 +159,85 @@ fun LatestAdditionScreen(
     val swws = sharingWithWhomScreenStringsForLanguage(LocalAppLanguage.current)
     val ues = universeExpansionScreenStringsForLanguage(LocalAppLanguage.current)
     val exs = expandingScreenStringsForLanguage(LocalAppLanguage.current)
-    val wms = whichMethodScreenStringsForLanguage(LocalAppLanguage.current)
-    val iahs = ibnAlHaythamScreenStringsForLanguage(LocalAppLanguage.current)
-    val tms = theMethodScreenStringsForLanguage(LocalAppLanguage.current)
-    val pms = practicingMethodScreenStringsForLanguage(LocalAppLanguage.current)
-    val nifs = nothingIsForeverScreenStringsForLanguage(LocalAppLanguage.current)
+    val oss = ourSurnameScreenStringsForLanguage(LocalAppLanguage.current)
+    val rvs = reviewingScreenStringsForLanguage(LocalAppLanguage.current)
+    val meas = middleEastArchaeologyScreenStringsForLanguage(LocalAppLanguage.current)
+    val mesos = mesoamericanArchaeologyScreenStringsForLanguage(LocalAppLanguage.current)
+    val ayfs = areYouMyFatherScreenStringsForLanguage(LocalAppLanguage.current)
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
     val completedAbacus by preferences.completedAbacusSections.collectAsState(initial = emptySet())
     val completedReturning by preferences.completedReturningSections.collectAsState(initial = emptySet())
     val completedLongDivision by preferences.completedLongDivisionSections.collectAsState(initial = emptySet())
+    val completedLiteratureAndFacts by preferences.completedLiteratureAndFactsSections.collectAsState(initial = emptySet())
     val completedScientificMethod by preferences.completedScientificMethodSections.collectAsState(initial = emptySet())
 
     val entries = listOf(
         LatestAdditionEntry(
-            sectionId = NOTHING_IS_FOREVER_SECTION_ID,
-            label = nifs.title,
-            icon = {
-                Image(
-                    painter = painterResource(R.drawable.ic_nothing_is_forever),
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp)
-                )
-            },
-            isCompleted = { NOTHING_IS_FOREVER_SECTION_ID in completedScientificMethod },
-            onNavigate = onNavigateToNothingIsForever
-        ),
-        LatestAdditionEntry(
-            sectionId = PRACTICING_METHOD_SECTION_ID,
-            label = pms.title,
-            icon = {
-                Image(
-                    painter = painterResource(R.drawable.ic_practicing_method),
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp)
-                )
-            },
-            isCompleted = { PRACTICING_METHOD_SECTION_ID in completedScientificMethod },
-            onNavigate = onNavigateToPracticingMethod
-        ),
-        LatestAdditionEntry(
-            sectionId = THE_METHOD_SECTION_ID,
-            label = tms.title,
-            icon = {
-                Image(
-                    painter = painterResource(R.drawable.ic_the_method),
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp)
-                )
-            },
-            isCompleted = { THE_METHOD_SECTION_ID in completedScientificMethod },
-            onNavigate = onNavigateToTheMethod
-        ),
-        LatestAdditionEntry(
-            sectionId = IBN_AL_HAYTHAM_SECTION_ID,
-            label = iahs.title,
-            icon = {
-                Image(
-                    painter = painterResource(R.drawable.ic_eye),
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp)
-                )
-            },
-            isCompleted = { IBN_AL_HAYTHAM_SECTION_ID in completedScientificMethod },
-            onNavigate = onNavigateToIbnAlHaytham
-        ),
-        LatestAdditionEntry(
-            sectionId = WHICH_METHOD_SECTION_ID,
-            label = wms.title,
+            sectionId = REVIEWING_SECTION_ID,
+            label = rvs.title,
             icon = {
                 Text(
-                    text = "?",
+                    text = "\uD83E\uDD14",
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
                 )
             },
-            isCompleted = { WHICH_METHOD_SECTION_ID in completedScientificMethod },
-            onNavigate = onNavigateToWhichMethod
+            isCompleted = { REVIEWING_SECTION_ID in completedLiteratureAndFacts },
+            onNavigate = onNavigateToReviewing
+        ),
+        LatestAdditionEntry(
+            sectionId = OUR_SURNAME_SECTION_ID,
+            label = oss.title,
+            icon = {
+                Image(
+                    painter = painterResource(R.drawable.ic_family),
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp)
+                )
+            },
+            isCompleted = { OUR_SURNAME_SECTION_ID in completedLiteratureAndFacts },
+            onNavigate = onNavigateToOurSurname
+        ),
+        LatestAdditionEntry(
+            sectionId = ARE_YOU_MY_FATHER_SECTION_ID,
+            label = ayfs.title,
+            icon = {
+                Image(
+                    painter = painterResource(R.drawable.ic_king_crown),
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp)
+                )
+            },
+            isCompleted = { ARE_YOU_MY_FATHER_SECTION_ID in completedLiteratureAndFacts },
+            onNavigate = onNavigateToAreYouMyFather
+        ),
+        LatestAdditionEntry(
+            sectionId = MESOAMERICAN_ARCHAEOLOGY_SECTION_ID,
+            label = mesos.title,
+            icon = {
+                Image(
+                    painter = painterResource(R.drawable.ic_mesoamerican_vase),
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp)
+                )
+            },
+            isCompleted = { MESOAMERICAN_ARCHAEOLOGY_SECTION_ID in completedLiteratureAndFacts },
+            onNavigate = onNavigateToMesoamericanArchaeology
+        ),
+        LatestAdditionEntry(
+            sectionId = MIDDLE_EAST_ARCHAEOLOGY_SECTION_ID,
+            label = meas.title,
+            icon = {
+                Image(
+                    painter = painterResource(R.drawable.ic_cuneiform),
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp)
+                )
+            },
+            isCompleted = { MIDDLE_EAST_ARCHAEOLOGY_SECTION_ID in completedLiteratureAndFacts },
+            onNavigate = onNavigateToMiddleEastArchaeology
         ),
     )
 
