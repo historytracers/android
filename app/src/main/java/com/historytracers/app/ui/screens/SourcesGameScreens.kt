@@ -111,13 +111,15 @@ import kotlinx.coroutines.withContext
  * (common/src/smartphone/{lang}/<id>.json) with the introduction, the rules, what the sources say
  * in each level and the last screen ([endId]); [levels] has the questions. [sectionId] is
  * recorded in [UserPreferences.completedLiteratureAndFactsSections] when a game is finished.
+ * [minKinds] is the minimum number of levels of each kind in one game.
  */
 internal class SourcesGame(
     val smartphoneFile: String,
     val endId: String,
     val sectionId: String,
     val title: (language: String) -> String,
-    val levels: (language: String) -> List<SourceLevel>
+    val levels: (language: String) -> List<SourceLevel>,
+    val minKinds: List<Pair<String, Int>> = SG_MIN_KINDS
 )
 
 private const val SG_ORIGIN = "https://www.historytracers.org/"
@@ -150,10 +152,10 @@ private class SourcesGameDraw(val levels: List<Int>, val optionOrders: List<List
  * balanced bags, so in one game the right answer is shown about the same number of times in each
  * place. The same [seed] always gives the same game, so rotating the phone keeps it.
  */
-private fun sgDrawGame(pool: List<SourceLevel>, seed: Long): SourcesGameDraw {
+private fun sgDrawGame(pool: List<SourceLevel>, minKinds: List<Pair<String, Int>>, seed: Long): SourcesGameDraw {
     val random = Random(seed)
     val chosen = mutableSetOf<Int>()
-    for ((kind, minimum) in SG_MIN_KINDS) {
+    for ((kind, minimum) in minKinds) {
         chosen += pool.indices.filter { pool[it].kind == kind }.shuffled(random).take(minimum)
     }
     chosen += (pool.indices - chosen).shuffled(random).take((SG_LEVELS_PER_GAME - chosen.size).coerceAtLeast(0))
@@ -221,7 +223,7 @@ internal fun SourcesGamePlayScreen(
     var finished by rememberSaveable { mutableStateOf(false) }
 
     // The draw depends only on the structure of the levels, which is the same in every language.
-    val game = remember(seed) { sgDrawGame(pool, seed) }
+    val game = remember(seed) { sgDrawGame(pool, lesson.minKinds, seed) }
     val level = pool[game.levels[levelIndex]]
     val step = level.steps[stepIndex]
     val solved = step.answer in tapped
@@ -352,15 +354,16 @@ internal fun SourcesGamePlayScreen(
                             }
                         }
                         Spacer(Modifier.height(12.dp))
+                        // The question, the answers and the explanations use the same dates as the
+                        // clues, in the selected calendar.
+                        val dates = content.text?.firstOrNull()?.fillDates
                         Text(
-                            text = sgStyled(step.question),
+                            text = sgStyled(sgResolveDates(step.question, dates)),
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.fillMaxWidth()
                         )
                         Spacer(Modifier.height(8.dp))
-                        // The answers use the same dates as the clues, in the selected calendar.
-                        val dates = content.text?.firstOrNull()?.fillDates
                         game.optionOrders[levelIndex][stepIndex].forEach { option ->
                             SourcesGameOption(
                                 text = sgResolveDates(step.options[option].text, dates),
@@ -373,7 +376,8 @@ internal fun SourcesGamePlayScreen(
                         }
                         SourcesGameFeedback(
                             step = step,
-                            shown = tapped.lastOrNull()
+                            shown = tapped.lastOrNull(),
+                            dates = dates
                         )
                         Spacer(Modifier.height(16.dp))
                         Spacer(Modifier.weight(1f))
@@ -468,14 +472,14 @@ private fun SourcesGameOption(
  * invisibly, so the slot is always as tall as the longest one and showing it never moves the page.
  */
 @Composable
-private fun SourcesGameFeedback(step: SourceStep, shown: Int?) {
+private fun SourcesGameFeedback(step: SourceStep, shown: Int?, dates: List<HTDate>?) {
     Box(modifier = Modifier.fillMaxWidth()) {
         step.options.forEach { option ->
-            SourcesGameFeedbackText(option.why, true, Modifier.alpha(0f).clearAndSetSemantics {})
+            SourcesGameFeedbackText(sgResolveDates(option.why, dates), true, Modifier.alpha(0f).clearAndSetSemantics {})
         }
         if (shown != null) {
             SourcesGameFeedbackText(
-                text = step.options[shown].why,
+                text = sgResolveDates(step.options[shown].why, dates),
                 right = shown == step.answer,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
             )
