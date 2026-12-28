@@ -88,6 +88,7 @@ import com.historytracers.app.ui.components.LessonNavRow
 import com.historytracers.app.ui.components.MarkdownText
 import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.components.ScreenBackButton
+import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.lessonImage
 import com.historytracers.app.ui.components.resolveImageSource
 import com.historytracers.app.ui.components.safeOpenUri
@@ -358,9 +359,11 @@ internal fun SourcesGamePlayScreen(
                             modifier = Modifier.fillMaxWidth()
                         )
                         Spacer(Modifier.height(8.dp))
+                        // The answers use the same dates as the clues, in the selected calendar.
+                        val dates = content.text?.firstOrNull()?.fillDates
                         game.optionOrders[levelIndex][stepIndex].forEach { option ->
                             SourcesGameOption(
-                                text = step.options[option].text,
+                                text = sgResolveDates(step.options[option].text, dates),
                                 right = option == step.answer && solved,
                                 wrong = option != step.answer && option in tapped,
                                 enabled = !solved && option !in tapped,
@@ -494,7 +497,7 @@ private fun SourcesGameFeedbackText(text: String, right: Boolean, modifier: Modi
     )
 }
 
-/** A text screen of the lesson: the introduction with its image, or the rules. */
+/** A text screen of the lesson: the introduction (image or yes/no question), or the rules. */
 @Composable
 internal fun SourcesGameTextScreen(
     lesson: SourcesGame,
@@ -579,6 +582,12 @@ internal fun SourcesGameTextScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     SourcesGameTexts(content)
+                    if (content.answer != null) {
+                        SourcesGameAnswerSection(
+                            content = content,
+                            onAnswered = { points -> award(points) }
+                        )
+                    }
                     Spacer(Modifier.height(24.dp))
                     // Short screens: the free space goes above the buttons, so Previous/Next always
                     // sit right above the Sources menu at the bottom, as in the other lessons.
@@ -595,6 +604,66 @@ internal fun SourcesGameTextScreen(
                 SourcesGameBottomRow(
                     content = content,
                     modifier = Modifier.lessonFooter(Alignment.BottomStart)
+                )
+            }
+        }
+    }
+}
+
+/** Yes/No buttons of a question screen; the result is shown once, below the question. */
+@Composable
+private fun SourcesGameAnswerSection(
+    content: SMGameContent,
+    onAnswered: (Int) -> Unit
+) {
+    val s = LocalUiStrings.current
+    val xs = sourcesGameStringsForLanguage(LocalAppLanguage.current)
+    var selected by remember { mutableStateOf<String?>(null) }
+    var awarded by remember { mutableStateOf(false) }
+    val correctAnswer = content.answer?.toString()?.lowercase()
+
+    fun submit(answer: String) {
+        if (awarded) return
+        selected = answer
+        awarded = true
+        onAnswered(if (answer == correctAnswer) content.score else content.score / 2)
+    }
+
+    Spacer(Modifier.height(12.dp))
+
+    val answer = selected
+    if (answer == null) {
+        val green = ButtonDefaults.buttonColors(
+            containerColor = Color(0xFF4CAF50),
+            contentColor = Color.White
+        )
+        Row(
+            modifier = Modifier.keepButtonsWhole(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Button(onClick = { submit("yes") }, colors = green) { Text(s.common.yes) }
+            Button(onClick = { submit("no") }, colors = green) { Text(s.common.no) }
+        }
+    } else {
+        val isCorrect = answer == correctAnswer
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        ) {
+            Text(
+                text = if (isCorrect) "🎉 ${s.common.correct} 🎉" else xs.wrongAnswerMessage,
+                color = if (isCorrect) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
+            if (isCorrect) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = xs.scoreDoubledMessage,
+                    color = Color(0xFF2E7D32),
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center
                 )
             }
         }

@@ -9,6 +9,7 @@ data class LiteratureAndFactsScreenStrings(
     val firstHumans: String,
     val middleEastArchaeology: String,
     val mesoamericanArchaeology: String,
+    val areYouMyFather: String,
 )
 
 val EnLiteratureAndFactsScreenStrings = LiteratureAndFactsScreenStrings(
@@ -17,6 +18,7 @@ val EnLiteratureAndFactsScreenStrings = LiteratureAndFactsScreenStrings(
     firstHumans = "Are We the First Humans?",
     middleEastArchaeology = "Middle-East Archaeology",
     mesoamericanArchaeology = "Mesoamerican Archaeology",
+    areYouMyFather = "Are You My Father?",
 )
 
 val PtLiteratureAndFactsScreenStrings = LiteratureAndFactsScreenStrings(
@@ -25,6 +27,7 @@ val PtLiteratureAndFactsScreenStrings = LiteratureAndFactsScreenStrings(
     firstHumans = "Somos os primeiros humanos?",
     middleEastArchaeology = "Arqueologia do Oriente Médio",
     mesoamericanArchaeology = "Arqueologia mesoamericana",
+    areYouMyFather = "Você é meu pai?",
 )
 
 val EsLiteratureAndFactsScreenStrings = LiteratureAndFactsScreenStrings(
@@ -33,6 +36,7 @@ val EsLiteratureAndFactsScreenStrings = LiteratureAndFactsScreenStrings(
     firstHumans = "¿Somos los primeros humanos?",
     middleEastArchaeology = "Arqueología de Oriente Medio",
     mesoamericanArchaeology = "Arqueología mesoamericana",
+    areYouMyFather = "¿Eres mi padre?",
 )
 
 val LocalLiteratureAndFactsScreenStrings = staticCompositionLocalOf { EnLiteratureAndFactsScreenStrings }

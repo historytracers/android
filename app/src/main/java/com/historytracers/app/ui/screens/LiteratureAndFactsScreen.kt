@@ -95,7 +95,8 @@ val LITERATURE_AND_FACTS_LEVEL_SECTION_IDS = listOf(
     WHICH_SOURCE_SECTION_ID,
     FIRST_HUMANS_SECTION_ID,
     MIDDLE_EAST_ARCHAEOLOGY_SECTION_ID,
-    MESOAMERICAN_ARCHAEOLOGY_SECTION_ID
+    MESOAMERICAN_ARCHAEOLOGY_SECTION_ID,
+    ARE_YOU_MY_FATHER_SECTION_ID
 )
 
 /** Hub of the Literature and Facts classes, opened from the Human History screen. */
@@ -108,7 +109,8 @@ fun LiteratureAndFactsScreen(
     onNavigateToWhichSource: () -> Unit = {},
     onNavigateToFirstHumans: () -> Unit = {},
     onNavigateToMiddleEastArchaeology: () -> Unit = {},
-    onNavigateToMesoamericanArchaeology: () -> Unit = {}
+    onNavigateToMesoamericanArchaeology: () -> Unit = {},
+    onNavigateToAreYouMyFather: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = literatureAndFactsScreenStringsForLanguage(LocalAppLanguage.current)
@@ -123,6 +125,7 @@ fun LiteratureAndFactsScreen(
     val firstHumansDone = FIRST_HUMANS_SECTION_ID in completedSections
     val middleEastArchaeologyDone = MIDDLE_EAST_ARCHAEOLOGY_SECTION_ID in completedSections
     val mesoamericanArchaeologyDone = MESOAMERICAN_ARCHAEOLOGY_SECTION_ID in completedSections
+    val areYouMyFatherDone = ARE_YOU_MY_FATHER_SECTION_ID in completedSections
 
     // "Next Level" flag: enabled once every class above is completed.
     val levelController = remember {
@@ -215,6 +218,19 @@ fun LiteratureAndFactsScreen(
                 ) {
                     Image(
                         painter = painterResource(R.drawable.ic_mesoamerican_vase),
+                        contentDescription = null,
+                        modifier = Modifier.size(HUB_CIRCLE_CONTENT_SIZE)
+                    )
+                }
+
+                // Turns dark once a game is finished.
+                LiteratureAndFactsCircleButton(
+                    label = xs.areYouMyFather,
+                    containerColor = if (areYouMyFatherDone) ButtonYellowDark else ButtonYellow,
+                    onClick = onNavigateToAreYouMyFather
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_king_crown),
                         contentDescription = null,
                         modifier = Modifier.size(HUB_CIRCLE_CONTENT_SIZE)
                     )

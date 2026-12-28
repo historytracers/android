@@ -41,7 +41,7 @@ import com.historytracers.app.ui.features.whichSourceScreenStringsForLanguage
 import com.historytracers.app.ui.features.firstHumansScreenStringsForLanguage
 import com.historytracers.app.ui.features.middleEastArchaeologyScreenStringsForLanguage
 import com.historytracers.app.ui.features.mesoamericanArchaeologyScreenStringsForLanguage
-import com.historytracers.app.ui.features.nothingIsForeverScreenStringsForLanguage
+import com.historytracers.app.ui.features.areYouMyFatherScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.ButtonYellowDark
 import com.historytracers.app.ui.theme.OnButtonYellow
@@ -144,7 +144,8 @@ fun LatestAdditionScreen(
     onNavigateToWhichSource: () -> Unit = {},
     onNavigateToFirstHumans: () -> Unit = {},
     onNavigateToMiddleEastArchaeology: () -> Unit = {},
-    onNavigateToMesoamericanArchaeology: () -> Unit = {}
+    onNavigateToMesoamericanArchaeology: () -> Unit = {},
+    onNavigateToAreYouMyFather: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = latestAdditionScreenStringsForLanguage(LocalAppLanguage.current)
@@ -160,7 +161,7 @@ fun LatestAdditionScreen(
     val fhs = firstHumansScreenStringsForLanguage(LocalAppLanguage.current)
     val meas = middleEastArchaeologyScreenStringsForLanguage(LocalAppLanguage.current)
     val mesos = mesoamericanArchaeologyScreenStringsForLanguage(LocalAppLanguage.current)
-    val nifs = nothingIsForeverScreenStringsForLanguage(LocalAppLanguage.current)
+    val ayfs = areYouMyFatherScreenStringsForLanguage(LocalAppLanguage.current)
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
     val completedAbacus by preferences.completedAbacusSections.collectAsState(initial = emptySet())
@@ -170,6 +171,19 @@ fun LatestAdditionScreen(
     val completedScientificMethod by preferences.completedScientificMethodSections.collectAsState(initial = emptySet())
 
     val entries = listOf(
+        LatestAdditionEntry(
+            sectionId = ARE_YOU_MY_FATHER_SECTION_ID,
+            label = ayfs.title,
+            icon = {
+                Image(
+                    painter = painterResource(R.drawable.ic_king_crown),
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp)
+                )
+            },
+            isCompleted = { ARE_YOU_MY_FATHER_SECTION_ID in completedLiteratureAndFacts },
+            onNavigate = onNavigateToAreYouMyFather
+        ),
         LatestAdditionEntry(
             sectionId = MESOAMERICAN_ARCHAEOLOGY_SECTION_ID,
             label = mesos.title,
@@ -223,19 +237,6 @@ fun LatestAdditionScreen(
             },
             isCompleted = { WHICH_SOURCE_SECTION_ID in completedLiteratureAndFacts },
             onNavigate = onNavigateToWhichSource
-        ),
-        LatestAdditionEntry(
-            sectionId = NOTHING_IS_FOREVER_SECTION_ID,
-            label = nifs.title,
-            icon = {
-                Image(
-                    painter = painterResource(R.drawable.ic_nothing_is_forever),
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp)
-                )
-            },
-            isCompleted = { NOTHING_IS_FOREVER_SECTION_ID in completedScientificMethod },
-            onNavigate = onNavigateToNothingIsForever
         ),
     )
 

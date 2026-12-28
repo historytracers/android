@@ -1,0 +1,38 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Are You My Father?: a golden king's crown with jewels. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- points -->
+    <path
+        android:fillColor="#F5A623"
+        android:strokeColor="#7A4A00"
+        android:strokeWidth="4"
+        android:strokeLineJoin="round"
+        android:pathData="M20,82 L10,36 L37,56 L60,20 L83,56 L110,36 L100,82Z" />
+    <!-- band -->
+    <path
+        android:fillColor="#E08A00"
+        android:strokeColor="#7A4A00"
+        android:strokeWidth="4"
+        android:strokeLineJoin="round"
+        android:pathData="M20,82 L100,82 L98,102 L22,102Z" />
+    <!-- balls on the points -->
+    <path
+        android:fillColor="#D32F2F"
+        android:strokeColor="#7A4A00"
+        android:strokeWidth="3"
+        android:pathData="M3,33 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0Z M53,16 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0Z M103,33 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0Z" />
+    <!-- jewels -->
+    <path
+        android:fillColor="#1E88E5"
+        android:strokeColor="#7A4A00"
+        android:strokeWidth="2"
+        android:strokeLineJoin="round"
+        android:pathData="M60,50 L69,62 L60,74 L51,62Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,92 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0Z M56,92 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0Z M78,92 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0Z" />
+</vector>
