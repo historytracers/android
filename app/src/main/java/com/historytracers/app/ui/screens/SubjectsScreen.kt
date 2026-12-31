@@ -31,6 +31,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -56,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
+import com.historytracers.app.ui.components.ContinuityFigure
 import com.historytracers.app.ui.components.FirstRunTour
 import com.historytracers.app.ui.components.FirstRunTourStep
 import com.historytracers.app.ui.features.subjectsScreenStringsForLanguage
@@ -70,7 +73,9 @@ private val SUBJECT_CIRCLE_SIZE = 96.dp
 private data class SubjectItem(
     val title: String,
     val tagline: String,
-    val icons: List<String>,
+    val icons: List<String> = emptyList(),
+    /** Drawing shown inside the circle instead of [icons]. */
+    val figure: (@Composable () -> Unit)? = null,
     val onClick: () -> Unit,
 )
 
@@ -86,6 +91,7 @@ fun SubjectsScreen(
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
     val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
     var showResetMenu by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
 
@@ -109,6 +115,15 @@ fun SubjectsScreen(
                     tagline = ss.fundamentalsTagline,
                     icons = listOf("\u2B50", "\uD83E\uDDEC", "\u2795"),
                     onClick = onNavigateToFundamentals
+                ),
+                // No hub yet: the button only announces the coming classes.
+                SubjectItem(
+                    title = ss.continuity,
+                    tagline = ss.continuity,
+                    figure = { ContinuityFigure() },
+                    onClick = {
+                        scope.launch { snackbarHostState.showSnackbar(ss.comingSoon) }
+                    }
                 ),
                 SubjectItem(
                     title = ss.physics,
@@ -175,6 +190,11 @@ fun SubjectsScreen(
                 )
             }
         }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
 
         if (showTour) {
             FirstRunTour(
@@ -331,25 +351,29 @@ private fun SubjectButton(
                 },
             contentAlignment = Alignment.Center
         ) {
-            val baseSize = when {
-                subject.icons.size >= 3 -> 24.dp
-                subject.icons.size == 2 -> 30.dp
-                else -> 52.dp
-            }
-            val iconCount = subject.icons.size.coerceAtLeast(1)
-            val iconGap = 2.dp * (iconCount - 1)
-            // Emoji glyphs are wider than their font size and the circle narrows off-center,
-            // so they get 75% of the width to stay inside the circle on small phones.
-            val availablePerIcon = ((maxWidth * 0.75f - iconGap) / iconCount).coerceAtMost(maxHeight)
-            val fittedEmojiSize = with(LocalDensity.current) {
-                minOf(availablePerIcon, baseSize).toSp()
-            }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                subject.icons.forEach { icon ->
-                    Text(text = icon, fontSize = fittedEmojiSize)
+            if (subject.figure != null) {
+                subject.figure.invoke()
+            } else {
+                val baseSize = when {
+                    subject.icons.size >= 3 -> 24.dp
+                    subject.icons.size == 2 -> 30.dp
+                    else -> 52.dp
+                }
+                val iconCount = subject.icons.size.coerceAtLeast(1)
+                val iconGap = 2.dp * (iconCount - 1)
+                // Emoji glyphs are wider than their font size and the circle narrows off-center,
+                // so they get 75% of the width to stay inside the circle on small phones.
+                val availablePerIcon = ((maxWidth * 0.75f - iconGap) / iconCount).coerceAtMost(maxHeight)
+                val fittedEmojiSize = with(LocalDensity.current) {
+                    minOf(availablePerIcon, baseSize).toSp()
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    subject.icons.forEach { icon ->
+                        Text(text = icon, fontSize = fittedEmojiSize)
+                    }
                 }
             }
         }

@@ -6,6 +6,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 data class SubjectsScreenStrings(
     val fundamentals: String,
     val fundamentalsTagline: String,
+    val continuity: String,
     val physics: String,
     val physicsTagline: String,
     val chemistry: String,
@@ -23,6 +24,7 @@ data class SubjectsScreenStrings(
 val EnSubjectsScreenStrings = SubjectsScreenStrings(
     fundamentals = "Fundamentals",
     fundamentalsTagline = "Everything Has a Unique Language",
+    continuity = "The Language Is Continuous",
     physics = "Physics",
     physicsTagline = "The Laws of the Universe",
     chemistry = "Chemistry",
@@ -40,6 +42,7 @@ val EnSubjectsScreenStrings = SubjectsScreenStrings(
 val PtSubjectsScreenStrings = SubjectsScreenStrings(
     fundamentals = "Fundamentos",
     fundamentalsTagline = "Tudo tem uma linguagem única",
+    continuity = "A linguagem é contínua",
     physics = "Física",
     physicsTagline = "As leis do universo",
     chemistry = "Química",
@@ -57,6 +60,7 @@ val PtSubjectsScreenStrings = SubjectsScreenStrings(
 val EsSubjectsScreenStrings = SubjectsScreenStrings(
     fundamentals = "Fundamentos",
     fundamentalsTagline = "Todo tiene un lenguaje único",
+    continuity = "El lenguaje es continuo",
     physics = "Física",
     physicsTagline = "Las leyes del universo",
     chemistry = "Química",
