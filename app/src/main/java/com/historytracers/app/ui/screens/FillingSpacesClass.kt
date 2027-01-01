@@ -48,6 +48,8 @@ import com.historytracers.common.HTDate
 import com.historytracers.common.HTSource
 import com.historytracers.common.SMGameContent
 import com.historytracers.common.SMGameFile
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 private const val HISTORYTRACERS_ORIGIN = "https://www.historytracers.org/"
 
@@ -116,13 +118,14 @@ internal fun FillingSpacesClassContent(
     val contentList = game?.content ?: emptyList()
     val content = contentList.firstOrNull { it.id == contentId }
 
-    val initialScore = remember { currentScore }
-    var totalAwarded by remember { mutableIntStateOf(0) }
+    val latestScore by rememberUpdatedState(currentScore)
+    var lastEmittedScore by remember { mutableIntStateOf(currentScore) }
 
     fun award(points: Int) {
         if (points <= 0) return
-        totalAwarded += points
-        onScoreChanged(initialScore + totalAwarded)
+        val total = maxOf(latestScore, lastEmittedScore) + points
+        lastEmittedScore = total
+        onScoreChanged(total)
     }
 
     var arrivalHandled by remember(contentId) { mutableStateOf(false) }
@@ -133,7 +136,10 @@ internal fun FillingSpacesClassContent(
             arrivalHandled = true
             award(node.score)
             if (onNavigateToFillingSpaces != null) {
-                preferences.completeFillingSpacesSection(lesson.sectionId)
+                // Leaving right away must not drop the completion or the streak.
+                withContext(NonCancellable) {
+                    preferences.completeFillingSpacesSection(lesson.sectionId)
+                }
             }
         }
     }
@@ -270,13 +276,17 @@ internal fun FillingSpacesClassContent(
     }
 }
 
-/** Top bar of every screen of a class: back arrow, title and audio button. */
+/**
+ * Top bar of every screen of a class: back arrow, title and audio button. [showNextLevelAudio] adds
+ * the shared Next Level narration, for a game whose "Next Level" button is available.
+ */
 @Composable
 internal fun FillingSpacesClassTopBar(
     title: String,
     lessonId: String,
     contentId: String,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    showNextLevelAudio: Boolean = false
 ) {
     Surface(
         tonalElevation = 3.dp,
@@ -298,6 +308,12 @@ internal fun FillingSpacesClassTopBar(
                 lessonId = lessonId,
                 contentId = contentId
             )
+            if (showNextLevelAudio) {
+                ScreenAudioButton(
+                    lessonId = NEXT_LEVEL_AUDIO_LESSON_ID,
+                    contentId = NEXT_LEVEL_AUDIO_CONTENT_ID
+                )
+            }
         }
     }
 }

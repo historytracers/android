@@ -33,10 +33,10 @@ private const val CURVE_STEPS = 48
 /**
  * Three small drawings of continuity: an unbroken curve on its axes (Math), a traveling wave
  * (Physics) and the DNA double helix (Biology). They form a triangle, which fits a circular
- * button better than a row does.
+ * button better than a row does. The default size keeps the triangle inside the 52 dp of a hub icon.
  */
 @Composable
-fun ContinuityFigure(modifier: Modifier = Modifier, imageSize: Dp = 28.dp) {
+fun ContinuityFigure(modifier: Modifier = Modifier, imageSize: Dp = 23.dp) {
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,

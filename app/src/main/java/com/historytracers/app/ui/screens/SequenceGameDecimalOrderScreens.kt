@@ -177,12 +177,8 @@ private fun smallestOf(family: Int): String {
 
 private fun largestOf(family: Int): String {
     val exponent = FAMILY_EXPONENTS[family]
-    return when {
-        exponent < 0 -> decimalDigits(exponent, 9)
-        // The two largest families only have numbers with two digits and zeros, as in the website.
-        exponent >= 15 -> "99" + "0".repeat(exponent - 1)
-        else -> "9".repeat(exponent + 1)
-    }
+    // A whole family is one group of three digits: Thousand goes up to 999,999.
+    return if (exponent < 0) decimalDigits(exponent, 9) else "9".repeat(exponent + 3)
 }
 
 private fun randomNumberOf(family: Int): String {
@@ -343,7 +339,8 @@ fun SequenceGameDecimalOrderGameScreen(
             title = xs.title,
             lessonId = SMARTPHONE_GAME_FILE,
             contentId = GAME_ID,
-            onNavigateBack = onNavigateBack
+            onNavigateBack = onNavigateBack,
+            showNextLevelAudio = completed && !isLastLevel
         )
 
         LessonFrame {

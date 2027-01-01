@@ -218,7 +218,8 @@ fun GreaterOrSmallerRealGameScreen(
             title = xs.title,
             lessonId = SMARTPHONE_GAME_FILE,
             contentId = GAME_ID,
-            onNavigateBack = onNavigateBack
+            onNavigateBack = onNavigateBack,
+            showNextLevelAudio = answered && wasCorrect && !isLastLevel
         )
 
         LessonFrame {
