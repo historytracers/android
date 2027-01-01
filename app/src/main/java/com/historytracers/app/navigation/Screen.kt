@@ -3,6 +3,16 @@ package com.historytracers.app.navigation
 
 sealed class Screen(val route: String) {
     data object Subjects : Screen("subjects")
+    data object Continuity : Screen("continuity")
+    data object FillingSpacesIntro : Screen("filling_spaces_intro")
+    data object FillingSpacesFirstStep : Screen("filling_spaces_first_step")
+    data object FillingSpacesFractionating : Screen("filling_spaces_fractionating")
+    data object FillingSpacesSplitting : Screen("filling_spaces_splitting")
+    data object FillingSpacesFilling : Screen("filling_spaces_filling")
+    data object FillingSpacesTrying : Screen("filling_spaces_trying")
+    data object FillingSpacesThinking : Screen("filling_spaces_thinking")
+    data object FillingSpacesBetween : Screen("filling_spaces_between")
+    data object FillingSpacesConclusion : Screen("filling_spaces_conclusion")
     data object Physics : Screen("physics")
     data object ScientificMethod : Screen("scientific_method")
     data object WhichMethodIntro : Screen("which_method_intro")

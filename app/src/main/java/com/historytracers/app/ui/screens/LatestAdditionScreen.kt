@@ -27,6 +27,7 @@ import com.historytracers.app.R
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
+import com.historytracers.app.ui.components.FillingSpacesFigure
 import com.historytracers.app.ui.components.HubPreviousButton
 import com.historytracers.app.ui.features.carryingInAdditionScreenStringsForLanguage
 import com.historytracers.app.ui.features.countingWithBonesScreenStringsForLanguage
@@ -39,7 +40,7 @@ import com.historytracers.app.ui.features.sharingWithWhomScreenStringsForLanguag
 import com.historytracers.app.ui.features.universeExpansionScreenStringsForLanguage
 import com.historytracers.app.ui.features.ourSurnameScreenStringsForLanguage
 import com.historytracers.app.ui.features.reviewingScreenStringsForLanguage
-import com.historytracers.app.ui.features.middleEastArchaeologyScreenStringsForLanguage
+import com.historytracers.app.ui.features.fillingSpacesScreenStringsForLanguage
 import com.historytracers.app.ui.features.mesoamericanArchaeologyScreenStringsForLanguage
 import com.historytracers.app.ui.features.areYouMyFatherScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
@@ -147,7 +148,8 @@ fun LatestAdditionScreen(
     onNavigateToMesoamericanArchaeology: () -> Unit = {},
     onNavigateToAreYouMyFather: () -> Unit = {},
     onNavigateToOurSurname: () -> Unit = {},
-    onNavigateToReviewing: () -> Unit = {}
+    onNavigateToReviewing: () -> Unit = {},
+    onNavigateToFillingSpaces: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = latestAdditionScreenStringsForLanguage(LocalAppLanguage.current)
@@ -161,7 +163,7 @@ fun LatestAdditionScreen(
     val exs = expandingScreenStringsForLanguage(LocalAppLanguage.current)
     val oss = ourSurnameScreenStringsForLanguage(LocalAppLanguage.current)
     val rvs = reviewingScreenStringsForLanguage(LocalAppLanguage.current)
-    val meas = middleEastArchaeologyScreenStringsForLanguage(LocalAppLanguage.current)
+    val fss = fillingSpacesScreenStringsForLanguage(LocalAppLanguage.current)
     val mesos = mesoamericanArchaeologyScreenStringsForLanguage(LocalAppLanguage.current)
     val ayfs = areYouMyFatherScreenStringsForLanguage(LocalAppLanguage.current)
     val context = LocalContext.current
@@ -170,9 +172,17 @@ fun LatestAdditionScreen(
     val completedReturning by preferences.completedReturningSections.collectAsState(initial = emptySet())
     val completedLongDivision by preferences.completedLongDivisionSections.collectAsState(initial = emptySet())
     val completedLiteratureAndFacts by preferences.completedLiteratureAndFactsSections.collectAsState(initial = emptySet())
+    val completedContinuity by preferences.completedContinuitySections.collectAsState(initial = emptySet())
     val completedScientificMethod by preferences.completedScientificMethodSections.collectAsState(initial = emptySet())
 
     val entries = listOf(
+        LatestAdditionEntry(
+            sectionId = FILLING_SPACES_SECTION_ID,
+            label = fss.title,
+            icon = { FillingSpacesFigure(Modifier.size(32.dp)) },
+            isCompleted = { FILLING_SPACES_SECTION_ID in completedContinuity },
+            onNavigate = onNavigateToFillingSpaces
+        ),
         LatestAdditionEntry(
             sectionId = REVIEWING_SECTION_ID,
             label = rvs.title,
@@ -225,19 +235,6 @@ fun LatestAdditionScreen(
             },
             isCompleted = { MESOAMERICAN_ARCHAEOLOGY_SECTION_ID in completedLiteratureAndFacts },
             onNavigate = onNavigateToMesoamericanArchaeology
-        ),
-        LatestAdditionEntry(
-            sectionId = MIDDLE_EAST_ARCHAEOLOGY_SECTION_ID,
-            label = meas.title,
-            icon = {
-                Image(
-                    painter = painterResource(R.drawable.ic_cuneiform),
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp)
-                )
-            },
-            isCompleted = { MIDDLE_EAST_ARCHAEOLOGY_SECTION_ID in completedLiteratureAndFacts },
-            onNavigate = onNavigateToMiddleEastArchaeology
         ),
     )
 

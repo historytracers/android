@@ -9,6 +9,7 @@ package com.historytracers.app.data
  */
 enum class HubScroll(internal val preferenceName: String) {
     INDEX("index_scroll"),
+    CONTINUITY("continuity_scroll"),
     PHYSICS("physics_scroll"),
     CHEMISTRY("chemistry_scroll"),
     HUMAN_HISTORY("human_history_scroll"),

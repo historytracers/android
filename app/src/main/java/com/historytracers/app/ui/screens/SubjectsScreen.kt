@@ -31,8 +31,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -82,6 +80,7 @@ private data class SubjectItem(
 @Composable
 fun SubjectsScreen(
     onNavigateToFundamentals: () -> Unit = {},
+    onNavigateToContinuity: () -> Unit = {},
     onNavigateToPhysics: () -> Unit = {},
     onNavigateToChemistry: () -> Unit = {},
     onNavigateToHumanHistory: () -> Unit = {}
@@ -91,7 +90,6 @@ fun SubjectsScreen(
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
     val scope = rememberCoroutineScope()
-    val snackbarHostState = remember { SnackbarHostState() }
     var showResetMenu by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
 
@@ -116,14 +114,11 @@ fun SubjectsScreen(
                     icons = listOf("\u2B50", "\uD83E\uDDEC", "\u2795"),
                     onClick = onNavigateToFundamentals
                 ),
-                // No hub yet: the button only announces the coming classes.
                 SubjectItem(
                     title = ss.continuity,
                     tagline = ss.continuity,
                     figure = { ContinuityFigure() },
-                    onClick = {
-                        scope.launch { snackbarHostState.showSnackbar(ss.comingSoon) }
-                    }
+                    onClick = onNavigateToContinuity
                 ),
                 SubjectItem(
                     title = ss.physics,
@@ -190,11 +185,6 @@ fun SubjectsScreen(
                 )
             }
         }
-
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter)
-        )
 
         if (showTour) {
             FirstRunTour(
