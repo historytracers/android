@@ -61,6 +61,7 @@ import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.components.FillingSpacesFigure
 import com.historytracers.app.ui.components.HubPreviousButton
+import com.historytracers.app.ui.components.HubSymbol
 import com.historytracers.app.ui.components.MountainAndPyramidFigure
 import com.historytracers.app.ui.components.ScreenBackButton
 import com.historytracers.app.ui.components.observeAllCompleted
@@ -95,7 +96,8 @@ private const val FILLING_SPACES_LEVEL_BONUS = 10
 val FILLING_SPACES_LEVEL_SECTION_IDS = listOf(
     CONTINUITY_SECTION_ID,
     COPYING_NATURE_SECTION_ID,
-    NEW_FRONTIERS_SECTION_ID
+    NEW_FRONTIERS_SECTION_ID,
+    GREATER_OR_SMALLER_REAL_SECTION_ID
 )
 
 /** Hub of the Filling Spaces classes, opened from The Language Is Continuous screen. */
@@ -108,7 +110,8 @@ fun FillingSpacesScreen(
     onNavigateBack: () -> Unit = {},
     onNavigateToContinuity: () -> Unit = {},
     onNavigateToCopyingNature: () -> Unit = {},
-    onNavigateToNewFrontiers: () -> Unit = {}
+    onNavigateToNewFrontiers: () -> Unit = {},
+    onNavigateToGreaterOrSmallerReal: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = fillingSpacesScreenStringsForLanguage(LocalAppLanguage.current)
@@ -122,6 +125,7 @@ fun FillingSpacesScreen(
     val continuityDone = CONTINUITY_SECTION_ID in completedSections
     val copyingNatureDone = COPYING_NATURE_SECTION_ID in completedSections
     val newFrontiersDone = NEW_FRONTIERS_SECTION_ID in completedSections
+    val greaterOrSmallerRealDone = GREATER_OR_SMALLER_REAL_SECTION_ID in completedSections
 
     // "Next Level" flag: enabled once every class above is completed.
     val levelController = remember {
@@ -197,6 +201,22 @@ fun FillingSpacesScreen(
                         modifier = Modifier.size(HUB_CIRCLE_CONTENT_SIZE),
                         tint = Color.Unspecified
                     )
+                }
+
+                // Turns dark once the last level of the game is won.
+                FillingSpacesCircleButton(
+                    label = xs.greaterOrSmallerReal,
+                    containerColor = if (greaterOrSmallerRealDone) ButtonYellowDark else ButtonYellow,
+                    onClick = onNavigateToGreaterOrSmallerReal
+                ) {
+                    HubSymbol {
+                        Text(
+                            text = xs.greaterOrSmallerRealSymbol,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = OnButtonYellow
+                        )
+                    }
                 }
 
                 // Next Level: unlocked once all the classes above are completed.

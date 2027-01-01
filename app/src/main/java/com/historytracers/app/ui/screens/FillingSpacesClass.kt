@@ -139,28 +139,12 @@ internal fun FillingSpacesClassContent(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Surface(
-            tonalElevation = 3.dp,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.Start,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                ScreenBackButton(onClick = onNavigateBack)
-                AutoSizeTitleText(
-                    text = texts.title,
-                    modifier = Modifier.padding(start = 8.dp).weight(1f)
-                )
-                ScreenAudioButton(
-                    lessonId = lesson.smartphoneFile,
-                    contentId = contentId
-                )
-            }
-        }
+        FillingSpacesClassTopBar(
+            title = texts.title,
+            lessonId = lesson.smartphoneFile,
+            contentId = contentId,
+            onNavigateBack = onNavigateBack
+        )
 
         LessonFrame {
             when {
@@ -277,11 +261,43 @@ internal fun FillingSpacesClassContent(
             }
 
             content?.sourceMenu?.takeIf { it.isNotEmpty() }?.let { sources ->
-                SourcesMenu(
+                FillingSpacesSourcesMenu(
                     sources = sources,
                     modifier = Modifier.lessonFooter(Alignment.BottomStart)
                 )
             }
+        }
+    }
+}
+
+/** Top bar of every screen of a class: back arrow, title and audio button. */
+@Composable
+internal fun FillingSpacesClassTopBar(
+    title: String,
+    lessonId: String,
+    contentId: String,
+    onNavigateBack: () -> Unit
+) {
+    Surface(
+        tonalElevation = 3.dp,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.Start,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ScreenBackButton(onClick = onNavigateBack)
+            AutoSizeTitleText(
+                text = title,
+                modifier = Modifier.padding(start = 8.dp).weight(1f)
+            )
+            ScreenAudioButton(
+                lessonId = lessonId,
+                contentId = contentId
+            )
         }
     }
 }
@@ -376,7 +392,7 @@ private fun AnswerSection(
 }
 
 @Composable
-private fun SourcesMenu(sources: List<HTSource>, modifier: Modifier = Modifier) {
+internal fun FillingSpacesSourcesMenu(sources: List<HTSource>, modifier: Modifier = Modifier) {
     val s = LocalUiStrings.current
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current

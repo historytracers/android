@@ -29,6 +29,7 @@ import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.components.FillingSpacesFigure
 import com.historytracers.app.ui.components.HubPreviousButton
+import com.historytracers.app.ui.components.HubSymbol
 import com.historytracers.app.ui.components.MountainAndPyramidFigure
 import com.historytracers.app.ui.features.carryingInAdditionScreenStringsForLanguage
 import com.historytracers.app.ui.features.countingWithBonesScreenStringsForLanguage
@@ -40,7 +41,8 @@ import com.historytracers.app.ui.features.sharedOriginScreenStringsForLanguage
 import com.historytracers.app.ui.features.sharingWithWhomScreenStringsForLanguage
 import com.historytracers.app.ui.features.universeExpansionScreenStringsForLanguage
 import com.historytracers.app.ui.features.newFrontiersScreenStringsForLanguage
-import com.historytracers.app.ui.features.ourSurnameScreenStringsForLanguage
+import com.historytracers.app.ui.features.fillingSpacesScreenStringsForLanguage
+import com.historytracers.app.ui.features.greaterOrSmallerRealScreenStringsForLanguage
 import com.historytracers.app.ui.features.reviewingScreenStringsForLanguage
 import com.historytracers.app.ui.features.continuityScreenStringsForLanguage
 import com.historytracers.app.ui.features.copyingNatureScreenStringsForLanguage
@@ -152,7 +154,8 @@ fun LatestAdditionScreen(
     onNavigateToReviewing: () -> Unit = {},
     onNavigateToContinuity: () -> Unit = {},
     onNavigateToCopyingNature: () -> Unit = {},
-    onNavigateToNewFrontiers: () -> Unit = {}
+    onNavigateToNewFrontiers: () -> Unit = {},
+    onNavigateToGreaterOrSmallerReal: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = latestAdditionScreenStringsForLanguage(LocalAppLanguage.current)
@@ -164,9 +167,10 @@ fun LatestAdditionScreen(
     val swws = sharingWithWhomScreenStringsForLanguage(LocalAppLanguage.current)
     val ues = universeExpansionScreenStringsForLanguage(LocalAppLanguage.current)
     val exs = expandingScreenStringsForLanguage(LocalAppLanguage.current)
-    val oss = ourSurnameScreenStringsForLanguage(LocalAppLanguage.current)
     val rvs = reviewingScreenStringsForLanguage(LocalAppLanguage.current)
     val cons = continuityScreenStringsForLanguage(LocalAppLanguage.current)
+    val fss = fillingSpacesScreenStringsForLanguage(LocalAppLanguage.current)
+    val gsr = greaterOrSmallerRealScreenStringsForLanguage(LocalAppLanguage.current)
     val nfs = newFrontiersScreenStringsForLanguage(LocalAppLanguage.current)
     val cns = copyingNatureScreenStringsForLanguage(LocalAppLanguage.current)
     val context = LocalContext.current
@@ -179,6 +183,21 @@ fun LatestAdditionScreen(
     val completedScientificMethod by preferences.completedScientificMethodSections.collectAsState(initial = emptySet())
 
     val entries = listOf(
+        LatestAdditionEntry(
+            sectionId = GREATER_OR_SMALLER_REAL_SECTION_ID,
+            label = gsr.title,
+            icon = {
+                HubSymbol {
+                    Text(
+                        text = fss.greaterOrSmallerRealSymbol,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            isCompleted = { GREATER_OR_SMALLER_REAL_SECTION_ID in completedFillingSpaces },
+            onNavigate = onNavigateToGreaterOrSmallerReal
+        ),
         LatestAdditionEntry(
             sectionId = NEW_FRONTIERS_SECTION_ID,
             label = nfs.title,
@@ -219,19 +238,6 @@ fun LatestAdditionScreen(
             },
             isCompleted = { REVIEWING_SECTION_ID in completedLiteratureAndFacts },
             onNavigate = onNavigateToReviewing
-        ),
-        LatestAdditionEntry(
-            sectionId = OUR_SURNAME_SECTION_ID,
-            label = oss.title,
-            icon = {
-                Image(
-                    painter = painterResource(R.drawable.ic_family),
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp)
-                )
-            },
-            isCompleted = { OUR_SURNAME_SECTION_ID in completedLiteratureAndFacts },
-            onNavigate = onNavigateToOurSurname
         ),
     )
 

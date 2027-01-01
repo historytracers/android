@@ -8,6 +8,9 @@ data class FillingSpacesScreenStrings(
     val continuity: String,
     val copyingNature: String,
     val newFrontiers: String,
+    val greaterOrSmallerReal: String,
+    /** Written inside the circle, with the decimal separator of the language. */
+    val greaterOrSmallerRealSymbol: String,
 )
 
 val EnFillingSpacesScreenStrings = FillingSpacesScreenStrings(
@@ -15,6 +18,8 @@ val EnFillingSpacesScreenStrings = FillingSpacesScreenStrings(
     continuity = "Continuity",
     copyingNature = "Copying Nature",
     newFrontiers = "New Frontiers",
+    greaterOrSmallerReal = "Greater or Smaller? (Real Numbers)",
+    greaterOrSmallerRealSymbol = "1 < 3.1415",
 )
 
 val PtFillingSpacesScreenStrings = FillingSpacesScreenStrings(
@@ -22,6 +27,8 @@ val PtFillingSpacesScreenStrings = FillingSpacesScreenStrings(
     continuity = "Continuidade",
     copyingNature = "Copiando a natureza",
     newFrontiers = "Novas fronteiras",
+    greaterOrSmallerReal = "Maior ou Menor? (Números reais)",
+    greaterOrSmallerRealSymbol = "1 < 3,1415",
 )
 
 val EsFillingSpacesScreenStrings = FillingSpacesScreenStrings(
@@ -29,6 +36,8 @@ val EsFillingSpacesScreenStrings = FillingSpacesScreenStrings(
     continuity = "Continuidad",
     copyingNature = "Copiando la naturaleza",
     newFrontiers = "Nuevas fronteras",
+    greaterOrSmallerReal = "¿Mayor o Menor? (Números reales)",
+    greaterOrSmallerRealSymbol = "1 < 3,1415",
 )
 
 val LocalFillingSpacesScreenStrings = staticCompositionLocalOf { EnFillingSpacesScreenStrings }

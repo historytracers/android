@@ -30,6 +30,8 @@ sealed class Screen(val route: String) {
     data object NewFrontiersCloser : Screen("new_frontiers_closer")
     data object NewFrontiersNextInterval : Screen("new_frontiers_next_interval")
     data object NewFrontiersConclusion : Screen("new_frontiers_conclusion")
+    data object GreaterOrSmallerRealRules : Screen("greater_or_smaller_real_rules")
+    data object GreaterOrSmallerRealGame : Screen("greater_or_smaller_real_game")
     data object Physics : Screen("physics")
     data object ScientificMethod : Screen("scientific_method")
     data object WhichMethodIntro : Screen("which_method_intro")
