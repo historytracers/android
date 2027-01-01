@@ -87,7 +87,21 @@ object DateUtils {
         }
         val yearText = yearLabel(calendar.year(gregorian), common)
         if (!hasFullDate) return yearText
-        return "${calendar.day(gregorian)} ${calendar.monthName(gregorian)} $yearText"
+        val day = calendar.day(gregorian)
+        if (common == null) return "$day ${calendar.monthName(gregorian)} $yearText"
+        return when (calendar) {
+            // The Gregorian month names are translated.
+            CalendarType.GREGORIAN, CalendarType.HISPANIC ->
+                common.dateFormat.format(day, common.dateMonths[calendar.month(gregorian) - 1], yearText)
+            CalendarType.CHINESE -> {
+                val parts = CalendarType.jdToChinese(CalendarType.gregorianToJd(gregorian))
+                val leap = if (parts[3] == 1) common.dateLeapMonth else ""
+                common.dateNumberedMonthFormat.format(day, "${parts[1]}$leap", yearText)
+            }
+            // The other calendars have month names of their own (Ramadan, Tishrei, ...), which
+            // are the same in every language.
+            else -> common.dateFormat.format(day, calendar.monthName(gregorian), yearText)
+        }
     }
 
     private fun julianDays(jd: Double, common: AppCommonStrings?): String {

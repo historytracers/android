@@ -164,6 +164,7 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         private val MULTIPLICATION_TABLE_SECTIONS_KEY = stringSetPreferencesKey("multiplication_table_sections")
         private val SCIENTIFIC_METHOD_SECTIONS_KEY = stringSetPreferencesKey("scientific_method_sections")
         private val LITERATURE_AND_FACTS_SECTIONS_KEY = stringSetPreferencesKey("literature_and_facts_sections")
+        private val FILLING_SPACES_SECTIONS_KEY = stringSetPreferencesKey("filling_spaces_sections")
         private val CLAIMED_LEVELS_KEY = stringSetPreferencesKey("claimed_levels")
         private val ONBOARDING_COMPLETED_KEY = booleanPreferencesKey("onboarding_completed")
         private val NOTIFICATION_PERMISSION_REQUESTED_KEY =
@@ -272,6 +273,7 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
             AROUND_THE_WORLD_SECTIONS_KEY.name, AROUND_THE_WORLD_ADDITION_SECTIONS_KEY.name,
             LONG_DIVISION_SECTIONS_KEY.name, MULTIPLICATION_TABLE_SECTIONS_KEY.name,
             SCIENTIFIC_METHOD_SECTIONS_KEY.name, LITERATURE_AND_FACTS_SECTIONS_KEY.name,
+            FILLING_SPACES_SECTIONS_KEY.name,
             CLAIMED_LEVELS_KEY.name,
             SEEN_NEW_HUBS_KEY.name, AWARDED_SCREENS_KEY.name, ARRIVAL_AWARDED_SCREENS_KEY.name,
             SEEN_UI_HINTS_KEY.name
@@ -822,6 +824,23 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         context.dataStore.edit { preferences ->
             preferences[LITERATURE_AND_FACTS_SECTIONS_KEY] =
                 (preferences[LITERATURE_AND_FACTS_SECTIONS_KEY] ?: emptySet()) + section
+            applyLessonCompletionStreak(preferences)
+        }
+    }
+
+    /** Classes completed inside the Filling Spaces hub (The Language Is Continuous subject). */
+    val completedFillingSpacesSections: Flow<Set<String>> = context.dataStore.data.map { preferences ->
+        preferences[FILLING_SPACES_SECTIONS_KEY] ?: emptySet()
+    }
+
+    /**
+     * Marks a class of the Filling Spaces hub as completed and records the day's streak in
+     * one edit, so both are written together (or neither is).
+     */
+    suspend fun completeFillingSpacesSection(section: String) {
+        context.dataStore.edit { preferences ->
+            preferences[FILLING_SPACES_SECTIONS_KEY] =
+                (preferences[FILLING_SPACES_SECTIONS_KEY] ?: emptySet()) + section
             applyLessonCompletionStreak(preferences)
         }
     }
@@ -1567,6 +1586,7 @@ private val MULTIPLICATION_TABLE_SCROLL_KEY = intPreferencesKey("multiplication_
         preferences[MULTIPLICATION_TABLE_SECTIONS_KEY] = emptySet()
         preferences[SCIENTIFIC_METHOD_SECTIONS_KEY] = emptySet()
         preferences[LITERATURE_AND_FACTS_SECTIONS_KEY] = emptySet()
+        preferences[FILLING_SPACES_SECTIONS_KEY] = emptySet()
         preferences[CLAIMED_LEVELS_KEY] = emptySet()
         preferences[AWARDED_SCREENS_KEY] = emptySet()
         preferences[ARRIVAL_AWARDED_SCREENS_KEY] = emptySet()

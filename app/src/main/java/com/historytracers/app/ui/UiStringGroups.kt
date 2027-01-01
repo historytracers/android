@@ -40,6 +40,13 @@ data class AppCommonStrings(
     val resetClasses: String,
     val resetClassesMessage: String,
     val calendar: String,
+    /** Month names used inside dates, January first (Gregorian and Hispanic calendars). */
+    val dateMonths: List<String>,
+    /** Day, month name and year, e.g. "18 October 2016". */
+    val dateFormat: String,
+    /** Same as [dateFormat], for a calendar whose months have only a number (Chinese). */
+    val dateNumberedMonthFormat: String,
+    val dateLeapMonth: String,
     val dateJulianDays: String,
     val bce: String,
 )

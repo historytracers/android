@@ -21,13 +21,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.R
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.components.HubPreviousButton
+import com.historytracers.app.ui.components.HubSymbol
 import com.historytracers.app.ui.features.carryingInAdditionScreenStringsForLanguage
 import com.historytracers.app.ui.features.countingWithBonesScreenStringsForLanguage
 import com.historytracers.app.ui.features.expandingScreenStringsForLanguage
@@ -37,11 +37,12 @@ import com.historytracers.app.ui.features.runningAmongNumbersScreenStringsForLan
 import com.historytracers.app.ui.features.sharedOriginScreenStringsForLanguage
 import com.historytracers.app.ui.features.sharingWithWhomScreenStringsForLanguage
 import com.historytracers.app.ui.features.universeExpansionScreenStringsForLanguage
-import com.historytracers.app.ui.features.ourSurnameScreenStringsForLanguage
-import com.historytracers.app.ui.features.reviewingScreenStringsForLanguage
-import com.historytracers.app.ui.features.middleEastArchaeologyScreenStringsForLanguage
-import com.historytracers.app.ui.features.mesoamericanArchaeologyScreenStringsForLanguage
-import com.historytracers.app.ui.features.areYouMyFatherScreenStringsForLanguage
+import com.historytracers.app.ui.features.newFrontiersScreenStringsForLanguage
+import com.historytracers.app.ui.features.fillingSpacesScreenStringsForLanguage
+import com.historytracers.app.ui.features.greaterOrSmallerRealScreenStringsForLanguage
+import com.historytracers.app.ui.features.myNameIsScreenStringsForLanguage
+import com.historytracers.app.ui.features.myNicknameIsScreenStringsForLanguage
+import com.historytracers.app.ui.features.sequenceGameDecimalOrderScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.ButtonYellowDark
 import com.historytracers.app.ui.theme.OnButtonYellow
@@ -147,7 +148,14 @@ fun LatestAdditionScreen(
     onNavigateToMesoamericanArchaeology: () -> Unit = {},
     onNavigateToAreYouMyFather: () -> Unit = {},
     onNavigateToOurSurname: () -> Unit = {},
-    onNavigateToReviewing: () -> Unit = {}
+    onNavigateToReviewing: () -> Unit = {},
+    onNavigateToContinuity: () -> Unit = {},
+    onNavigateToCopyingNature: () -> Unit = {},
+    onNavigateToNewFrontiers: () -> Unit = {},
+    onNavigateToGreaterOrSmallerReal: () -> Unit = {},
+    onNavigateToMyNameIs: () -> Unit = {},
+    onNavigateToMyNicknameIs: () -> Unit = {},
+    onNavigateToSequenceGameDecimalOrder: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = latestAdditionScreenStringsForLanguage(LocalAppLanguage.current)
@@ -159,85 +167,93 @@ fun LatestAdditionScreen(
     val swws = sharingWithWhomScreenStringsForLanguage(LocalAppLanguage.current)
     val ues = universeExpansionScreenStringsForLanguage(LocalAppLanguage.current)
     val exs = expandingScreenStringsForLanguage(LocalAppLanguage.current)
-    val oss = ourSurnameScreenStringsForLanguage(LocalAppLanguage.current)
-    val rvs = reviewingScreenStringsForLanguage(LocalAppLanguage.current)
-    val meas = middleEastArchaeologyScreenStringsForLanguage(LocalAppLanguage.current)
-    val mesos = mesoamericanArchaeologyScreenStringsForLanguage(LocalAppLanguage.current)
-    val ayfs = areYouMyFatherScreenStringsForLanguage(LocalAppLanguage.current)
+    val fss = fillingSpacesScreenStringsForLanguage(LocalAppLanguage.current)
+    val sgd = sequenceGameDecimalOrderScreenStringsForLanguage(LocalAppLanguage.current)
+    val mks = myNicknameIsScreenStringsForLanguage(LocalAppLanguage.current)
+    val mns = myNameIsScreenStringsForLanguage(LocalAppLanguage.current)
+    val gsr = greaterOrSmallerRealScreenStringsForLanguage(LocalAppLanguage.current)
+    val nfs = newFrontiersScreenStringsForLanguage(LocalAppLanguage.current)
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
     val completedAbacus by preferences.completedAbacusSections.collectAsState(initial = emptySet())
     val completedReturning by preferences.completedReturningSections.collectAsState(initial = emptySet())
     val completedLongDivision by preferences.completedLongDivisionSections.collectAsState(initial = emptySet())
-    val completedLiteratureAndFacts by preferences.completedLiteratureAndFactsSections.collectAsState(initial = emptySet())
+    val completedFillingSpaces by preferences.completedFillingSpacesSections.collectAsState(initial = emptySet())
     val completedScientificMethod by preferences.completedScientificMethodSections.collectAsState(initial = emptySet())
 
     val entries = listOf(
         LatestAdditionEntry(
-            sectionId = REVIEWING_SECTION_ID,
-            label = rvs.title,
+            sectionId = SEQUENCE_GAME_DECIMAL_ORDER_SECTION_ID,
+            label = sgd.title,
             icon = {
-                Text(
-                    text = "\uD83E\uDD14",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
+                HubSymbol {
+                    Text(
+                        text = fss.sequenceGameDecimalOrderSymbol,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             },
-            isCompleted = { REVIEWING_SECTION_ID in completedLiteratureAndFacts },
-            onNavigate = onNavigateToReviewing
+            isCompleted = { SEQUENCE_GAME_DECIMAL_ORDER_SECTION_ID in completedFillingSpaces },
+            onNavigate = onNavigateToSequenceGameDecimalOrder
         ),
         LatestAdditionEntry(
-            sectionId = OUR_SURNAME_SECTION_ID,
-            label = oss.title,
+            sectionId = MY_NICKNAME_IS_SECTION_ID,
+            label = mks.title,
+            icon = {
+                HubSymbol {
+                    Text(
+                        text = MY_NICKNAME_IS_SYMBOL,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            isCompleted = { MY_NICKNAME_IS_SECTION_ID in completedFillingSpaces },
+            onNavigate = onNavigateToMyNicknameIs
+        ),
+        LatestAdditionEntry(
+            sectionId = MY_NAME_IS_SECTION_ID,
+            label = mns.title,
+            icon = {
+                HubSymbol {
+                    Text(
+                        text = MY_NAME_IS_SYMBOL,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            isCompleted = { MY_NAME_IS_SECTION_ID in completedFillingSpaces },
+            onNavigate = onNavigateToMyNameIs
+        ),
+        LatestAdditionEntry(
+            sectionId = GREATER_OR_SMALLER_REAL_SECTION_ID,
+            label = gsr.title,
+            icon = {
+                HubSymbol {
+                    Text(
+                        text = fss.greaterOrSmallerRealSymbol,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            isCompleted = { GREATER_OR_SMALLER_REAL_SECTION_ID in completedFillingSpaces },
+            onNavigate = onNavigateToGreaterOrSmallerReal
+        ),
+        LatestAdditionEntry(
+            sectionId = NEW_FRONTIERS_SECTION_ID,
+            label = nfs.title,
             icon = {
                 Image(
-                    painter = painterResource(R.drawable.ic_family),
+                    painter = painterResource(R.drawable.ic_ruler),
                     contentDescription = null,
                     modifier = Modifier.size(32.dp)
                 )
             },
-            isCompleted = { OUR_SURNAME_SECTION_ID in completedLiteratureAndFacts },
-            onNavigate = onNavigateToOurSurname
-        ),
-        LatestAdditionEntry(
-            sectionId = ARE_YOU_MY_FATHER_SECTION_ID,
-            label = ayfs.title,
-            icon = {
-                Image(
-                    painter = painterResource(R.drawable.ic_king_crown),
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp)
-                )
-            },
-            isCompleted = { ARE_YOU_MY_FATHER_SECTION_ID in completedLiteratureAndFacts },
-            onNavigate = onNavigateToAreYouMyFather
-        ),
-        LatestAdditionEntry(
-            sectionId = MESOAMERICAN_ARCHAEOLOGY_SECTION_ID,
-            label = mesos.title,
-            icon = {
-                Image(
-                    painter = painterResource(R.drawable.ic_mesoamerican_vase),
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp)
-                )
-            },
-            isCompleted = { MESOAMERICAN_ARCHAEOLOGY_SECTION_ID in completedLiteratureAndFacts },
-            onNavigate = onNavigateToMesoamericanArchaeology
-        ),
-        LatestAdditionEntry(
-            sectionId = MIDDLE_EAST_ARCHAEOLOGY_SECTION_ID,
-            label = meas.title,
-            icon = {
-                Image(
-                    painter = painterResource(R.drawable.ic_cuneiform),
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp)
-                )
-            },
-            isCompleted = { MIDDLE_EAST_ARCHAEOLOGY_SECTION_ID in completedLiteratureAndFacts },
-            onNavigate = onNavigateToMiddleEastArchaeology
+            isCompleted = { NEW_FRONTIERS_SECTION_ID in completedFillingSpaces },
+            onNavigate = onNavigateToNewFrontiers
         ),
     )
 

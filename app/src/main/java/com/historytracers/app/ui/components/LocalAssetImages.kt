@@ -68,6 +68,12 @@ private val LOCAL_ASSET_IMAGES = mapOf(
         to "Mapswire/continent_eu-where-is-europe.png",
     "https://www.historytracers.org/images/Mapswire/continent_as-where-is-asia.png"
         to "Mapswire/continent_as-where-is-asia.png",
+    "https://www.historytracers.org/images/Tula/TulaColumna.jpg"
+        to "Tula/TulaColumna.jpg",
+    "https://www.historytracers.org/images/Tula/CiudadTula.jpg"
+        to "Tula/CiudadTula.jpg",
+    "https://www.historytracers.org/images/Athens/ParthenonColumns.jpg"
+        to "Athens/ParthenonColumns.jpg",
     // Same bone photo referenced from different paths/hosts in the content.
     "https://www.historytracers.org/images/GonzalesRedondo/Figura-9-Hueso-de-Lebombo.png"
         to "ResearchGate/Figura-9-Hueso-de-Lebombo.png",
