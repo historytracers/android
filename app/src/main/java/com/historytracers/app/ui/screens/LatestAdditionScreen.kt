@@ -39,11 +39,11 @@ import com.historytracers.app.ui.features.runningAmongNumbersScreenStringsForLan
 import com.historytracers.app.ui.features.sharedOriginScreenStringsForLanguage
 import com.historytracers.app.ui.features.sharingWithWhomScreenStringsForLanguage
 import com.historytracers.app.ui.features.universeExpansionScreenStringsForLanguage
+import com.historytracers.app.ui.features.newFrontiersScreenStringsForLanguage
 import com.historytracers.app.ui.features.ourSurnameScreenStringsForLanguage
 import com.historytracers.app.ui.features.reviewingScreenStringsForLanguage
 import com.historytracers.app.ui.features.continuityScreenStringsForLanguage
 import com.historytracers.app.ui.features.copyingNatureScreenStringsForLanguage
-import com.historytracers.app.ui.features.areYouMyFatherScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.ButtonYellowDark
 import com.historytracers.app.ui.theme.OnButtonYellow
@@ -151,7 +151,8 @@ fun LatestAdditionScreen(
     onNavigateToOurSurname: () -> Unit = {},
     onNavigateToReviewing: () -> Unit = {},
     onNavigateToContinuity: () -> Unit = {},
-    onNavigateToCopyingNature: () -> Unit = {}
+    onNavigateToCopyingNature: () -> Unit = {},
+    onNavigateToNewFrontiers: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = latestAdditionScreenStringsForLanguage(LocalAppLanguage.current)
@@ -166,8 +167,8 @@ fun LatestAdditionScreen(
     val oss = ourSurnameScreenStringsForLanguage(LocalAppLanguage.current)
     val rvs = reviewingScreenStringsForLanguage(LocalAppLanguage.current)
     val cons = continuityScreenStringsForLanguage(LocalAppLanguage.current)
+    val nfs = newFrontiersScreenStringsForLanguage(LocalAppLanguage.current)
     val cns = copyingNatureScreenStringsForLanguage(LocalAppLanguage.current)
-    val ayfs = areYouMyFatherScreenStringsForLanguage(LocalAppLanguage.current)
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
     val completedAbacus by preferences.completedAbacusSections.collectAsState(initial = emptySet())
@@ -178,6 +179,19 @@ fun LatestAdditionScreen(
     val completedScientificMethod by preferences.completedScientificMethodSections.collectAsState(initial = emptySet())
 
     val entries = listOf(
+        LatestAdditionEntry(
+            sectionId = NEW_FRONTIERS_SECTION_ID,
+            label = nfs.title,
+            icon = {
+                Image(
+                    painter = painterResource(R.drawable.ic_ruler),
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp)
+                )
+            },
+            isCompleted = { NEW_FRONTIERS_SECTION_ID in completedFillingSpaces },
+            onNavigate = onNavigateToNewFrontiers
+        ),
         LatestAdditionEntry(
             sectionId = COPYING_NATURE_SECTION_ID,
             label = cns.title,
@@ -218,19 +232,6 @@ fun LatestAdditionScreen(
             },
             isCompleted = { OUR_SURNAME_SECTION_ID in completedLiteratureAndFacts },
             onNavigate = onNavigateToOurSurname
-        ),
-        LatestAdditionEntry(
-            sectionId = ARE_YOU_MY_FATHER_SECTION_ID,
-            label = ayfs.title,
-            icon = {
-                Image(
-                    painter = painterResource(R.drawable.ic_king_crown),
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp)
-                )
-            },
-            isCompleted = { ARE_YOU_MY_FATHER_SECTION_ID in completedLiteratureAndFacts },
-            onNavigate = onNavigateToAreYouMyFather
         ),
     )
 

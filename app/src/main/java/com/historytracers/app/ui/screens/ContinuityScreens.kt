@@ -234,6 +234,7 @@ fun ContinuityConclusionScreen(
 
 private val PaperColor = Color(0xFFADD8E6)
 private val PaperBorderColor = Color(0xFF1565C0)
+private val HighlightedPaperColor = Color(0xFFFFB74D)
 
 /** Natural height of the figures; [lessonImage] shrinks them when the page is too tall. */
 private val FIGURE_HEIGHT = 170.dp
@@ -275,13 +276,15 @@ private fun ContinuityFigureFor(contentId: String) {
 
 /**
  * A path with one mark per label and, above it, a sheet of paper split into [parts] equal parts
- * (0 draws no paper). [spaceLabels] are written in the middle of the spaces between the marks.
+ * (0 draws no paper). [spaceLabels] are written in the middle of the spaces between the marks, and
+ * [highlightedParts] (from 0) have a different color.
  */
 @Composable
-private fun PaperOnPath(
+internal fun PaperOnPath(
     labels: List<String>,
     parts: Int,
-    spaceLabels: List<String> = emptyList()
+    spaceLabels: List<String> = emptyList(),
+    highlightedParts: IntRange = IntRange.EMPTY
 ) {
     val figureHeight = if (parts > 0) FIGURE_HEIGHT else PATH_ONLY_HEIGHT
     val lineColor = MaterialTheme.colorScheme.onSurface
@@ -315,7 +318,7 @@ private fun PaperOnPath(
             for (part in 0 until parts) {
                 val topLeft = Offset(left + part * partLength, paperTop)
                 val partSize = Size(partLength, paperBottom - paperTop)
-                drawRect(PaperColor, topLeft, partSize)
+                drawRect(if (part in highlightedParts) HighlightedPaperColor else PaperColor, topLeft, partSize)
                 drawRect(PaperBorderColor, topLeft, partSize, style = Stroke(1.5.dp.toPx()))
             }
         }
@@ -330,8 +333,9 @@ private fun PaperOnPath(
         )
         textPaint.color = lineColor.toArgb()
         textPaint.textSize = maxOf(textSize, 11.dp.toPx())
-        // Marks closer than two digits would overlap their numbers: write every other one.
-        val labelEvery = if (step < textPaint.measureText("00") * 1.15f) 2 else 1
+        // Marks closer than the widest number would overlap their numbers: write every other one.
+        val widestLabel = labels.maxOf { textPaint.measureText(it) }
+        val labelEvery = if (step < widestLabel * 1.15f) 2 else 1
         labels.forEachIndexed { index, label ->
             val x = left + index * step
             drawLine(

@@ -94,7 +94,8 @@ private const val FILLING_SPACES_LEVEL_BONUS = 10
  */
 val FILLING_SPACES_LEVEL_SECTION_IDS = listOf(
     CONTINUITY_SECTION_ID,
-    COPYING_NATURE_SECTION_ID
+    COPYING_NATURE_SECTION_ID,
+    NEW_FRONTIERS_SECTION_ID
 )
 
 /** Hub of the Filling Spaces classes, opened from The Language Is Continuous screen. */
@@ -106,7 +107,8 @@ fun FillingSpacesScreen(
     onNavigateToCongratulation: () -> Unit = {},
     onNavigateBack: () -> Unit = {},
     onNavigateToContinuity: () -> Unit = {},
-    onNavigateToCopyingNature: () -> Unit = {}
+    onNavigateToCopyingNature: () -> Unit = {},
+    onNavigateToNewFrontiers: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = fillingSpacesScreenStringsForLanguage(LocalAppLanguage.current)
@@ -119,6 +121,7 @@ fun FillingSpacesScreen(
     val completedSections by preferences.completedFillingSpacesSections.collectAsState(initial = emptySet())
     val continuityDone = CONTINUITY_SECTION_ID in completedSections
     val copyingNatureDone = COPYING_NATURE_SECTION_ID in completedSections
+    val newFrontiersDone = NEW_FRONTIERS_SECTION_ID in completedSections
 
     // "Next Level" flag: enabled once every class above is completed.
     val levelController = remember {
@@ -180,6 +183,20 @@ fun FillingSpacesScreen(
                     onClick = onNavigateToCopyingNature
                 ) {
                     MountainAndPyramidFigure(Modifier.size(HUB_CIRCLE_CONTENT_SIZE))
+                }
+
+                // Turns dark once the class conclusion is reached.
+                FillingSpacesCircleButton(
+                    label = xs.newFrontiers,
+                    containerColor = if (newFrontiersDone) ButtonYellowDark else ButtonYellow,
+                    onClick = onNavigateToNewFrontiers
+                ) {
+                    Icon(
+                        painterResource(R.drawable.ic_ruler),
+                        contentDescription = null,
+                        modifier = Modifier.size(HUB_CIRCLE_CONTENT_SIZE),
+                        tint = Color.Unspecified
+                    )
                 }
 
                 // Next Level: unlocked once all the classes above are completed.
