@@ -42,9 +42,9 @@ val PtFirstStepsScreenStrings = FirstStepsScreenStrings(
     ordersUnits = "Unidades",
     ordersTens = "Dezenas",
     ordersMore = "..",
-    firstHands = "Os primeiros (m\u00e3os)",
-    firstVoice = "Os primeiros (voz)",
-    countingWithBones = "Contando com ossos",
+    firstHands = "Os primeiros (M\u00e3os)",
+    firstVoice = "Os primeiros (Voz)",
+    countingWithBones = "Contando com Ossos",
     weHaveZero = "O zero",
 )
 
@@ -57,9 +57,9 @@ val EsFirstStepsScreenStrings = FirstStepsScreenStrings(
     ordersUnits = "Unidades",
     ordersTens = "Decenas",
     ordersMore = "..",
-    firstHands = "Los primeros (manos)",
-    firstVoice = "Los primeros (voz)",
-    countingWithBones = "Contando con huesos",
+    firstHands = "Los primeros (Manos)",
+    firstVoice = "Los primeros (Voz)",
+    countingWithBones = "Contando con Huesos",
     weHaveZero = "El cero",
 )
 
