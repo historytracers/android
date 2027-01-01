@@ -198,7 +198,7 @@ private val WHOLE_LABELS = (0..10).map { it.toString() }
 private val ENDS_LABELS = List(11) { if (it == 0) "0" else if (it == 10) "1" else "" }
 
 /** The marks from [whole] to the next whole number: 0.0, 0.1, ..., 1.0. */
-private fun decimalLabels(whole: Int, separator: String): List<String> =
+internal fun decimalLabels(whole: Int, separator: String): List<String> =
     (0..10).map { "${whole + it / 10}$separator${it % 10}" }
 
 /** Figure of each screen, as in the graphs of the original text; the conclusion has none. */

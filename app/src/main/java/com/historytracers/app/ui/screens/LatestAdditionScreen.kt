@@ -21,13 +21,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.R
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
-import com.historytracers.app.ui.components.FillingSpacesFigure
 import com.historytracers.app.ui.components.HubPreviousButton
 import com.historytracers.app.ui.components.HubSymbol
 import com.historytracers.app.ui.components.MountainAndPyramidFigure
@@ -43,8 +41,8 @@ import com.historytracers.app.ui.features.universeExpansionScreenStringsForLangu
 import com.historytracers.app.ui.features.newFrontiersScreenStringsForLanguage
 import com.historytracers.app.ui.features.fillingSpacesScreenStringsForLanguage
 import com.historytracers.app.ui.features.greaterOrSmallerRealScreenStringsForLanguage
-import com.historytracers.app.ui.features.reviewingScreenStringsForLanguage
-import com.historytracers.app.ui.features.continuityScreenStringsForLanguage
+import com.historytracers.app.ui.features.myNameIsScreenStringsForLanguage
+import com.historytracers.app.ui.features.myNicknameIsScreenStringsForLanguage
 import com.historytracers.app.ui.features.copyingNatureScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.ButtonYellowDark
@@ -155,7 +153,9 @@ fun LatestAdditionScreen(
     onNavigateToContinuity: () -> Unit = {},
     onNavigateToCopyingNature: () -> Unit = {},
     onNavigateToNewFrontiers: () -> Unit = {},
-    onNavigateToGreaterOrSmallerReal: () -> Unit = {}
+    onNavigateToGreaterOrSmallerReal: () -> Unit = {},
+    onNavigateToMyNameIs: () -> Unit = {},
+    onNavigateToMyNicknameIs: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = latestAdditionScreenStringsForLanguage(LocalAppLanguage.current)
@@ -167,9 +167,9 @@ fun LatestAdditionScreen(
     val swws = sharingWithWhomScreenStringsForLanguage(LocalAppLanguage.current)
     val ues = universeExpansionScreenStringsForLanguage(LocalAppLanguage.current)
     val exs = expandingScreenStringsForLanguage(LocalAppLanguage.current)
-    val rvs = reviewingScreenStringsForLanguage(LocalAppLanguage.current)
-    val cons = continuityScreenStringsForLanguage(LocalAppLanguage.current)
     val fss = fillingSpacesScreenStringsForLanguage(LocalAppLanguage.current)
+    val mks = myNicknameIsScreenStringsForLanguage(LocalAppLanguage.current)
+    val mns = myNameIsScreenStringsForLanguage(LocalAppLanguage.current)
     val gsr = greaterOrSmallerRealScreenStringsForLanguage(LocalAppLanguage.current)
     val nfs = newFrontiersScreenStringsForLanguage(LocalAppLanguage.current)
     val cns = copyingNatureScreenStringsForLanguage(LocalAppLanguage.current)
@@ -178,11 +178,40 @@ fun LatestAdditionScreen(
     val completedAbacus by preferences.completedAbacusSections.collectAsState(initial = emptySet())
     val completedReturning by preferences.completedReturningSections.collectAsState(initial = emptySet())
     val completedLongDivision by preferences.completedLongDivisionSections.collectAsState(initial = emptySet())
-    val completedLiteratureAndFacts by preferences.completedLiteratureAndFactsSections.collectAsState(initial = emptySet())
     val completedFillingSpaces by preferences.completedFillingSpacesSections.collectAsState(initial = emptySet())
     val completedScientificMethod by preferences.completedScientificMethodSections.collectAsState(initial = emptySet())
 
     val entries = listOf(
+        LatestAdditionEntry(
+            sectionId = MY_NICKNAME_IS_SECTION_ID,
+            label = mks.title,
+            icon = {
+                HubSymbol {
+                    Text(
+                        text = MY_NICKNAME_IS_SYMBOL,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            isCompleted = { MY_NICKNAME_IS_SECTION_ID in completedFillingSpaces },
+            onNavigate = onNavigateToMyNicknameIs
+        ),
+        LatestAdditionEntry(
+            sectionId = MY_NAME_IS_SECTION_ID,
+            label = mns.title,
+            icon = {
+                HubSymbol {
+                    Text(
+                        text = MY_NAME_IS_SYMBOL,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            isCompleted = { MY_NAME_IS_SECTION_ID in completedFillingSpaces },
+            onNavigate = onNavigateToMyNameIs
+        ),
         LatestAdditionEntry(
             sectionId = GREATER_OR_SMALLER_REAL_SECTION_ID,
             label = gsr.title,
@@ -217,27 +246,6 @@ fun LatestAdditionScreen(
             icon = { MountainAndPyramidFigure(Modifier.size(32.dp)) },
             isCompleted = { COPYING_NATURE_SECTION_ID in completedFillingSpaces },
             onNavigate = onNavigateToCopyingNature
-        ),
-        LatestAdditionEntry(
-            sectionId = CONTINUITY_SECTION_ID,
-            label = cons.title,
-            icon = { FillingSpacesFigure(Modifier.size(32.dp)) },
-            isCompleted = { CONTINUITY_SECTION_ID in completedFillingSpaces },
-            onNavigate = onNavigateToContinuity
-        ),
-        LatestAdditionEntry(
-            sectionId = REVIEWING_SECTION_ID,
-            label = rvs.title,
-            icon = {
-                Text(
-                    text = "\uD83E\uDD14",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-            },
-            isCompleted = { REVIEWING_SECTION_ID in completedLiteratureAndFacts },
-            onNavigate = onNavigateToReviewing
         ),
     )
 

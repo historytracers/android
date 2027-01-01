@@ -97,7 +97,9 @@ val FILLING_SPACES_LEVEL_SECTION_IDS = listOf(
     CONTINUITY_SECTION_ID,
     COPYING_NATURE_SECTION_ID,
     NEW_FRONTIERS_SECTION_ID,
-    GREATER_OR_SMALLER_REAL_SECTION_ID
+    GREATER_OR_SMALLER_REAL_SECTION_ID,
+    MY_NAME_IS_SECTION_ID,
+    MY_NICKNAME_IS_SECTION_ID
 )
 
 /** Hub of the Filling Spaces classes, opened from The Language Is Continuous screen. */
@@ -111,7 +113,9 @@ fun FillingSpacesScreen(
     onNavigateToContinuity: () -> Unit = {},
     onNavigateToCopyingNature: () -> Unit = {},
     onNavigateToNewFrontiers: () -> Unit = {},
-    onNavigateToGreaterOrSmallerReal: () -> Unit = {}
+    onNavigateToGreaterOrSmallerReal: () -> Unit = {},
+    onNavigateToMyNameIs: () -> Unit = {},
+    onNavigateToMyNicknameIs: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = fillingSpacesScreenStringsForLanguage(LocalAppLanguage.current)
@@ -126,6 +130,8 @@ fun FillingSpacesScreen(
     val copyingNatureDone = COPYING_NATURE_SECTION_ID in completedSections
     val newFrontiersDone = NEW_FRONTIERS_SECTION_ID in completedSections
     val greaterOrSmallerRealDone = GREATER_OR_SMALLER_REAL_SECTION_ID in completedSections
+    val myNameIsDone = MY_NAME_IS_SECTION_ID in completedSections
+    val myNicknameIsDone = MY_NICKNAME_IS_SECTION_ID in completedSections
 
     // "Next Level" flag: enabled once every class above is completed.
     val levelController = remember {
@@ -212,6 +218,38 @@ fun FillingSpacesScreen(
                     HubSymbol {
                         Text(
                             text = xs.greaterOrSmallerRealSymbol,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = OnButtonYellow
+                        )
+                    }
+                }
+
+                // Turns dark once the class conclusion is reached.
+                FillingSpacesCircleButton(
+                    label = xs.myNameIs,
+                    containerColor = if (myNameIsDone) ButtonYellowDark else ButtonYellow,
+                    onClick = onNavigateToMyNameIs
+                ) {
+                    HubSymbol {
+                        Text(
+                            text = MY_NAME_IS_SYMBOL,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = OnButtonYellow
+                        )
+                    }
+                }
+
+                // Turns dark once the class conclusion is reached.
+                FillingSpacesCircleButton(
+                    label = xs.myNicknameIs,
+                    containerColor = if (myNicknameIsDone) ButtonYellowDark else ButtonYellow,
+                    onClick = onNavigateToMyNicknameIs
+                ) {
+                    HubSymbol {
+                        Text(
+                            text = MY_NICKNAME_IS_SYMBOL,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = OnButtonYellow

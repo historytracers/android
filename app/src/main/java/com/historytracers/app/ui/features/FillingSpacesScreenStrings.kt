@@ -11,6 +11,8 @@ data class FillingSpacesScreenStrings(
     val greaterOrSmallerReal: String,
     /** Written inside the circle, with the decimal separator of the language. */
     val greaterOrSmallerRealSymbol: String,
+    val myNameIs: String,
+    val myNicknameIs: String,
 )
 
 val EnFillingSpacesScreenStrings = FillingSpacesScreenStrings(
@@ -20,6 +22,8 @@ val EnFillingSpacesScreenStrings = FillingSpacesScreenStrings(
     newFrontiers = "New Frontiers",
     greaterOrSmallerReal = "Greater or Smaller? (Real Numbers)",
     greaterOrSmallerRealSymbol = "1 < 3.1415",
+    myNameIs = "My Name Is",
+    myNicknameIs = "My Nickname Is",
 )
 
 val PtFillingSpacesScreenStrings = FillingSpacesScreenStrings(
@@ -29,6 +33,8 @@ val PtFillingSpacesScreenStrings = FillingSpacesScreenStrings(
     newFrontiers = "Novas fronteiras",
     greaterOrSmallerReal = "Maior ou Menor? (Números reais)",
     greaterOrSmallerRealSymbol = "1 < 3,1415",
+    myNameIs = "Meu nome é",
+    myNicknameIs = "Meu apelido é",
 )
 
 val EsFillingSpacesScreenStrings = FillingSpacesScreenStrings(
@@ -38,6 +44,8 @@ val EsFillingSpacesScreenStrings = FillingSpacesScreenStrings(
     newFrontiers = "Nuevas fronteras",
     greaterOrSmallerReal = "¿Mayor o Menor? (Números reales)",
     greaterOrSmallerRealSymbol = "1 < 3,1415",
+    myNameIs = "Mi nombre es",
+    myNicknameIs = "Mi apodo es",
 )
 
 val LocalFillingSpacesScreenStrings = staticCompositionLocalOf { EnFillingSpacesScreenStrings }
