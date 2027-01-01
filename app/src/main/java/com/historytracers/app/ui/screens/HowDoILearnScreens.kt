@@ -271,8 +271,8 @@ private fun MultipleIntelligencesLegend(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
+        modifier = modifier,
+        horizontalAlignment = Alignment.Start
     ) {
         labels.forEachIndexed { index, label ->
             Row(
@@ -441,7 +441,10 @@ private fun HowDoILearnGameContent(
                         content.text?.forEach { text ->
                             if (text == null) return@forEach
                             if (text.format?.contains("markdown") == true) {
-                                MarkdownText(text = text.text ?: "")
+                                MarkdownText(
+                                    text = text.text ?: "",
+                                    modifier = Modifier.fillMaxWidth()
+                                )
                             } else {
                                 TextRenderer(text = text, repo = repo)
                             }

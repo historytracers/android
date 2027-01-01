@@ -17,7 +17,7 @@ val EnFirstHandsScreenStrings = FirstHandsScreenStrings(
 
 val PtFirstHandsScreenStrings = FirstHandsScreenStrings(
     title = "Os primeiros (M\u00e3os)",
-    wrongAnswerMessage = "Esta n\u00e3o \u00e9 a resposta esperada. Mas voc\u00ea aprendeu algo novo na sua vida, ent\u00e3o vamos recompens\u00e1-lo com 1 ponto na sua pontua\u00e7\u00e3o.",
+    wrongAnswerMessage = "Esta n\u00e3o \u00e9 a resposta esperada. Mas voc\u00ea aprendeu algo novo na sua vida, ent\u00e3o ganhou 1 ponto.",
     scoreDoubledMessage = "\u00d3timo! Como voc\u00ea respondeu corretamente, sua pontua\u00e7\u00e3o nesta tela ser\u00e1 dobrada. Continue prestando aten\u00e7\u00e3o e aprendendo!",
 )
 

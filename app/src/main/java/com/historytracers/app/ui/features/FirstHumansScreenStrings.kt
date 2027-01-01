@@ -17,7 +17,7 @@ val EnFirstHumansScreenStrings = FirstHumansScreenStrings(
 
 val PtFirstHumansScreenStrings = FirstHumansScreenStrings(
     title = "Somos os primeiros humanos?",
-    wrongAnswerMessage = "Esta não é a resposta esperada. Mas você aprendeu algo novo, então vamos recompensá-lo com 1 ponto na sua pontuação.",
+    wrongAnswerMessage = "Esta não é a resposta esperada. Mas você aprendeu algo novo, então ganhou 1 ponto.",
     scoreDoubledMessage = "Ótimo! Como você respondeu corretamente, sua pontuação nesta tela será dobrada. Continue prestando atenção e aprendendo!",
 )
 

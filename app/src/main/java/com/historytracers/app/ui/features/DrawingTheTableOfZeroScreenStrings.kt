@@ -17,7 +17,7 @@ val EnDrawingTheTableOfZeroScreenStrings = DrawingTheTableOfZeroScreenStrings(
 
 val PtDrawingTheTableOfZeroScreenStrings = DrawingTheTableOfZeroScreenStrings(
     title = "Conectando a Multiplica\u00e7\u00e3o",
-    wrongAnswerMessage = "Esta não é a resposta esperada. Mas você aprendeu algo novo na sua vida, então vamos recompensá-lo com 1 ponto na sua pontuação.",
+    wrongAnswerMessage = "Esta não é a resposta esperada. Mas você aprendeu algo novo na sua vida, então ganhou 1 ponto.",
     scoreDoubledMessage = "Ótimo! Como você respondeu corretamente, sua pontuação nesta tela será dobrada. Continue prestando atenção e aprendendo!",
 )
 

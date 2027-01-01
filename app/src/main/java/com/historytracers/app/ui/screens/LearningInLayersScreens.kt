@@ -212,7 +212,7 @@ private fun MatryoshkaDolls(modifier: Modifier = Modifier) {
             Doll(365f, 160f, 0.55f, Color(0xFF8e44ad), Color(0xFF7d3c98))
         )
 
-        dolls.forEach { doll ->
+        dolls.forEachIndexed { index, doll ->
             val k = doll.sc * scale
             val cx = px(doll.tx)
             val cy = px(doll.ty)
@@ -261,20 +261,21 @@ private fun MatryoshkaDolls(modifier: Modifier = Modifier) {
             }
             drawPath(mouth, color = Color(0xFF2c3e50), style = Stroke(width = 1.2f * k, cap = StrokeCap.Round))
 
-            val sumText = textMeasurer.measure(
-                text = "\u2211",
+            val numberText = textMeasurer.measure(
+                // 1 is the smallest doll, as the lesson text says.
+                text = "${dolls.size - index}",
                 style = TextStyle(
-                    fontSize = (18f * k).sp,
+                    fontSize = (18f * k).toSp(),
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
                     fontFamily = FontFamily.Serif
                 )
             )
             drawText(
-                textLayoutResult = sumText,
+                textLayoutResult = numberText,
                 topLeft = Offset(
-                    cx - sumText.size.width / 2f,
-                    cy + 38f * k - sumText.size.height / 2f
+                    cx - numberText.size.width / 2f,
+                    cy + 38f * k - numberText.size.height / 2f
                 )
             )
 

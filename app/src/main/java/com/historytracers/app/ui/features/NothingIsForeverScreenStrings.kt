@@ -26,7 +26,7 @@ val PtNothingIsForeverScreenStrings = NothingIsForeverScreenStrings(
     square = "Quadrado",
     circle = "Círculo",
     transformerDescription = "Uma forma que muda de quadrado para círculo conforme a barra se move",
-    wrongAnswerMessage = "Esta não é a resposta esperada. Mas você aprendeu algo novo, então vamos recompensá-lo com 1 ponto na sua pontuação.",
+    wrongAnswerMessage = "Esta não é a resposta esperada. Mas você aprendeu algo novo, então ganhou 1 ponto.",
     scoreDoubledMessage = "Ótimo! Como você respondeu corretamente, sua pontuação nesta tela será dobrada. Continue prestando atenção e aprendendo!",
 )
 
