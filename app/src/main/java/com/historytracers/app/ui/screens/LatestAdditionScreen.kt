@@ -29,6 +29,7 @@ import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.components.FillingSpacesFigure
 import com.historytracers.app.ui.components.HubPreviousButton
+import com.historytracers.app.ui.components.MountainAndPyramidFigure
 import com.historytracers.app.ui.features.carryingInAdditionScreenStringsForLanguage
 import com.historytracers.app.ui.features.countingWithBonesScreenStringsForLanguage
 import com.historytracers.app.ui.features.expandingScreenStringsForLanguage
@@ -41,7 +42,7 @@ import com.historytracers.app.ui.features.universeExpansionScreenStringsForLangu
 import com.historytracers.app.ui.features.ourSurnameScreenStringsForLanguage
 import com.historytracers.app.ui.features.reviewingScreenStringsForLanguage
 import com.historytracers.app.ui.features.continuityScreenStringsForLanguage
-import com.historytracers.app.ui.features.mesoamericanArchaeologyScreenStringsForLanguage
+import com.historytracers.app.ui.features.copyingNatureScreenStringsForLanguage
 import com.historytracers.app.ui.features.areYouMyFatherScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.ButtonYellowDark
@@ -149,7 +150,8 @@ fun LatestAdditionScreen(
     onNavigateToAreYouMyFather: () -> Unit = {},
     onNavigateToOurSurname: () -> Unit = {},
     onNavigateToReviewing: () -> Unit = {},
-    onNavigateToContinuity: () -> Unit = {}
+    onNavigateToContinuity: () -> Unit = {},
+    onNavigateToCopyingNature: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = latestAdditionScreenStringsForLanguage(LocalAppLanguage.current)
@@ -164,7 +166,7 @@ fun LatestAdditionScreen(
     val oss = ourSurnameScreenStringsForLanguage(LocalAppLanguage.current)
     val rvs = reviewingScreenStringsForLanguage(LocalAppLanguage.current)
     val cons = continuityScreenStringsForLanguage(LocalAppLanguage.current)
-    val mesos = mesoamericanArchaeologyScreenStringsForLanguage(LocalAppLanguage.current)
+    val cns = copyingNatureScreenStringsForLanguage(LocalAppLanguage.current)
     val ayfs = areYouMyFatherScreenStringsForLanguage(LocalAppLanguage.current)
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
@@ -176,6 +178,13 @@ fun LatestAdditionScreen(
     val completedScientificMethod by preferences.completedScientificMethodSections.collectAsState(initial = emptySet())
 
     val entries = listOf(
+        LatestAdditionEntry(
+            sectionId = COPYING_NATURE_SECTION_ID,
+            label = cns.title,
+            icon = { MountainAndPyramidFigure(Modifier.size(32.dp)) },
+            isCompleted = { COPYING_NATURE_SECTION_ID in completedFillingSpaces },
+            onNavigate = onNavigateToCopyingNature
+        ),
         LatestAdditionEntry(
             sectionId = CONTINUITY_SECTION_ID,
             label = cons.title,
@@ -222,19 +231,6 @@ fun LatestAdditionScreen(
             },
             isCompleted = { ARE_YOU_MY_FATHER_SECTION_ID in completedLiteratureAndFacts },
             onNavigate = onNavigateToAreYouMyFather
-        ),
-        LatestAdditionEntry(
-            sectionId = MESOAMERICAN_ARCHAEOLOGY_SECTION_ID,
-            label = mesos.title,
-            icon = {
-                Image(
-                    painter = painterResource(R.drawable.ic_mesoamerican_vase),
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp)
-                )
-            },
-            isCompleted = { MESOAMERICAN_ARCHAEOLOGY_SECTION_ID in completedLiteratureAndFacts },
-            onNavigate = onNavigateToMesoamericanArchaeology
         ),
     )
 

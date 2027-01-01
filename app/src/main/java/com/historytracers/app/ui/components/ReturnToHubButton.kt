@@ -20,12 +20,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.features.hubTitleStringsForLanguage
-import com.historytracers.app.ui.features.latestAdditionScreenStringsForLanguage
 import com.historytracers.app.ui.features.miscStringsForLanguage
 import com.historytracers.app.ui.features.yupanaSharedStringsForLanguage
 
 /**
- * The screen a single-screen game was opened from. The return button is
+ * The hub a single-screen game returns to. The return button is
  * labeled with that screen's localized title and goes back to it.
  */
 enum class ReturnHub {
@@ -38,7 +37,6 @@ enum class ReturnHub {
     RunningAndGrowing,
     AnotherWayToCount,
     MultiplicationTable,
-    LatestAddition,
 }
 
 @Composable
@@ -55,7 +53,6 @@ fun returnHubLabel(hub: ReturnHub): String {
         ReturnHub.RunningAndGrowing -> hts.runningAndGrowing
         ReturnHub.AnotherWayToCount -> hts.anotherWayToCount
         ReturnHub.MultiplicationTable -> miscStringsForLanguage(language).multiplicationTable
-        ReturnHub.LatestAddition -> latestAdditionScreenStringsForLanguage(language).title
     }
 }
 
@@ -92,8 +89,7 @@ fun GameWithReturnButton(
 }
 
 /**
- * Green button that returns from a game to the screen the user opened it from
- * (its hub, or the Latest Addition list). Same style as the return-to-hub
+ * Green button that returns from a game to its hub. Same style as the return-to-hub
  * button at the end of every lesson group.
  */
 @Composable

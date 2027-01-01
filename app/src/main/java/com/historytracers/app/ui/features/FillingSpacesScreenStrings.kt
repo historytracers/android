@@ -6,21 +6,25 @@ import androidx.compose.runtime.staticCompositionLocalOf
 data class FillingSpacesScreenStrings(
     val title: String,
     val continuity: String,
+    val copyingNature: String,
 )
 
 val EnFillingSpacesScreenStrings = FillingSpacesScreenStrings(
     title = "Filling Spaces",
     continuity = "Continuity",
+    copyingNature = "Copying Nature",
 )
 
 val PtFillingSpacesScreenStrings = FillingSpacesScreenStrings(
     title = "Preenchendo espaços",
     continuity = "Continuidade",
+    copyingNature = "Copiando a natureza",
 )
 
 val EsFillingSpacesScreenStrings = FillingSpacesScreenStrings(
     title = "Llenando espacios",
     continuity = "Continuidad",
+    copyingNature = "Copiando la naturaleza",
 )
 
 val LocalFillingSpacesScreenStrings = staticCompositionLocalOf { EnFillingSpacesScreenStrings }

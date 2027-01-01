@@ -61,6 +61,7 @@ import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.components.FillingSpacesFigure
 import com.historytracers.app.ui.components.HubPreviousButton
+import com.historytracers.app.ui.components.MountainAndPyramidFigure
 import com.historytracers.app.ui.components.ScreenBackButton
 import com.historytracers.app.ui.components.observeAllCompleted
 import com.historytracers.app.ui.components.topBarIconButtonSize
@@ -92,7 +93,8 @@ private const val FILLING_SPACES_LEVEL_BONUS = 10
  * are done.
  */
 val FILLING_SPACES_LEVEL_SECTION_IDS = listOf(
-    CONTINUITY_SECTION_ID
+    CONTINUITY_SECTION_ID,
+    COPYING_NATURE_SECTION_ID
 )
 
 /** Hub of the Filling Spaces classes, opened from The Language Is Continuous screen. */
@@ -103,7 +105,8 @@ fun FillingSpacesScreen(
     onScoreChanged: (Int) -> Unit = {},
     onNavigateToCongratulation: () -> Unit = {},
     onNavigateBack: () -> Unit = {},
-    onNavigateToContinuity: () -> Unit = {}
+    onNavigateToContinuity: () -> Unit = {},
+    onNavigateToCopyingNature: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = fillingSpacesScreenStringsForLanguage(LocalAppLanguage.current)
@@ -115,6 +118,7 @@ fun FillingSpacesScreen(
 
     val completedSections by preferences.completedFillingSpacesSections.collectAsState(initial = emptySet())
     val continuityDone = CONTINUITY_SECTION_ID in completedSections
+    val copyingNatureDone = COPYING_NATURE_SECTION_ID in completedSections
 
     // "Next Level" flag: enabled once every class above is completed.
     val levelController = remember {
@@ -167,6 +171,15 @@ fun FillingSpacesScreen(
                     onClick = onNavigateToContinuity
                 ) {
                     FillingSpacesFigure(Modifier.size(HUB_CIRCLE_CONTENT_SIZE))
+                }
+
+                // Turns dark once the class conclusion is reached.
+                FillingSpacesCircleButton(
+                    label = xs.copyingNature,
+                    containerColor = if (copyingNatureDone) ButtonYellowDark else ButtonYellow,
+                    onClick = onNavigateToCopyingNature
+                ) {
+                    MountainAndPyramidFigure(Modifier.size(HUB_CIRCLE_CONTENT_SIZE))
                 }
 
                 // Next Level: unlocked once all the classes above are completed.

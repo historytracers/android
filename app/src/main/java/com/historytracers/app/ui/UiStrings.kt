@@ -86,6 +86,13 @@ val EnStrings = UiStrings(
         resetClasses = "Reset Classes",
         resetClassesMessage = "We are going to reset all classes in this course to their initial state. This option exists because we understand that everyone learns at their own pace, and we do not want to create any barriers for you. Would you like to proceed?",
         calendar = "Calendar",
+        dateMonths = listOf(
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+        ),
+        dateFormat = "%1\$s %2\$s %3\$s",
+        dateNumberedMonthFormat = "%1\$s Month %2\$s %3\$s",
+        dateLeapMonth = " (leap)",
         dateJulianDays = "days since 1st January of year 4713 B.C.",
         bce = "BCE",
     ),
@@ -170,6 +177,13 @@ val PtStrings = UiStrings(
         resetClasses = "Reiniciar Aulas",
         resetClassesMessage = "Vamos reiniciar todas as aulas deste curso ao n\u00edvel inicial. Esta op\u00e7\u00e3o existe porque entendemos que cada pessoa aprende no seu pr\u00f3prio ritmo e n\u00e3o queremos criar barreiras para voc\u00ea. Deseja continuar?",
         calendar = "Calend\u00e1rio",
+        dateMonths = listOf(
+            "janeiro", "fevereiro", "mar\u00e7o", "abril", "maio", "junho",
+            "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"
+        ),
+        dateFormat = "%1\$s de %2\$s de %3\$s",
+        dateNumberedMonthFormat = "%1\$s do m\u00eas %2\$s de %3\$s",
+        dateLeapMonth = " (intercalar)",
         dateJulianDays = "dias desde 1 de janeiro de 4713 A.C.",
         bce = "A.E.C.",
     ),
@@ -254,6 +268,13 @@ val EsStrings = UiStrings(
         resetClasses = "Reiniciar Clases",
         resetClassesMessage = "Vamos a reiniciar todas las clases de este curso a su estado inicial. Esta opci\u00f3n existe porque entendemos que cada persona aprende a su propio ritmo y no queremos crear barreras para ti. \u00bfDeseas continuar?",
         calendar = "Calendario",
+        dateMonths = listOf(
+            "enero", "febrero", "marzo", "abril", "mayo", "junio",
+            "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+        ),
+        dateFormat = "%1\$s de %2\$s de %3\$s",
+        dateNumberedMonthFormat = "%1\$s del mes %2\$s de %3\$s",
+        dateLeapMonth = " (intercalar)",
         dateJulianDays = "d\u00edas desde 1 de enero de 4713 a.C.",
         bce = "a.e.c.",
     ),
