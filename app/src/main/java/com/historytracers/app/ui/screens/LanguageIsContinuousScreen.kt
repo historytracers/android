@@ -48,7 +48,7 @@ import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.components.FillingSpacesFigure
-import com.historytracers.app.ui.features.continuityScreenStringsForLanguage
+import com.historytracers.app.ui.features.languageIsContinuousScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.ButtonYellowDark
 import com.historytracers.app.ui.theme.OnButtonYellow
@@ -56,17 +56,19 @@ import kotlinx.coroutines.launch
 
 /** Hub of the "The Language Is Continuous" subject. */
 @Composable
-fun ContinuityScreen(
+fun LanguageIsContinuousScreen(
     scrollState: ScrollState = rememberScrollState(),
     onNavigateBack: () -> Unit = {},
     onNavigateToFillingSpaces: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
-    val cs = continuityScreenStringsForLanguage(LocalAppLanguage.current)
+    val cs = languageIsContinuousScreenStringsForLanguage(LocalAppLanguage.current)
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
     val scope = rememberCoroutineScope()
-    val completedContinuity by preferences.completedContinuitySections.collectAsState(initial = emptySet())
+    val completedFillingSpaces by preferences.completedFillingSpacesSections.collectAsState(initial = emptySet())
+    // Turns dark once every class of the Filling Spaces hub is completed.
+    val fillingSpacesDone = FILLING_SPACES_LEVEL_SECTION_IDS.all { it in completedFillingSpaces }
     var showResetMenu by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
 
@@ -89,7 +91,7 @@ fun ContinuityScreen(
             ) {
                 FillingSpacesButton(
                     label = cs.fillingSpaces,
-                    containerColor = if (FILLING_SPACES_SECTION_ID in completedContinuity) ButtonYellowDark else ButtonYellow,
+                    containerColor = if (fillingSpacesDone) ButtonYellowDark else ButtonYellow,
                     onClick = onNavigateToFillingSpaces
                 )
 

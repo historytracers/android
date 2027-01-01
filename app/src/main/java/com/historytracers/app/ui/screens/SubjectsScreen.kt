@@ -80,7 +80,7 @@ private data class SubjectItem(
 @Composable
 fun SubjectsScreen(
     onNavigateToFundamentals: () -> Unit = {},
-    onNavigateToContinuity: () -> Unit = {},
+    onNavigateToLanguageIsContinuous: () -> Unit = {},
     onNavigateToPhysics: () -> Unit = {},
     onNavigateToChemistry: () -> Unit = {},
     onNavigateToHumanHistory: () -> Unit = {}
@@ -118,7 +118,7 @@ fun SubjectsScreen(
                     title = ss.continuity,
                     tagline = ss.continuity,
                     figure = { ContinuityFigure() },
-                    onClick = onNavigateToContinuity
+                    onClick = onNavigateToLanguageIsContinuous
                 ),
                 SubjectItem(
                     title = ss.physics,

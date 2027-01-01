@@ -47,8 +47,8 @@ import com.historytracers.app.ui.components.TextRenderer
 import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.lessonImage
 import com.historytracers.app.ui.components.safeOpenUri
-import com.historytracers.app.ui.features.continuityScreenStringsForLanguage
 import com.historytracers.app.ui.features.fillingSpacesScreenStringsForLanguage
+import com.historytracers.app.ui.features.continuityScreenStringsForLanguage
 import com.historytracers.app.ui.theme.OnButtonYellow
 import com.historytracers.common.HTSource
 import com.historytracers.common.SMGameContent
@@ -59,8 +59,8 @@ import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.LessonNavRow
 import androidx.compose.foundation.layout.heightIn
 
-/** Section recorded in [com.historytracers.app.data.UserPreferences.completedContinuitySections]. */
-const val FILLING_SPACES_SECTION_ID = "filling_spaces"
+/** Section recorded in [com.historytracers.app.data.UserPreferences.completedFillingSpacesSections]. */
+const val CONTINUITY_SECTION_ID = "continuity"
 
 private const val SMARTPHONE_GAME_FILE = "a2f0fc1d-12ac-4020-b951-fe6613ff7049"
 private const val HISTORYTRACERS_ORIGIN = "https://www.historytracers.org/"
@@ -77,13 +77,13 @@ private const val CONCLUSION_ID = "e7698a83-5ede-42f5-b93f-83cc43977e02"
 
 /** Introduction: the empty spaces between the numbers of a path. */
 @Composable
-fun FillingSpacesIntroScreen(
+fun ContinuityIntroScreen(
     currentScore: Int = 0,
     onScoreChanged: (Int) -> Unit = {},
     onNavigateBack: () -> Unit = {},
     onNavigateNext: () -> Unit = {}
 ) {
-    FillingSpacesContent(
+    ContinuityContent(
         contentId = INTRO_ID,
         currentScore = currentScore,
         onScoreChanged = onScoreChanged,
@@ -94,14 +94,14 @@ fun FillingSpacesIntroScreen(
 
 /** One whole sheet of paper covers the path, but it is longer than each space. */
 @Composable
-fun FillingSpacesFirstStepScreen(
+fun ContinuityFirstStepScreen(
     currentScore: Int = 0,
     onScoreChanged: (Int) -> Unit = {},
     onNavigateBack: () -> Unit = {},
     onNavigatePrev: () -> Unit = {},
     onNavigateNext: () -> Unit = {}
 ) {
-    FillingSpacesContent(
+    ContinuityContent(
         contentId = FIRST_STEP_ID,
         currentScore = currentScore,
         onScoreChanged = onScoreChanged,
@@ -113,14 +113,14 @@ fun FillingSpacesFirstStepScreen(
 
 /** 11 numbers, but 10 spaces of the same length. */
 @Composable
-fun FillingSpacesFractionatingScreen(
+fun ContinuityFractionatingScreen(
     currentScore: Int = 0,
     onScoreChanged: (Int) -> Unit = {},
     onNavigateBack: () -> Unit = {},
     onNavigatePrev: () -> Unit = {},
     onNavigateNext: () -> Unit = {}
 ) {
-    FillingSpacesContent(
+    ContinuityContent(
         contentId = FRACTIONATING_ID,
         currentScore = currentScore,
         onScoreChanged = onScoreChanged,
@@ -132,14 +132,14 @@ fun FillingSpacesFractionatingScreen(
 
 /** Hands-on: measure and mark a region of length 10 in 10 equal parts. */
 @Composable
-fun FillingSpacesSplittingScreen(
+fun ContinuitySplittingScreen(
     currentScore: Int = 0,
     onScoreChanged: (Int) -> Unit = {},
     onNavigateBack: () -> Unit = {},
     onNavigatePrev: () -> Unit = {},
     onNavigateNext: () -> Unit = {}
 ) {
-    FillingSpacesContent(
+    ContinuityContent(
         contentId = SPLITTING_ID,
         currentScore = currentScore,
         onScoreChanged = onScoreChanged,
@@ -151,14 +151,14 @@ fun FillingSpacesSplittingScreen(
 
 /** The 10 parts, still joined in one region, fill the 10 spaces. */
 @Composable
-fun FillingSpacesFillingScreen(
+fun ContinuityFillingScreen(
     currentScore: Int = 0,
     onScoreChanged: (Int) -> Unit = {},
     onNavigateBack: () -> Unit = {},
     onNavigatePrev: () -> Unit = {},
     onNavigateNext: () -> Unit = {}
 ) {
-    FillingSpacesContent(
+    ContinuityContent(
         contentId = FILLING_ID,
         currentScore = currentScore,
         onScoreChanged = onScoreChanged,
@@ -170,14 +170,14 @@ fun FillingSpacesFillingScreen(
 
 /** The same sheet split into other numbers of equal parts. */
 @Composable
-fun FillingSpacesTryingScreen(
+fun ContinuityTryingScreen(
     currentScore: Int = 0,
     onScoreChanged: (Int) -> Unit = {},
     onNavigateBack: () -> Unit = {},
     onNavigatePrev: () -> Unit = {},
     onNavigateNext: () -> Unit = {}
 ) {
-    FillingSpacesContent(
+    ContinuityContent(
         contentId = TRYING_ID,
         currentScore = currentScore,
         onScoreChanged = onScoreChanged,
@@ -189,14 +189,14 @@ fun FillingSpacesTryingScreen(
 
 /** Yes/No question: can a part be split again? */
 @Composable
-fun FillingSpacesThinkingScreen(
+fun ContinuityThinkingScreen(
     currentScore: Int = 0,
     onScoreChanged: (Int) -> Unit = {},
     onNavigateBack: () -> Unit = {},
     onNavigatePrev: () -> Unit = {},
     onNavigateNext: () -> Unit = {}
 ) {
-    FillingSpacesContent(
+    ContinuityContent(
         contentId = THINKING_ID,
         currentScore = currentScore,
         onScoreChanged = onScoreChanged,
@@ -208,14 +208,14 @@ fun FillingSpacesThinkingScreen(
 
 /** The part between 0 and 1 is split into ten tenths. */
 @Composable
-fun FillingSpacesBetweenScreen(
+fun ContinuityBetweenScreen(
     currentScore: Int = 0,
     onScoreChanged: (Int) -> Unit = {},
     onNavigateBack: () -> Unit = {},
     onNavigatePrev: () -> Unit = {},
     onNavigateNext: () -> Unit = {}
 ) {
-    FillingSpacesContent(
+    ContinuityContent(
         contentId = BETWEEN_ID,
         currentScore = currentScore,
         onScoreChanged = onScoreChanged,
@@ -227,20 +227,20 @@ fun FillingSpacesBetweenScreen(
 
 /** Conclusion: completes the class and returns to its hub. */
 @Composable
-fun FillingSpacesConclusionScreen(
+fun ContinuityConclusionScreen(
     currentScore: Int = 0,
     onScoreChanged: (Int) -> Unit = {},
     onNavigateBack: () -> Unit = {},
     onNavigatePrev: () -> Unit = {},
-    onNavigateToContinuity: () -> Unit = {}
+    onNavigateToFillingSpaces: () -> Unit = {}
 ) {
-    FillingSpacesContent(
+    ContinuityContent(
         contentId = CONCLUSION_ID,
         currentScore = currentScore,
         onScoreChanged = onScoreChanged,
         onNavigateBack = onNavigateBack,
         onNavigatePrev = onNavigatePrev,
-        onNavigateToContinuity = onNavigateToContinuity
+        onNavigateToFillingSpaces = onNavigateToFillingSpaces
     )
 }
 
@@ -258,18 +258,18 @@ private fun sourceUrl(page: String): String =
     if (page.startsWith("index.html")) HISTORYTRACERS_ORIGIN + page else page
 
 @Composable
-private fun FillingSpacesContent(
+private fun ContinuityContent(
     contentId: String,
     currentScore: Int = 0,
     onScoreChanged: (Int) -> Unit = {},
     onNavigateBack: () -> Unit = {},
     onNavigatePrev: (() -> Unit)? = null,
     onNavigateNext: (() -> Unit)? = null,
-    onNavigateToContinuity: (() -> Unit)? = null
+    onNavigateToFillingSpaces: (() -> Unit)? = null
 ) {
     val s = LocalUiStrings.current
-    val xs = fillingSpacesScreenStringsForLanguage(LocalAppLanguage.current)
-    val cs = continuityScreenStringsForLanguage(LocalAppLanguage.current)
+    val xs = continuityScreenStringsForLanguage(LocalAppLanguage.current)
+    val cs = fillingSpacesScreenStringsForLanguage(LocalAppLanguage.current)
     val language = LocalAppLanguage.current
     val context = LocalContext.current
     val repo = remember { ContentRepository(context) }
@@ -306,8 +306,8 @@ private fun FillingSpacesContent(
         if (node != null && !arrivalHandled) {
             arrivalHandled = true
             award(node.score)
-            if (onNavigateToContinuity != null) {
-                preferences.completeContinuitySection(FILLING_SPACES_SECTION_ID)
+            if (onNavigateToFillingSpaces != null) {
+                preferences.completeFillingSpacesSection(CONTINUITY_SECTION_ID)
             }
         }
     }
@@ -369,7 +369,7 @@ private fun FillingSpacesContent(
                         Spacer(Modifier.height(8.dp))
                     }
 
-                    FillingSpacesFigureFor(content.id)
+                    ContinuityFigureFor(content.id)
 
                     if (content.answer != null) {
                         AnswerSection(
@@ -420,10 +420,10 @@ private fun FillingSpacesContent(
                         }
                     }
 
-                    if (onNavigateToContinuity != null) {
+                    if (onNavigateToFillingSpaces != null) {
                         Spacer(Modifier.height(16.dp))
                         FilledTonalButton(
-                            onClick = onNavigateToContinuity,
+                            onClick = onNavigateToFillingSpaces,
                             modifier = Modifier.keepButtonsWhole(),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = Color(0xFF4CAF50),
@@ -479,7 +479,7 @@ private val SHEET_PARTS = listOf(1, 2, 5, 10)
 
 /** Figure of each screen; the question and the conclusion have none. */
 @Composable
-private fun FillingSpacesFigureFor(contentId: String) {
+private fun ContinuityFigureFor(contentId: String) {
     when (contentId) {
         INTRO_ID -> PaperOnPath(labels = PATH_LABELS, parts = 0)
         FIRST_STEP_ID -> PaperOnPath(labels = PATH_LABELS, parts = 1)
@@ -599,7 +599,7 @@ private fun PaperOnPath(
 /** The sheet of length 10, split into the number of equal parts chosen with the minus/plus buttons. */
 @Composable
 private fun SplittingPaperApp() {
-    val xs = fillingSpacesScreenStringsForLanguage(LocalAppLanguage.current)
+    val xs = continuityScreenStringsForLanguage(LocalAppLanguage.current)
     var choice by rememberSaveable { mutableIntStateOf(1) }
     val parts = SHEET_PARTS[choice]
     val partLength = SHEET_LENGTH / parts
