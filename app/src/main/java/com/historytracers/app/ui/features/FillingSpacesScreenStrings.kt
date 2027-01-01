@@ -13,6 +13,9 @@ data class FillingSpacesScreenStrings(
     val greaterOrSmallerRealSymbol: String,
     val myNameIs: String,
     val myNicknameIs: String,
+    val sequenceGameDecimalOrder: String,
+    /** Written inside the circle of the sequence game. */
+    val sequenceGameDecimalOrderSymbol: String,
 )
 
 val EnFillingSpacesScreenStrings = FillingSpacesScreenStrings(
@@ -24,6 +27,8 @@ val EnFillingSpacesScreenStrings = FillingSpacesScreenStrings(
     greaterOrSmallerRealSymbol = "1 < 3.1415",
     myNameIs = "My Name Is",
     myNicknameIs = "My Nickname Is",
+    sequenceGameDecimalOrder = "Sequence Games (Decimal Order)",
+    sequenceGameDecimalOrderSymbol = "10 tens",
 )
 
 val PtFillingSpacesScreenStrings = FillingSpacesScreenStrings(
@@ -35,6 +40,8 @@ val PtFillingSpacesScreenStrings = FillingSpacesScreenStrings(
     greaterOrSmallerRealSymbol = "1 < 3,1415",
     myNameIs = "Meu nome é",
     myNicknameIs = "Meu apelido é",
+    sequenceGameDecimalOrder = "Jogos de sequência (Ordem decimal)",
+    sequenceGameDecimalOrderSymbol = "10 dezenas",
 )
 
 val EsFillingSpacesScreenStrings = FillingSpacesScreenStrings(
@@ -46,6 +53,8 @@ val EsFillingSpacesScreenStrings = FillingSpacesScreenStrings(
     greaterOrSmallerRealSymbol = "1 < 3,1415",
     myNameIs = "Mi nombre es",
     myNicknameIs = "Mi apodo es",
+    sequenceGameDecimalOrder = "Juegos de secuencia (Orden decimal)",
+    sequenceGameDecimalOrderSymbol = "10 decenas",
 )
 
 val LocalFillingSpacesScreenStrings = staticCompositionLocalOf { EnFillingSpacesScreenStrings }

@@ -28,7 +28,6 @@ import com.historytracers.app.ui.LocalUiStrings
 import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.components.HubPreviousButton
 import com.historytracers.app.ui.components.HubSymbol
-import com.historytracers.app.ui.components.MountainAndPyramidFigure
 import com.historytracers.app.ui.features.carryingInAdditionScreenStringsForLanguage
 import com.historytracers.app.ui.features.countingWithBonesScreenStringsForLanguage
 import com.historytracers.app.ui.features.expandingScreenStringsForLanguage
@@ -43,7 +42,7 @@ import com.historytracers.app.ui.features.fillingSpacesScreenStringsForLanguage
 import com.historytracers.app.ui.features.greaterOrSmallerRealScreenStringsForLanguage
 import com.historytracers.app.ui.features.myNameIsScreenStringsForLanguage
 import com.historytracers.app.ui.features.myNicknameIsScreenStringsForLanguage
-import com.historytracers.app.ui.features.copyingNatureScreenStringsForLanguage
+import com.historytracers.app.ui.features.sequenceGameDecimalOrderScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.ButtonYellowDark
 import com.historytracers.app.ui.theme.OnButtonYellow
@@ -155,7 +154,8 @@ fun LatestAdditionScreen(
     onNavigateToNewFrontiers: () -> Unit = {},
     onNavigateToGreaterOrSmallerReal: () -> Unit = {},
     onNavigateToMyNameIs: () -> Unit = {},
-    onNavigateToMyNicknameIs: () -> Unit = {}
+    onNavigateToMyNicknameIs: () -> Unit = {},
+    onNavigateToSequenceGameDecimalOrder: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = latestAdditionScreenStringsForLanguage(LocalAppLanguage.current)
@@ -168,11 +168,11 @@ fun LatestAdditionScreen(
     val ues = universeExpansionScreenStringsForLanguage(LocalAppLanguage.current)
     val exs = expandingScreenStringsForLanguage(LocalAppLanguage.current)
     val fss = fillingSpacesScreenStringsForLanguage(LocalAppLanguage.current)
+    val sgd = sequenceGameDecimalOrderScreenStringsForLanguage(LocalAppLanguage.current)
     val mks = myNicknameIsScreenStringsForLanguage(LocalAppLanguage.current)
     val mns = myNameIsScreenStringsForLanguage(LocalAppLanguage.current)
     val gsr = greaterOrSmallerRealScreenStringsForLanguage(LocalAppLanguage.current)
     val nfs = newFrontiersScreenStringsForLanguage(LocalAppLanguage.current)
-    val cns = copyingNatureScreenStringsForLanguage(LocalAppLanguage.current)
     val context = LocalContext.current
     val preferences = remember { UserPreferences(context) }
     val completedAbacus by preferences.completedAbacusSections.collectAsState(initial = emptySet())
@@ -182,6 +182,21 @@ fun LatestAdditionScreen(
     val completedScientificMethod by preferences.completedScientificMethodSections.collectAsState(initial = emptySet())
 
     val entries = listOf(
+        LatestAdditionEntry(
+            sectionId = SEQUENCE_GAME_DECIMAL_ORDER_SECTION_ID,
+            label = sgd.title,
+            icon = {
+                HubSymbol {
+                    Text(
+                        text = fss.sequenceGameDecimalOrderSymbol,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            isCompleted = { SEQUENCE_GAME_DECIMAL_ORDER_SECTION_ID in completedFillingSpaces },
+            onNavigate = onNavigateToSequenceGameDecimalOrder
+        ),
         LatestAdditionEntry(
             sectionId = MY_NICKNAME_IS_SECTION_ID,
             label = mks.title,
@@ -239,13 +254,6 @@ fun LatestAdditionScreen(
             },
             isCompleted = { NEW_FRONTIERS_SECTION_ID in completedFillingSpaces },
             onNavigate = onNavigateToNewFrontiers
-        ),
-        LatestAdditionEntry(
-            sectionId = COPYING_NATURE_SECTION_ID,
-            label = cns.title,
-            icon = { MountainAndPyramidFigure(Modifier.size(32.dp)) },
-            isCompleted = { COPYING_NATURE_SECTION_ID in completedFillingSpaces },
-            onNavigate = onNavigateToCopyingNature
         ),
     )
 

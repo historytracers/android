@@ -4,14 +4,11 @@ package com.historytracers.app.ui.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -31,7 +28,6 @@ import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.LessonNavRow
 import com.historytracers.app.ui.components.MarkdownText
 import com.historytracers.app.ui.components.ReservedMessage
-import com.historytracers.app.ui.features.fillingSpacesScreenStringsForLanguage
 import com.historytracers.app.ui.features.greaterOrSmallerRealScreenStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.OnButtonYellow
@@ -132,7 +128,6 @@ fun GreaterOrSmallerRealGameScreen(
     val s = LocalUiStrings.current
     val language = LocalAppLanguage.current
     val xs = greaterOrSmallerRealScreenStringsForLanguage(language)
-    val hub = fillingSpacesScreenStringsForLanguage(language)
     val context = LocalContext.current
     val repo = remember { ContentRepository(context) }
     val preferences = remember { UserPreferences(context) }
@@ -277,46 +272,31 @@ fun GreaterOrSmallerRealGameScreen(
                     )
                     if (!answered) {
                         LessonNavRow(spacing = 12.dp) {
-                            GameButton(xs.inOrder) { answer(true) }
-                            GameButton(xs.notInOrder) { answer(false) }
+                            FillingSpacesGameButton(xs.inOrder) { answer(true) }
+                            FillingSpacesGameButton(xs.notInOrder) { answer(false) }
                         }
                     }
                 }
                 Spacer(Modifier.height(gap))
                 LessonNavRow(spacing = 12.dp) {
-                    GameButton(
+                    FillingSpacesGameButton(
                         text = "\uD83C\uDFB2 ${s.common.newExercise}",
                         containerColor = ButtonYellow,
                         contentColor = OnButtonYellow,
                         onClick = { newExercise() }
                     )
                     // Its place is always reserved; it works after a correct answer.
-                    GameButton(
+                    FillingSpacesGameButton(
                         text = if (isLastLevel) xs.playAgain else s.common.nextLevel,
                         enabled = answered && wasCorrect
                     ) { startLevel(if (isLastLevel) FIRST_LEVEL else level + 1) }
                 }
                 Spacer(Modifier.height(gap))
                 Spacer(Modifier.weight(1f))
-                LessonNavRow(spacing = 12.dp) {
-                    FilledTonalButton(
-                        onClick = onNavigatePrev,
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = Color(0xFF4CAF50),
-                            contentColor = Color.White
-                        )
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = null,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(s.common.previous, fontWeight = FontWeight.Bold)
-                    }
-                    GameButton(hub.title, onClick = onNavigateToFillingSpaces)
-                }
+                FillingSpacesGameNavRow(
+                    onNavigatePrev = onNavigatePrev,
+                    onNavigateToFillingSpaces = onNavigateToFillingSpaces
+                )
                 LessonFooterSpacer()
             }
 
@@ -327,27 +307,6 @@ fun GreaterOrSmallerRealGameScreen(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun GameButton(
-    text: String,
-    enabled: Boolean = true,
-    containerColor: Color = Color(0xFF4CAF50),
-    contentColor: Color = Color.White,
-    onClick: () -> Unit
-) {
-    FilledTonalButton(
-        onClick = onClick,
-        enabled = enabled,
-        colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = containerColor,
-            contentColor = contentColor
-        ),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
-    ) {
-        Text(text, fontWeight = FontWeight.Bold)
     }
 }
 

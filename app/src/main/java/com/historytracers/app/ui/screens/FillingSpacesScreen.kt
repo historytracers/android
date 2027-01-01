@@ -99,7 +99,8 @@ val FILLING_SPACES_LEVEL_SECTION_IDS = listOf(
     NEW_FRONTIERS_SECTION_ID,
     GREATER_OR_SMALLER_REAL_SECTION_ID,
     MY_NAME_IS_SECTION_ID,
-    MY_NICKNAME_IS_SECTION_ID
+    MY_NICKNAME_IS_SECTION_ID,
+    SEQUENCE_GAME_DECIMAL_ORDER_SECTION_ID
 )
 
 /** Hub of the Filling Spaces classes, opened from The Language Is Continuous screen. */
@@ -115,7 +116,8 @@ fun FillingSpacesScreen(
     onNavigateToNewFrontiers: () -> Unit = {},
     onNavigateToGreaterOrSmallerReal: () -> Unit = {},
     onNavigateToMyNameIs: () -> Unit = {},
-    onNavigateToMyNicknameIs: () -> Unit = {}
+    onNavigateToMyNicknameIs: () -> Unit = {},
+    onNavigateToSequenceGameDecimalOrder: () -> Unit = {}
 ) {
     val s = LocalUiStrings.current
     val xs = fillingSpacesScreenStringsForLanguage(LocalAppLanguage.current)
@@ -132,6 +134,7 @@ fun FillingSpacesScreen(
     val greaterOrSmallerRealDone = GREATER_OR_SMALLER_REAL_SECTION_ID in completedSections
     val myNameIsDone = MY_NAME_IS_SECTION_ID in completedSections
     val myNicknameIsDone = MY_NICKNAME_IS_SECTION_ID in completedSections
+    val sequenceGameDecimalOrderDone = SEQUENCE_GAME_DECIMAL_ORDER_SECTION_ID in completedSections
 
     // "Next Level" flag: enabled once every class above is completed.
     val levelController = remember {
@@ -250,6 +253,22 @@ fun FillingSpacesScreen(
                     HubSymbol {
                         Text(
                             text = MY_NICKNAME_IS_SYMBOL,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = OnButtonYellow
+                        )
+                    }
+                }
+
+                // Turns dark once the last level of the game is won.
+                FillingSpacesCircleButton(
+                    label = xs.sequenceGameDecimalOrder,
+                    containerColor = if (sequenceGameDecimalOrderDone) ButtonYellowDark else ButtonYellow,
+                    onClick = onNavigateToSequenceGameDecimalOrder
+                ) {
+                    HubSymbol {
+                        Text(
+                            text = xs.sequenceGameDecimalOrderSymbol,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = OnButtonYellow
