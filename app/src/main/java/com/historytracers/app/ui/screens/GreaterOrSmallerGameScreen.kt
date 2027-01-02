@@ -37,11 +37,14 @@ import com.historytracers.app.ui.features.greaterOrSmallerGameScreenStringsForLa
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.OnButtonYellow
 import kotlinx.coroutines.launch
+import java.util.Locale
 import kotlin.random.Random
 import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.LessonFooterSpacer
 import androidx.compose.foundation.layout.heightIn
 import com.historytracers.app.ui.components.LessonNavRow
+import com.historytracers.app.ui.components.GameSuccessColor
+import com.historytracers.app.ui.components.ReservedMessage
 
 private const val GAME_FILE = "09f835ae-8810-44fc-b50e-e3583f18d967"
 private const val MIN_LEVEL = 1
@@ -74,7 +77,9 @@ private fun randomPair(level: Int): Pair<Long, Long> = when (level) {
     }
 }
 
-private fun formatNumber(value: Long): String = "%,d".format(value)
+/** Thousands are separated as in the app's language, not as in the phone's. */
+private fun formatNumber(value: Long, language: String): String =
+    "%,d".format(Locale.US, value).let { if (language == "en-US") it else it.replace(',', '.') }
 
 @Composable
 fun GreaterOrSmallerGameScreen(
@@ -148,6 +153,13 @@ fun GreaterOrSmallerGameScreen(
         newPair()
     }
 
+    val bigNumber = formatNumber(maxOf(left, right), language)
+    val smallNumber = formatNumber(minOf(left, right), language)
+    val much = level >= 3
+    val correctMessage = (if (much) xs.correctMuchBigger else xs.correctBigger).format(bigNumber, smallNumber) +
+        if (level == MAX_LEVEL) "\n${xs.finalCongratulations}" else ""
+    val wrongMessage = (if (much) xs.wrongMuchSmaller else xs.wrongSmaller).format(smallNumber, bigNumber)
+
     fun submit(userSaysInOrder: Boolean) {
         if (answered) return
         val inOrder = right > left
@@ -155,17 +167,7 @@ fun GreaterOrSmallerGameScreen(
         answered = true
         wasCorrect = correct
 
-        val bigNumber = formatNumber(maxOf(left, right))
-        val smallNumber = formatNumber(minOf(left, right))
-        val much = level >= 3
-
-        feedback = if (correct) {
-            if (much) xs.correctMuchBigger.format(bigNumber, smallNumber)
-            else xs.correctBigger.format(bigNumber, smallNumber)
-        } else {
-            if (much) xs.wrongMuchSmaller.format(smallNumber, bigNumber)
-            else xs.wrongSmaller.format(smallNumber, bigNumber)
-        }
+        feedback = if (correct) correctMessage else wrongMessage
 
         if (correct) {
             // Award and record the level's completion only once, so repeatedly pressing
@@ -183,7 +185,6 @@ fun GreaterOrSmallerGameScreen(
             }
             if (level == MAX_LEVEL) {
                 finalCongratsShown = true
-                feedback = xs.finalCongratulations
             }
         }
     }
@@ -223,8 +224,6 @@ fun GreaterOrSmallerGameScreen(
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Spacer(Modifier.height(8.dp))
-
                 val instruction = instructionText
                 if (instruction != null) {
                     MarkdownText(text = instruction)
@@ -247,7 +246,7 @@ fun GreaterOrSmallerGameScreen(
                     color = MaterialTheme.colorScheme.primary
                 )
 
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(8.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -255,18 +254,18 @@ fun GreaterOrSmallerGameScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     key(exerciseKey) {
-                        NumberCard(label = xs.labelA, value = formatNumber(left))
+                        NumberCard(label = xs.labelA, value = formatNumber(left, language))
                         Text(
                             text = if (level >= 3) "≪" else "<",
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 16.dp)
                         )
-                        NumberCard(label = xs.labelB, value = formatNumber(right))
+                        NumberCard(label = xs.labelB, value = formatNumber(right, language))
                     }
                 }
 
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(12.dp))
 
                 LessonNavRow {
                     FilledTonalButton(
@@ -303,25 +302,17 @@ fun GreaterOrSmallerGameScreen(
                     }
                 }
 
-                if (feedback.isNotEmpty()) {
-                    Spacer(Modifier.height(16.dp))
-                    Text(
-                        text = feedback,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = if (finalCongratsShown || wasCorrect) Color(0xFF2E7D32)
-                        else MaterialTheme.colorScheme.error,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
-                }
+                Spacer(Modifier.height(12.dp))
+                ReservedMessage(
+                    text = feedback.ifEmpty { null },
+                    reserved = listOf(correctMessage, wrongMessage),
+                    color = if (wasCorrect) GameSuccessColor else MaterialTheme.colorScheme.error
+                )
 
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.weight(1f))
 
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                LessonNavRow {
                     FilledTonalButton(
                         onClick = { newExercise() },
                         shape = RoundedCornerShape(24.dp),
@@ -338,40 +329,21 @@ fun GreaterOrSmallerGameScreen(
                         )
                     }
 
-                    if (answered && wasCorrect && level < MAX_LEVEL) {
-                        FilledTonalButton(
-                            onClick = { startLevel(level + 1) },
-                            shape = RoundedCornerShape(24.dp),
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = Color(0xFF4CAF50),
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Text(
-                                text = s.common.nextLevel,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 4.dp)
-                            )
-                        }
-                    }
-
-                    if (finalCongratsShown) {
-                        FilledTonalButton(
-                            onClick = { startLevel(MIN_LEVEL) },
-                            shape = RoundedCornerShape(24.dp),
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = Color(0xFF4CAF50),
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Text(
-                                text = xs.playAgain,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 4.dp)
-                            )
-                        }
+                    FilledTonalButton(
+                        onClick = { startLevel(if (finalCongratsShown) MIN_LEVEL else level + 1) },
+                        enabled = answered && wasCorrect,
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = Color(0xFF4CAF50),
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Text(
+                            text = if (level == MAX_LEVEL) xs.playAgain else s.common.nextLevel,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 4.dp)
+                        )
                     }
                 }
 

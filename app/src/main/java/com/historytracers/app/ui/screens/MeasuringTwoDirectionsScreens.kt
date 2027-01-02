@@ -56,6 +56,8 @@ import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.components.LessonFooterSpacer
 import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.LessonNavRow
+import com.historytracers.app.ui.components.GameSuccessColor
+import com.historytracers.app.ui.components.ReservedMessage
 import androidx.compose.foundation.layout.heightIn
 
 private const val SMARTPHONE_GAME_FILE_TWO = "add8bb98-aa8c-4373-ad82-3c22b9bf945e"
@@ -505,9 +507,9 @@ private fun ComparingRectanglesApp(modifier: Modifier = Modifier) {
 
     fun feedback(): String = when {
         len1 == len2 && hei1 == hei2 -> ss.rectsEqual.format(len1, hei1)
-        len1 == len2 -> ss.rectsSameLengthDiffHeight.format(len1, hei1, hei2)
-        hei1 == hei2 -> ss.rectsDiffLengthSameHeight.format(hei1, len1, len2)
-        else -> ss.rectsDiffLengthDiffHeight.format(len1, len2, hei1, hei2)
+        len1 == len2 -> ss.rectsSameWidthDiffHeight.format(len1, hei1, hei2)
+        hei1 == hei2 -> ss.rectsDiffWidthSameHeight.format(hei1, len1, len2)
+        else -> ss.rectsDiffWidthDiffHeight.format(len1, len2, hei1, hei2)
     }
 
     Column(
@@ -518,7 +520,7 @@ private fun ComparingRectanglesApp(modifier: Modifier = Modifier) {
             label = ss.labelOne,
             length = len1,
             height = hei1,
-            lengthName = ss.length,
+            lengthName = ss.width,
             heightName = ss.height,
             color = rectColor,
             max = max,
@@ -532,7 +534,7 @@ private fun ComparingRectanglesApp(modifier: Modifier = Modifier) {
             label = ss.labelTwo,
             length = len2,
             height = hei2,
-            lengthName = ss.length,
+            lengthName = ss.width,
             heightName = ss.height,
             color = rectColor,
             max = max,
@@ -543,12 +545,15 @@ private fun ComparingRectanglesApp(modifier: Modifier = Modifier) {
         )
         Spacer(Modifier.height(16.dp))
         val isEqual = len1 == len2 && hei1 == hei2
-        Text(
+        ReservedMessage(
             text = feedback(),
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (isEqual) FontWeight.Bold else FontWeight.Normal,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 8.dp)
+            reserved = listOf(
+                ss.rectsEqual.format(max, max),
+                ss.rectsSameWidthDiffHeight.format(max, max, max),
+                ss.rectsDiffWidthSameHeight.format(max, max, max),
+                ss.rectsDiffWidthDiffHeight.format(max, max, max, max)
+            ),
+            color = if (isEqual) GameSuccessColor else MaterialTheme.colorScheme.onSurface
         )
     }
 }

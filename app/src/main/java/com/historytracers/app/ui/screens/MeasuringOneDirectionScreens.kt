@@ -57,6 +57,8 @@ import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.components.LessonFooterSpacer
 import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.LessonNavRow
+import com.historytracers.app.ui.components.GameSuccessColor
+import com.historytracers.app.ui.components.ReservedMessage
 import androidx.compose.foundation.layout.heightIn
 
 private const val SMARTPHONE_GAME_FILE = "e609a3e8-7a6b-4d38-b74c-3cece49c66d1"
@@ -481,14 +483,16 @@ private fun ComparingStringsApp(modifier: Modifier = Modifier) {
     var lenB by remember { mutableIntStateOf(5) }
     var lenC by remember { mutableIntStateOf(8) }
 
+    // Says what is equal and what is different in each pair of strings.
     fun message(
         label1: String, length1: Int, color1: Color,
         label2: String, length2: Int, color2: Color
-    ): String {
-        val equal = length1 == length2 && color1 == color2
-        return if (equal) ss.stringsEqual.format(label1, label2)
-        else ss.stringsDifferent.format(label1, label2)
-    }
+    ): String = when {
+        length1 == length2 && color1 == color2 -> ss.stringsEqual
+        length1 == length2 -> ss.stringsSameLength
+        color1 == color2 -> ss.stringsSameColor
+        else -> ss.stringsDifferent
+    }.format(label1, label2)
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -525,13 +529,19 @@ private fun ComparingStringsApp(modifier: Modifier = Modifier) {
             message(ss.labelA, lenA, colorA, ss.labelC, lenC, colorC),
             message(ss.labelB, lenB, colorB, ss.labelC, lenC, colorC)
         )
-        messages.forEach { text ->
-            Text(
+        val pairs = listOf(ss.labelA to ss.labelB, ss.labelA to ss.labelC, ss.labelB to ss.labelC)
+        messages.forEachIndexed { index, text ->
+            val (first, second) = pairs[index]
+            val equal = ss.stringsEqual.format(first, second)
+            ReservedMessage(
                 text = text,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                reserved = listOf(
+                    equal,
+                    ss.stringsSameLength.format(first, second),
+                    ss.stringsSameColor.format(first, second),
+                    ss.stringsDifferent.format(first, second)
+                ),
+                color = if (text == equal) GameSuccessColor else MaterialTheme.colorScheme.onSurface
             )
         }
     }
