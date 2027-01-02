@@ -12,7 +12,7 @@ data class MesoamericanSymbolsScreenStrings(
 val EnMesoamericanSymbolsScreenStrings = MesoamericanSymbolsScreenStrings(
     title = "The Mesoamerican Symbols",
     mayaLabel = "Maya",
-    hinduArabicLabel = "Hindu-Arabic",
+    hinduArabicLabel = "Indo-Arabic",
 )
 
 val PtMesoamericanSymbolsScreenStrings = MesoamericanSymbolsScreenStrings(
@@ -24,7 +24,7 @@ val PtMesoamericanSymbolsScreenStrings = MesoamericanSymbolsScreenStrings(
 val EsMesoamericanSymbolsScreenStrings = MesoamericanSymbolsScreenStrings(
     title = "Los S\u00edmbolos Mesoamericanos",
     mayaLabel = "Maya",
-    hinduArabicLabel = "Indo\u00e1rabigo",
+    hinduArabicLabel = "Indoar\u00e1bigo",
 )
 
 val LocalMesoamericanSymbolsScreenStrings = staticCompositionLocalOf { EnMesoamericanSymbolsScreenStrings }

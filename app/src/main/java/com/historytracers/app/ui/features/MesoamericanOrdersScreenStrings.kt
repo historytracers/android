@@ -18,7 +18,7 @@ data class MesoamericanOrdersScreenStrings(
 
 val EnMesoamericanOrdersScreenStrings = MesoamericanOrdersScreenStrings(
     title = "Mesoamerican Orders",
-    hinduArabicLabel = "Hindu-Arabic",
+    hinduArabicLabel = "Indo-Arabic",
     mesoamericanLabel = "Mesoamerican",
     orderLabel = "Order",
     factorLabel = "Factor",
@@ -31,7 +31,7 @@ val EnMesoamericanOrdersScreenStrings = MesoamericanOrdersScreenStrings(
 
 val PtMesoamericanOrdersScreenStrings = MesoamericanOrdersScreenStrings(
     title = "Ordens Mesoamericanas",
-    hinduArabicLabel = "Indo-\u00e1rabe",
+    hinduArabicLabel = "Indo-ar\u00e1bico",
     mesoamericanLabel = "Mesoamericano",
     orderLabel = "Ordem",
     factorLabel = "Fator",
@@ -44,7 +44,7 @@ val PtMesoamericanOrdersScreenStrings = MesoamericanOrdersScreenStrings(
 
 val EsMesoamericanOrdersScreenStrings = MesoamericanOrdersScreenStrings(
     title = "\u00d3rdenes Mesoamericanos",
-    hinduArabicLabel = "Indo\u00e1rabigo",
+    hinduArabicLabel = "Indoar\u00e1bigo",
     mesoamericanLabel = "Mesoamericano",
     orderLabel = "Orden",
     factorLabel = "Factor",

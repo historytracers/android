@@ -346,12 +346,14 @@ private fun MayaVerticalNumber(
 private fun MayaOrdersTable(modifier: Modifier = Modifier) {
     val xs = mesoamericanOrdersScreenStringsForLanguage(LocalAppLanguage.current)
 
+    // Portuguese and Spanish write 1.000 where English writes 1,000.
+    val separator = if (LocalAppLanguage.current == "en-US") "," else "."
     val rows = listOf(
         Triple(xs.units, "1", "1"),
         Triple(xs.tens, "10", "20"),
         Triple(xs.hundreds, "100", "360"),
-        Triple(xs.thousands, "1,000", "7,200"),
-        Triple(xs.tenThousands, "10,000", "144,000")
+        Triple(xs.thousands, "1${separator}000", "7${separator}200"),
+        Triple(xs.tenThousands, "10${separator}000", "144${separator}000")
     )
     val mayaOrders = listOf("K'iin", "Winal", "Tun", "K'atun", "Bak'atun")
 

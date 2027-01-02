@@ -57,6 +57,17 @@
 - Use `%d` / `%s` format specifiers (Kotlin style) for interpolated values.
 - **English titles use Title Case.** Screen titles and hub button labels (both the top app bar and the label below each button) must capitalize every word except short function words — articles (`a`, `an`, `the`), conjunctions (`and`, `or`, `but`), and prepositions (`in`, `on`, `at`, `to`, `of`, `for`, `with`, `by`, `from`, `without`) — which stay lowercase. The first and last word are always capitalized. Examples: "Building Game", "First Steps (Counting)", "Learning in Layers", "Multiplying with Yupana", "Complement to 10", "Where Are We From?". This rule applies to English only; Portuguese and Spanish follow their own conventions.
 
+## Content Source Rules
+
+- **Only academic papers may be used to bring content into this project.** Every fact, date, number, symbol, figure or explanation added to or changed in a class must come from an academic paper (published in a scholarly journal or conference, with author, title, year and, when it exists, DOI).
+- **Never use Wikipedia or its mirrors, other wikis, blogs, popular sites, general encyclopedias, AI-generated pages or search-result summaries as a source**, and never add content from memory. They may help to find a paper, but the paper is what supports the content.
+- **Read the paper before using it.** When it cannot be opened (paywall, blocked site), say so, state exactly what was seen (abstract, caption, quotation), and ask the user to check it or to provide the file; do not present the content as confirmed.
+- **When papers disagree, tell the user** which ones, what each says and which one the class follows, and let the user decide.
+- **When no academic paper is found, do not add the content**: report it to the user instead.
+- **Cite the paper in the class**: add it to the `source_menu` of the screen that uses it, in the three languages, as `Author, A. (year)` with an `https` link (prefer the DOI).
+- Simplifying a text for readers from 7 to 80 years old must not change what the paper says.
+- When existing content is found without an academic paper behind it, report it to the user; do not remove or replace it without being asked.
+
 ## Screen Title Rules
 
 - **Every screen must show a title.** No screen may begin directly with body or question text without a title above it.

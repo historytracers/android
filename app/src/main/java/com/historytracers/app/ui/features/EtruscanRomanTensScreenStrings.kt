@@ -12,19 +12,19 @@ data class EtruscanRomanTensScreenStrings(
 val EnEtruscanRomanTensScreenStrings = EtruscanRomanTensScreenStrings(
     title = "Etruscan-Roman Tens",
     etruscanRoman = "Etruscan-Roman",
-    hinduArabic = "Hindu-Arabic",
+    hinduArabic = "Indo-Arabic",
 )
 
 val PtEtruscanRomanTensScreenStrings = EtruscanRomanTensScreenStrings(
     title = "Dezenas Etrusco-Romanas",
     etruscanRoman = "Etrusco-Romano",
-    hinduArabic = "Indo-\u00e1rabe",
+    hinduArabic = "Indo-ar\u00e1bico",
 )
 
 val EsEtruscanRomanTensScreenStrings = EtruscanRomanTensScreenStrings(
     title = "Decenas Etrusco-Romanas",
     etruscanRoman = "Etrusco-Romano",
-    hinduArabic = "Indo\u00e1rabe",
+    hinduArabic = "Indoar\u00e1bigo",
 )
 
 val LocalEtruscanRomanTensScreenStrings = staticCompositionLocalOf { EnEtruscanRomanTensScreenStrings }

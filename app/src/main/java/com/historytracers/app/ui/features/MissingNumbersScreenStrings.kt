@@ -13,21 +13,21 @@ data class MissingNumbersScreenStrings(
 val EnMissingNumbersScreenStrings = MissingNumbersScreenStrings(
     title = "The Missing Numbers",
     etruscanRoman = "Etruscan-Roman",
-    hinduArabic = "Hindu-Arabic",
+    hinduArabic = "Indo-Arabic",
     mesoamerican = "Mesoamerican",
 )
 
 val PtMissingNumbersScreenStrings = MissingNumbersScreenStrings(
     title = "Os N\u00fameros Que Faltam",
     etruscanRoman = "Etrusco-Romano",
-    hinduArabic = "Indo-\u00e1rabe",
+    hinduArabic = "Indo-ar\u00e1bico",
     mesoamerican = "Mesoamericano",
 )
 
 val EsMissingNumbersScreenStrings = MissingNumbersScreenStrings(
     title = "Los N\u00fameros Que Faltan",
     etruscanRoman = "Etrusco-Romano",
-    hinduArabic = "Indo\u00e1rabigo",
+    hinduArabic = "Indoar\u00e1bigo",
     mesoamerican = "Mesoamericano",
 )
 

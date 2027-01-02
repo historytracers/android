@@ -30,7 +30,7 @@ data class YupanaSharedStrings(
 val EnYupanaSharedStrings = YupanaSharedStrings(
     yupana = "Yupana",
     handsOnYupana = "Hands on Yupana",
-    tawantsuyu = "Tawantsuyu",
+    tawantsuyu = "Tawantinsuyu",
     multiplyingWithYupana = "Multiplying with Yupana",
     ypPerfectMessage = "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 PERFECT! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n%d + %d = %d\nGreat job using the Yupana!",
     ypCorrectMessage = "\u2705 Correct! Click 'Next step' to continue.",
@@ -53,8 +53,8 @@ val EnYupanaSharedStrings = YupanaSharedStrings(
 
 val PtYupanaSharedStrings = YupanaSharedStrings(
     yupana = "Yupana",
-    handsOnYupana = "M\u00e3os no Yupana",
-    tawantsuyu = "Tawantsuyu",
+    handsOnYupana = "M\u00e3os na Yupana",
+    tawantsuyu = "Tawantinsuyu",
     multiplyingWithYupana = "Multiplicando com a Yupana",
     ypPerfectMessage = "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 PERFEITO! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n%d + %d = %d\n\u00d3timo trabalho usando a Yupana!",
     ypCorrectMessage = "\u2705 Correto! Clique em 'Pr\u00f3ximo passo' para continuar.",
@@ -77,8 +77,8 @@ val PtYupanaSharedStrings = YupanaSharedStrings(
 
 val EsYupanaSharedStrings = YupanaSharedStrings(
     yupana = "Yupana",
-    handsOnYupana = "Manos en Yupana",
-    tawantsuyu = "Tawantsuyu",
+    handsOnYupana = "Manos en la Yupana",
+    tawantsuyu = "Tawantinsuyu",
     multiplyingWithYupana = "Multiplicando con la Yupana",
     ypPerfectMessage = "\uD83C\uDF89\uD83C\uDF89\uD83C\uDF89 \u00a1PERFECTO! \uD83C\uDF89\uD83C\uDF89\uD83C\uDF89\n%d + %d = %d\n\u00a1Gran trabajo usando la Yupana!",
     ypCorrectMessage = "\u2705 \u00a1Correcto! Haz clic en 'Siguiente paso' para continuar.",

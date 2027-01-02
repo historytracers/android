@@ -12,7 +12,7 @@ data class OvercomingLimitsScreenStrings(
 val EnOvercomingLimitsScreenStrings = OvercomingLimitsScreenStrings(
     title = "Overcoming Limits",
     mayaLabel = "Maya",
-    hinduArabicLabel = "Hindu-Arabic",
+    hinduArabicLabel = "Indo-Arabic",
 )
 
 val PtOvercomingLimitsScreenStrings = OvercomingLimitsScreenStrings(
@@ -24,7 +24,7 @@ val PtOvercomingLimitsScreenStrings = OvercomingLimitsScreenStrings(
 val EsOvercomingLimitsScreenStrings = OvercomingLimitsScreenStrings(
     title = "Superando los L\u00edmites",
     mayaLabel = "Maya",
-    hinduArabicLabel = "Indo\u00e1rabigo",
+    hinduArabicLabel = "Indoar\u00e1bigo",
 )
 
 val LocalOvercomingLimitsScreenStrings = staticCompositionLocalOf { EnOvercomingLimitsScreenStrings }

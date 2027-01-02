@@ -217,7 +217,7 @@ private fun substituteFeedback(
     return out
 }
 
-// Explain the first selection in words: a Hindu-Arabic number is shown as the
+// Explain the first selection in words: an Indo-Arabic number is shown as the
 // Roman numerals that build it, a Roman numeral is shown as its number.
 private fun wrongPairFeedback(
     leftId: Int,

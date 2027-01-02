@@ -82,6 +82,11 @@ android {
     buildFeatures {
         compose = true
     }
+
+    testOptions {
+        // Robolectric tests read the real lessons and images bundled as assets.
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 // --- Play release guard ---
@@ -156,12 +161,17 @@ val verifyReleaseSource = tasks.register("verifyReleaseSource") {
         }
     }
 }
+// The automated tests (app/src/test) run only here, when a new release is made: a failing
+// test stops the bundle. Debug builds never run them.
 tasks.matching { it.name == "bundleRelease" }.configureEach {
-    dependsOn(verifyReleaseSource)
+    dependsOn(verifyReleaseSource, "testDebugUnitTest")
 }
-// Check first, so a wrong checkout fails in seconds instead of after the R8 build.
-tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+// Check first, so a wrong checkout or a failing test stops before the long R8 build.
+tasks.matching { it.name == "testDebugUnitTest" }.configureEach {
     mustRunAfter(verifyReleaseSource)
+}
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    mustRunAfter(verifyReleaseSource, "testDebugUnitTest")
 }
 
 dependencies {
@@ -188,4 +198,15 @@ dependencies {
     implementation("androidx.exifinterface:exifinterface:1.4.2")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
+
+    // Local tests (app/src/test): they run on the computer, without a phone or emulator.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.19")
+    testImplementation(platform("androidx.compose:compose-bom:2024.01.00"))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    // DataStore 1.0.0, used by the app, cannot replace its file when it runs on Windows
+    // (Android is not affected), so the local tests use a version that can.
+    testImplementation("androidx.datastore:datastore-preferences:1.1.7")
+    // Declares the empty activity that the Compose tests draw in; debug builds only.
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

@@ -19,7 +19,7 @@ data class PracticingWithQuipusScreenStrings(
 
 val EnPracticingWithQuipusScreenStrings = PracticingWithQuipusScreenStrings(
     title = "Practicing with Quipus",
-    instruction = "Add knots to build the number shown above each string. When an order is complete, the game jumps to the next order.",
+    instruction = "Add knots to build the number shown above each string.\n\nWhen one order is complete (units, tens, or hundreds), the game moves to the next one.",
     orderUnits = "Units",
     orderTens = "Tens",
     orderHundreds = "Hundreds",
@@ -33,7 +33,7 @@ val EnPracticingWithQuipusScreenStrings = PracticingWithQuipusScreenStrings(
 
 val PtPracticingWithQuipusScreenStrings = PracticingWithQuipusScreenStrings(
     title = "Praticando com Quipus",
-    instruction = "Adicione n\u00f3s para construir o n\u00famero mostrado acima de cada cord\u00e3o. Quando uma ordem se completa, o jogo salta para a ordem seguinte.",
+    instruction = "Coloque n\u00f3s para construir o n\u00famero mostrado acima de cada cord\u00e3o.\n\nQuando uma ordem fica completa (unidades, dezenas ou centenas), o jogo passa para a pr\u00f3xima.",
     orderUnits = "Unidades",
     orderTens = "Dezenas",
     orderHundreds = "Centenas",
@@ -47,14 +47,14 @@ val PtPracticingWithQuipusScreenStrings = PracticingWithQuipusScreenStrings(
 
 val EsPracticingWithQuipusScreenStrings = PracticingWithQuipusScreenStrings(
     title = "Practicando con Quipus",
-    instruction = "A\u00f1ade nudos para construir el n\u00famero que aparece sobre cada cuerda. Cuando un orden se completa, el juego salta al orden siguiente.",
+    instruction = "Pon nudos para construir el n\u00famero que aparece encima de cada cuerda.\n\nCuando un orden est\u00e1 completo (unidades, decenas o centenas), el juego pasa al siguiente.",
     orderUnits = "Unidades",
     orderTens = "Decenas",
     orderHundreds = "Centenas",
     feedbackOrder = "\u00a1Orden completo! El juego salta al orden siguiente.",
     feedbackString = "\u00a1N\u00famero completo! Ahora contin\u00faa con la siguiente cuerda.",
     feedbackLevel = "\u00a1Nivel completo! Haz clic en Siguiente Nivel para continuar o en Nuevo Ejercicio para repetir este nivel.",
-    feedbackAllLevels = "\u00a1\uD83C\uDF89\uD83C\uDFC6 TODOS LOS NIVELES COMPLETADOS! \uD83C\uDFC6\uD83C\uDF89 \u00a1Construiste todos los n\u00fameros! Haz clic en Siguiente Nivel para empezar de nuevo en el Nivel 1 o en Nuevo Ejercicio para repetir este nivel.",
+    feedbackAllLevels = "\uD83C\uDF89\uD83C\uDFC6 \u00a1TODOS LOS NIVELES COMPLETADOS! \uD83C\uDFC6\uD83C\uDF89 \u00a1Construiste todos los n\u00fameros! Haz clic en Siguiente Nivel para empezar de nuevo en el Nivel 1 o en Nuevo Ejercicio para repetir este nivel.",
     addKnot = "A\u00f1adir Nudo",
     removeKnot = "Quitar Nudo",
 )

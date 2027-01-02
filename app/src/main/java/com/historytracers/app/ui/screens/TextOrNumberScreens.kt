@@ -8,6 +8,13 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -74,6 +81,8 @@ private const val INK = 0xFF8B1A1A
 private const val ETRUSCAN_5 = "\uD800\uDF21"
 private const val ETRUSCAN_10 = "\uD800\uDF22"
 private const val ETRUSCAN_50 = "\uD800\uDF23"
+// Unicode has no Etruscan 100. This look-alike (U+1031F, a South Picene letter) is also missing
+// from Android's font, so it only marks the cell where the table draws Etruscan100Symbol.
 private const val ETRUSCAN_100 = "\uD800\uDF1F"
 private const val ETRUSCAN_1000 = "\u2295"
 
@@ -298,31 +307,49 @@ private fun NumberSystemTable(
     }
 }
 
+/**
+ * The Etruscan sign for 100: three crossed lines. See P. Keyser, "The Origin of the Latin Numerals
+ * 1 to 1000", AJA 92 (1988), fig. 2: funerary inscription CIE 5757. Its lower half is the 50.
+ */
+@Composable
+private fun Etruscan100Symbol(modifier: Modifier = Modifier) {
+    val color = MaterialTheme.colorScheme.onSurface
+    // Follows the font size, so the sign matches the letters beside it.
+    val height = with(LocalDensity.current) { 12.sp.toDp() }
+    Canvas(
+        modifier = modifier
+            .size(height)
+            .semantics { contentDescription = "100" }
+    ) {
+        val stroke = size.height * 0.14f
+        val side = size.width * 0.06f
+        fun line(from: Offset, to: Offset) = drawLine(color, from, to, strokeWidth = stroke)
+        line(Offset(side, 0f), Offset(size.width - side, size.height))
+        line(Offset(size.width - side, 0f), Offset(side, size.height))
+        line(Offset(size.width / 2f, 0f), Offset(size.width / 2f, size.height))
+    }
+}
+
+/** The columns share the width of the screen, so the whole table is visible without sliding it. */
 @Composable
 private fun AlignedNumberSystemTable(
     rows: List<Pair<String, List<String>>>,
     modifier: Modifier = Modifier
 ) {
     val xs = textOrNumberScreenStringsForLanguage(LocalAppLanguage.current)
-    val valueCellWidth = 52.dp
-    val labelCellWidth = 104.dp
+    val labelWeight = 2.2f
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = Color.White,
         modifier = modifier.fillMaxWidth()
     ) {
-        Column(
-            modifier = Modifier
-                .horizontalScroll(rememberScrollState())
-                .padding(12.dp)
-        ) {
+        Column(modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
+                WholeWordText(
                     text = xs.tableNumeralSystem,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.width(labelCellWidth)
+                    modifier = Modifier.weight(labelWeight)
                 )
                 Text(
                     text = xs.tableNumbers,
@@ -330,7 +357,7 @@ private fun AlignedNumberSystemTable(
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.width(valueCellWidth * 7)
+                    modifier = Modifier.weight(rows.maxOf { it.second.size }.toFloat())
                 )
             }
             Spacer(Modifier.height(8.dp))
@@ -340,18 +367,26 @@ private fun AlignedNumberSystemTable(
                         text = label,
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.width(labelCellWidth)
+                        modifier = Modifier.weight(labelWeight)
                     )
                     values.forEach { value ->
-                        WholeWordText(
-                            text = value,
-                            style = MaterialTheme.typography.bodyLarge.copy(
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center
-                            ),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.width(valueCellWidth).padding(horizontal = 2.dp)
-                        )
+                        Box(
+                            modifier = Modifier.weight(1f).padding(horizontal = 1.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (value == ETRUSCAN_100) {
+                                Etruscan100Symbol()
+                            } else {
+                                WholeWordText(
+                                    text = value,
+                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        textAlign = TextAlign.Center
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
                     }
                 }
                 Spacer(Modifier.height(6.dp))
