@@ -39,6 +39,22 @@ No Windows (PowerShell):
 
 Ou abra o projeto no Android Studio e sincronize o Gradle.
 
+## Testes automáticos
+
+Os testes em `app/src/test` rodam no computador, sem celular nem emulador. Eles verificam todos os arquivos de aula, as três traduções, as datas, a pontuação, a sequência de dias, o backup e as perguntas de Sim ou Não:
+
+```sh
+./gradlew testDebugUnitTest      # Linux, macOS, Git Bash / MSYS2
+```
+
+No Windows (PowerShell):
+
+```powershell
+.\gradlew.bat testDebugUnitTest
+```
+
+Quando um teste falha, o relatório em `app/build/reports/tests/testDebugUnitTest/index.html` lista todos os problemas. Os testes só rodam sozinhos em uma nova versão: o `bundleRelease` os executa primeiro e para se algum falhar, e o GitHub os executa quando uma release é publicada (`.github/workflows/tests.yml`).
+
 ## Testando a compilação
 
 Após uma compilação bem-sucedida, o APK é gerado em:

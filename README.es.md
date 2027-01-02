@@ -39,6 +39,22 @@ En Windows (PowerShell):
 
 O abra el proyecto en Android Studio y sincronice Gradle.
 
+## Pruebas automáticas
+
+Las pruebas de `app/src/test` se ejecutan en el ordenador, sin teléfono ni emulador. Comprueban todos los archivos de las lecciones, las tres traducciones, las fechas, la puntuación, la racha, la copia de seguridad y las preguntas de Sí o No:
+
+```sh
+./gradlew testDebugUnitTest      # Linux, macOS, Git Bash / MSYS2
+```
+
+En Windows (PowerShell):
+
+```powershell
+.\gradlew.bat testDebugUnitTest
+```
+
+Cuando una prueba falla, el informe en `app/build/reports/tests/testDebugUnitTest/index.html` muestra todos los problemas. Las pruebas solo se ejecutan solas en una nueva versión: `bundleRelease` las ejecuta primero y se detiene si alguna falla, y GitHub las ejecuta cuando se publica una release (`.github/workflows/tests.yml`).
+
 ## Prueba de la compilación
 
 Después de una compilación exitosa, el APK se genera en:

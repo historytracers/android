@@ -47,7 +47,7 @@
 
 - Never hardcode user-facing strings in composables.
 - **Always create a per-screen strings file.** Every screen must own its strings in `app/src/main/java/com/historytracers/app/ui/features/<Screen>ScreenStrings.kt` (e.g. `ClapScreenStrings`, `HandsOnYupanaScreenStrings`). This is mandatory for every new or modified screen — even screens with only a few strings. Never add screen-specific strings to the global `UiStrings.kt`/`UiStringGroups.kt` or to a shared feature file.
-- **Global texts** (back, next, score, sources, originalText, copyUrl, goToUrl, newExercise, nextStep, nextLevel, number, value, write, etc.) are declared in `AppCommonStrings` (`app/src/main/java/com/historytracers/app/ui/UiStringGroups.kt`) with translations in `UiStrings.kt` (`EnStrings`/`PtStrings`/`EsStrings`). Access them via `s.common.*` from `LocalUiStrings.current`.
+- **Global texts** (back, next, score, sources, originalText, copyUrl, goToUrl, newExercise, nextStep, nextLevel, number, value, write, the Yes/No result messages, etc.) are declared in `AppCommonStrings` (`app/src/main/java/com/historytracers/app/ui/UiStringGroups.kt`) with translations in `UiStrings.kt` (`EnStrings`/`PtStrings`/`EsStrings`). Access them via `s.common.*` from `LocalUiStrings.current`.
 - **Feature-shared strings** (used by 2+ screens of one feature) live in `app/src/main/java/com/historytracers/app/ui/features/*Strings.kt` (e.g. `HubTitleStrings`, `YupanaSharedStrings`, `BodyExerciseStrings`, `AbacusWriteStrings`, `PracticingAdditionStrings`, `MwStrings`, `SbwStrings`, `PlaceValueStrings`, `MiscStrings`). Each file defines a data class, `En/Pt/Es` objects, `LocalXxxStrings`, and `xxxStringsForLanguage(language)`.
 - **Screen-specific strings** (used by exactly one screen) go in the screen's own `<Screen>ScreenStrings.kt`, never into a shared file or `UiStrings.kt`.
 - Each screen's strings file must follow the same structure: a data class, `En/Pt/Es` value objects, `LocalXxxScreenStrings` (staticCompositionLocalOf defaulting to the `En` object), and `xxxScreenStringsForLanguage(language)`.
@@ -248,6 +248,14 @@
      - Precede it with `Spacer(Modifier.height(16.dp))`.
   3. In `AppNavigation.kt`, wire the callback to pop back to the hub route: `if (!navController.popBackStack(Screen.<Hub>.route, false)) { navController.navigate(Screen.<Hub>.route) { popUpTo(0) { inclusive = true }; launchSingleTop = true } }`.
 
+## Automated Tests
+
+- **The automated tests run only when a new release is made**: `bundleRelease` runs them first and stops when one fails. Do not run them after ordinary changes, and do not attach them to debug builds, pushes or pull requests; run `.\gradlew.bat testDebugUnitTest` by hand only when the user asks or when the tests themselves change. The tests live in `app/src/test` and need no phone or emulator. They do not replace the checks on the emulator (layout, responsiveness).
+- New lessons, strings files and languages are found automatically; do not list them in the tests. Add a test when a change brings a new rule or corrects an error that a test could have caught.
+- When a test fails, correct the app or the lesson, not the test. Change a test only when the rule itself changed.
+- The `KNOWN_...` lists and the `@Ignore` tests record problems that already existed. Remove the entry when the problem is corrected; never add one to make new work pass.
+- When a hub label is kept in a strings file of its own, add it to `hub buttons have the title of the class they open` in `TranslationsTest.kt`.
+
 ## Audio Buttons
 
 - **Every screen in a newly added group of screens must have an audio button**, except the main screen (`IndexScreen.kt`), which has no title bar. This applies to all `sm_game` content screens and to single-screen JSON intros.
@@ -400,7 +408,7 @@ When building screens from `historytracers/lang/{lang}/smartphone/<uuid>.json` f
 
 ### 4. Create the feature strings file
 - Create `app/src/main/java/com/historytracers/app/ui/features/<Feature>ScreenStrings.kt` (shared across the feature's screens): data class, `En/Pt/Es` objects, `LocalXxxScreenStrings`, `xxxScreenStringsForLanguage(language)`, translations in all three locales.
-- Lesson text comes from the JSON; only UI chrome strings (title, wrong-answer feedback, etc.) go in the strings file.
+- Lesson text comes from the JSON; only UI chrome strings (title, etc.) go in the strings file; the Yes/No messages are shared (see step 5).
 
 ### 5. Create the screens file
 - Create one file with a public composable per `SMGameContent` delegating to a shared private loader composable keyed by `contentId`.
@@ -412,9 +420,9 @@ When building screens from `historytracers/lang/{lang}/smartphone/<uuid>.json` f
   - Green buttons (`#4CAF50` container, `Color.White` content) everywhere buttons act on the game flow:
     - Previous/Next use `ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFF4CAF50), contentColor = Color.White)`.
     - Previous shows `Icons.AutoMirrored.Filled.ArrowBack` before the label, Next shows `Icons.AutoMirrored.Filled.ArrowForward` after the label. Show them according to the `content` vector position (first screen: only Next; middle screens: both; last screen: only Previous).
-  - When `answer != null`: green Yes/No buttons (`ButtonDefaults.buttonColors(containerColor = Color(0xFF4CAF50), contentColor = Color.White)`) — both buttons green, no selected-color switching. On submit show the result once (no retry):
-    - Correct → `🎉 Correct! 🎉` (`s.common.correct` wrapped in `\uD83C\uDF89`) in green (`Color(0xFF2E7D32)`), followed by a localized message (`xs.scoreDoubledMessage`) informing the user that their score for this screen will be doubled (correct answers award the full `score` on top of the arrival award).
-    - Wrong → the localized wrong-answer message (`xs.wrongAnswerMessage`) in red (`MaterialTheme.colorScheme.error`).
+  - When `answer != null`: call the shared `AnswerSection(content = content, onAnswered = { points -> award(points) })` (`app/src/main/java/com/historytracers/app/ui/components/AnswerSection.kt`). It draws the green Yes/No buttons, shows the result once (no retry) and computes the points (see **Scoring**). A question that does not come from a lesson JSON uses `YesNoQuestion` from the same file.
+    - **Never copy the Yes/No buttons, the result messages or the points calculation into a screen file**, and never declare `wrongAnswerMessage`/`scoreDoubledMessage` in a screen's strings file: both live once, in all three languages, in `AppCommonStrings` (`s.common.wrongAnswerMessage`, `s.common.scoreDoubledMessage`). To correct them, edit `UiStrings.kt` only.
+    - Only when a question needs its own explanation for a wrong answer, add that text to the screen's strings file and pass it as `wrongAnswerMessage = xs.wrongAnswerMessage`.
   - **Yes/No placement (one pattern for the whole project):** the Yes/No buttons and their result message always come immediately below the question text, never next to the Previous/Next buttons. Order: question text → Yes/No (`AnswerSection`) → Previous/Next → return-to-hub button. The answer section sits in the same scrolling body as the text and the buttons (see **Responsive Layout Rules**), centered in a `Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally)`.
   - When `smile` is non-empty: smile emoji at `Alignment.BottomEnd`. Map smile values with a `smileEmoji(smile)` helper: `"thinking"`/`"think"` → 🤔 (`\uD83E\uDD14`), `"happy"` → 😊 (`\uD83D\uDE0A`), `"nerd"` → 🤓 (`\uD83E\uDD13`), `"shocking"`/`"surprise"` → 😲 (`\uD83D\uDE32`), `"party"` → 🥳 (`\uD83E\uDD73`), `"inlove"` → 😍 (`\uD83D\uDE0D`); default to 😊 for any other value.
   - **Always use the `source_menu` array to populate a Source menu on screen** whenever `source_menu` is present (not `null`) — do not hardcode sources and do not skip the menu. Render a Sources menu at `Alignment.BottomStart` with a book icon + `s.common.sources` label; tapping it shows one first-level `DropdownMenuItem` per source (label = `source.text`) each opening a Copy URL / Go to URL submenu using the (prefixed) `source.page`.
@@ -423,7 +431,8 @@ When building screens from `historytracers/lang/{lang}/smartphone/<uuid>.json` f
 - Award each screen's default `score` as soon as the user reaches it (arrival award) — every screen, including question screens.
 - For question screens, additionally award based on the user's answer:
   - Correct answer → the full `score` value.
-  - Wrong answer → half of it (`score / 2`).
+  - Wrong answer → half of it (`score / 2`), never less than 1, because the shared message promises a point.
+  - `AnswerSection` already applies both rules; the screen only passes the points to its `award` function.
   - Example: a question with `score = 2` gives +2 on arrival, then +2 on a correct answer or +1 on a wrong answer.
 - `onScoreChanged` sets an absolute value, so accumulate awards per screen: `val initialScore = remember { currentScore }`, keep a `totalAwarded` counter, and call `onScoreChanged(initialScore + totalAwarded)` for every award (arrival and answer).
 
