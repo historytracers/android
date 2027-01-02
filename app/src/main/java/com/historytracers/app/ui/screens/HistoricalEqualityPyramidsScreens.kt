@@ -53,6 +53,7 @@ import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.components.LessonFooterSpacer
 import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.LessonNavRow
+import com.historytracers.app.ui.components.lessonImage
 import androidx.compose.foundation.layout.heightIn
 
 private const val SMARTPHONE_GAME_FILE = "79fa77f4-0934-4e20-825c-cb7cb1ec5d8d"
@@ -226,7 +227,7 @@ private fun PyramidResponsiveImage(url: String, imgDesc: String?, modifier: Modi
         contentDescription = imgDesc,
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(max = maxHeight)
+            .lessonImage(maxHeight)
             .padding(vertical = 8.dp),
         contentScale = ContentScale.Fit,
         loading = {

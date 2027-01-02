@@ -12,7 +12,7 @@ val EnTotallyEqualScreenStrings = TotallyEqualScreenStrings(
 )
 
 val PtTotallyEqualScreenStrings = TotallyEqualScreenStrings(
-    title = "Totalmente igual",
+    title = "Totalmente iguais",
 )
 
 val EsTotallyEqualScreenStrings = TotallyEqualScreenStrings(

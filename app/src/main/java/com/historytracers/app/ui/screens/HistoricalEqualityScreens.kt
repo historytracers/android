@@ -53,6 +53,7 @@ import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.components.LessonFooterSpacer
 import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.LessonNavRow
+import com.historytracers.app.ui.components.lessonImage
 import androidx.compose.foundation.layout.heightIn
 
 private const val SMARTPHONE_GAME_FILE = "ba31be57-9c2b-484f-ad79-3e3f39ee41ae"
@@ -213,7 +214,7 @@ private fun HtResponsiveImage(url: String, imgDesc: String?, modifier: Modifier 
         contentDescription = imgDesc,
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(max = maxHeight)
+            .lessonImage(maxHeight)
             .padding(vertical = 8.dp),
         contentScale = ContentScale.Fit,
         loading = {

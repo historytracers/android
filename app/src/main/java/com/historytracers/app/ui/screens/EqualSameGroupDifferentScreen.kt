@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.historytracers.app.R
@@ -50,8 +51,6 @@ import com.historytracers.app.ui.features.equalSameGroupDifferentScreenStringsFo
 import com.historytracers.app.ui.features.hubTitleStringsForLanguage
 import com.historytracers.app.ui.theme.ButtonYellow
 import com.historytracers.app.ui.theme.OnButtonYellow
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 import com.historytracers.app.ui.components.keepButtonsWhole
@@ -60,16 +59,14 @@ import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.LessonFooterSpacer
 import androidx.compose.foundation.layout.heightIn
 import com.historytracers.app.ui.components.LessonNavRow
+import com.historytracers.app.ui.components.GameSuccessColor
+import com.historytracers.app.ui.components.ReservedMessage
+import com.historytracers.app.ui.features.EqualSameGroupDifferentScreenStrings
 
 private const val TOTAL_LEVELS = 7
 private const val QUESTIONS_PER_LEVEL = 3
 private const val EQUAL_SAME_GROUP_FILE = "efa51ad9-1093-490f-be3b-90055ceb4024"
 private const val EQUAL_SAME_GROUP_CONTENT_ID = "4aaa94e6-1118-44e4-9189-08871a3b83b3"
-
-private fun stripLeadingMarkdownTitle(text: String): String {
-    if (!text.startsWith("#### ")) return text
-    return text.substringAfter('\n', "").trimStart()
-}
 
 private val compColors = listOf(
     Color(0xFF66cc90),
@@ -220,11 +217,27 @@ private fun buildLevelQuestions(level: Int): List<Question> {
     }
 }
 
+/** Tells why the answer of the question is right, so the player learns from every comparison. */
+private fun reasonFor(q: Question, xs: EqualSameGroupDifferentScreenStrings): String {
+    val items = listOf(q.left, q.right)
+    return when {
+        q.answer == Answer.EQUAL -> xs.equalReason
+        GameItem.Meso in items && GameItem.Egypt in items -> xs.witzEgyptReason
+        GameItem.Meso in items -> xs.witzPyramidReason
+        GameItem.Egypt in items -> xs.egyptPyramidReason
+        q.answer == Answer.GROUP ->
+            if (q.left::class == q.right::class) xs.sameShapeReason else xs.circleSquareReason
+        items.any { it is GameItem.Circle || it is GameItem.Square } -> xs.numberFigureReason
+        else -> xs.numbersReason
+    }
+}
+
 @Composable
-private fun CompFigure(item: GameItem, modifier: Modifier = Modifier) {
+private fun CompFigure(item: GameItem, height: Dp, modifier: Modifier = Modifier) {
+    val inner = (height - 12.dp).coerceAtMost(64.dp)
     Box(
         modifier = modifier
-            .size(110.dp)
+            .size(width = 110.dp, height = height)
             .background(Color.White, RoundedCornerShape(12.dp))
             .border(2.dp, Color(0xFF444444), RoundedCornerShape(12.dp)),
         contentAlignment = Alignment.Center
@@ -237,33 +250,33 @@ private fun CompFigure(item: GameItem, modifier: Modifier = Modifier) {
                 color = Color(0xFF5A3F2C),
                 textAlign = TextAlign.Center
             )
-            is GameItem.Maya -> MayaNumber(item.value, Modifier.size(64.dp))
+            is GameItem.Maya -> MayaNumber(item.value, Modifier.size(inner))
             is GameItem.Circle -> Box(
                 Modifier
-                    .size(60.dp)
+                    .size(inner)
                     .background(item.color, CircleShape)
             )
             is GameItem.Square -> Box(
                 Modifier
-                    .size(60.dp)
+                    .size(inner)
                     .background(item.color, RoundedCornerShape(8.dp))
             )
             GameItem.Egypt -> Icon(
                 painterResource(R.drawable.ic_egypt_pyramid),
                 contentDescription = null,
-                modifier = Modifier.size(64.dp),
+                modifier = Modifier.size(inner),
                 tint = Color.Unspecified
             )
             GameItem.Meso -> Icon(
                 painterResource(R.drawable.ic_meso_witz),
                 contentDescription = null,
-                modifier = Modifier.size(64.dp),
+                modifier = Modifier.size(inner),
                 tint = Color.Unspecified
             )
             GameItem.Pyramid -> Icon(
                 painterResource(R.drawable.ic_pyramid),
                 contentDescription = null,
-                modifier = Modifier.size(64.dp),
+                modifier = Modifier.size(inner),
                 tint = Color.Unspecified
             )
         }
@@ -391,7 +404,7 @@ fun EqualSameGroupDifferentIntroScreen(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        LessonFrame {
             when {
                 loading -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -406,58 +419,58 @@ fun EqualSameGroupDifferentIntroScreen(
                 else -> Column(
                     modifier = Modifier
                         .fillMaxSize()
+                        .verticalScroll(lessonScrollState)
+                        .heightIn(min = viewportHeight)
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f)
-                            .verticalScroll(rememberScrollState()),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        val text = instructionText
-                        if (text != null) {
-                            MarkdownText(
-                                text = stripLeadingMarkdownTitle(text),
-                                modifier = Modifier.fillMaxWidth()
+                    MarkdownText(
+                        text = instructionText.orEmpty(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(Modifier.height(24.dp))
+
+                    Spacer(Modifier.weight(1f))
+                    LessonNavRow {
+                        FilledTonalButton(
+                            onClick = onNavigateNext,
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = Color(0xFF4CAF50),
+                                contentColor = Color.White
                             )
-                        } else {
-                            MarkdownText(
-                                text = xs.instruction,
-                                modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = s.common.next,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowForward,
+                                contentDescription = null,
+                                modifier = Modifier.size(24.dp)
                             )
                         }
                     }
 
-                    Spacer(Modifier.height(12.dp))
-
-                    FilledTonalButton(
-                        onClick = onNavigateNext,
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = Color(0xFF4CAF50),
-                            contentColor = Color.White
-                        )
-                    ) {
-                        Text(
-                            text = s.common.next,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = null,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-
-                    Spacer(Modifier.height(12.dp))
+                    LessonFooterSpacer()
                 }
             }
+
+            Text(
+                text = "\uD83E\uDD13",
+                fontSize = 40.sp,
+                modifier = Modifier
+                    .lessonFooter(Alignment.BottomEnd)
+                    .padding(bottom = 8.dp, end = 8.dp)
+            )
+
+            GameSourcesMenu(Modifier.lessonFooter(Alignment.BottomStart))
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EqualSameGroupDifferentScreen(
     onNavigateBack: () -> Unit = {},
@@ -481,13 +494,8 @@ fun EqualSameGroupDifferentScreen(
     var showWrong by remember { mutableStateOf(false) }
     var levelFinished by remember { mutableStateOf(false) }
     var gameFinished by remember { mutableStateOf(false) }
-    var showSourcesMenu by remember { mutableStateOf(false) }
-    var showMainTextSubmenu by remember { mutableStateOf(false) }
-    var answerJob by remember { mutableStateOf<Job?>(null) }
 
     fun loadLevel(newLevel: Int) {
-        answerJob?.cancel()
-        answerJob = null
         level = newLevel
         questions = buildLevelQuestions(newLevel)
         qIndex = 0
@@ -499,59 +507,45 @@ fun EqualSameGroupDifferentScreen(
         gameFinished = false
     }
 
-    fun showQuestion() {
+    fun nextQuestion() {
         showCorrect = false
         showWrong = false
-        answering = false
-    }
-
-    fun nextQuestion() {
-        qIndex++
-        if (qIndex >= questions.size) {
+        if (qIndex < questions.lastIndex) {
+            qIndex++
             answering = false
-            showCorrect = false
-            showWrong = false
-            if (level >= TOTAL_LEVELS) {
-                gameFinished = true
-                scope.launch {
-                    preferences.recordLessonCompletion()
-                    preferences.markIAmNotLikeYouSectionCompleted("equal_same_group_or_different")
-                }
-            } else {
-                levelFinished = true
-            }
+        } else if (level >= TOTAL_LEVELS) {
+            gameFinished = true
         } else {
-            showQuestion()
+            levelFinished = true
         }
     }
 
     fun answer(choice: Answer) {
         if (answering) return
-        if (qIndex >= questions.size) return
-        val q = questions[qIndex]
-        if (choice == q.answer) {
+        if (choice == questions[qIndex].answer) {
             answering = true
             score++
             onScoreChanged(currentScore + 2)
+            showWrong = false
             showCorrect = true
-            answerJob = scope.launch {
-                delay(1200)
-                nextQuestion()
+            if (level >= TOTAL_LEVELS && qIndex == questions.lastIndex) {
+                scope.launch {
+                    preferences.recordLessonCompletion()
+                    preferences.markIAmNotLikeYouSectionCompleted("equal_same_group_or_different")
+                }
             }
         } else {
-            answering = true
+            // The hint stays on the screen until the player chooses again.
             showWrong = true
-            scope.launch {
-                delay(1200)
-                showWrong = false
-                answering = false
-            }
         }
     }
 
     val levelOptions = answerOptions(level)
-    val currentQuestion = questions.getOrNull(qIndex)
-    val buttonsEnabled = !answering && !levelFinished && !gameFinished && qIndex < questions.size
+    val currentQuestion = questions[qIndex]
+    val buttonsEnabled = !answering
+    val correctMessages = questions.map { "${s.common.correct} ${reasonFor(it, xs)}" }
+    val hint = if (level <= 3) xs.wrongNumbersMessage else xs.wrongMessage
+    val finishedMessage = if (level >= TOTAL_LEVELS) xs.gameCompleteMessage else xs.levelCompleteMessage
 
     Column(modifier = Modifier.fillMaxSize()) {
         Surface(
@@ -574,10 +568,15 @@ fun EqualSameGroupDifferentScreen(
         }
 
         LessonFrame {
+            // On short screens the figures and the gaps shrink, so the buttons stay visible.
+            val compact = viewportHeight < 520.dp
+            val figureHeight = if (compact) 56.dp else 110.dp
+            val gap = if (compact) 4.dp else 16.dp
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(lessonScrollState),
+                    .verticalScroll(lessonScrollState)
+                    .heightIn(min = viewportHeight),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Top
             ) {
@@ -592,28 +591,28 @@ fun EqualSameGroupDifferentScreen(
                     modifier = Modifier.padding(horizontal = 24.dp)
                 )
 
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(gap))
 
-                if (currentQuestion != null) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(24.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        CompFigure(currentQuestion.left)
-                        CompFigure(currentQuestion.right)
-                    }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    CompFigure(currentQuestion.left, figureHeight)
+                    CompFigure(currentQuestion.right, figureHeight)
+                }
 
-                    Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(gap))
 
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Text(
                         text = xs.questionProgressFormat.format(xs.questionWord, qIndex + 1, xs.ofWord, questions.size),
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF5A3F2C)
                     )
-
-                    Spacer(Modifier.height(4.dp))
-
                     Text(
                         text = xs.scoreProgressFormat.format(s.common.score, score, questions.size),
                         style = MaterialTheme.typography.bodyMedium,
@@ -622,7 +621,7 @@ fun EqualSameGroupDifferentScreen(
                     )
                 }
 
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(gap))
 
                 LessonNavRow {
                     if (Answer.EQUAL in levelOptions) {
@@ -672,71 +671,28 @@ fun EqualSameGroupDifferentScreen(
                     }
                 }
 
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(gap))
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    when {
-                        showCorrect -> Text(
-                            text = s.common.correct,
-                            color = Color(0xFF2E7D32),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                        showWrong -> Text(
-                            text = xs.wrongMessage,
-                            color = Color(0xFFC62828),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                        levelFinished -> Text(
-                            text = xs.levelCompleteMessage,
-                            color = Color(0xFFB8860B),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                        gameFinished -> Text(
-                            text = xs.gameCompleteMessage,
-                            color = Color(0xFFB8860B),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                }
+                ReservedMessage(
+                    text = when {
+                        showCorrect -> correctMessages[qIndex]
+                        showWrong -> hint
+                        levelFinished || gameFinished -> finishedMessage
+                        else -> null
+                    },
+                    reserved = correctMessages + hint + finishedMessage,
+                    color = when {
+                        showWrong -> Color(0xFFC62828)
+                        levelFinished || gameFinished -> Color(0xFF8A6500)
+                        else -> GameSuccessColor
+                    },
+                    contentAlignment = Alignment.TopCenter
+                )
 
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(gap))
+                Spacer(Modifier.weight(1f))
 
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (levelFinished || gameFinished) {
-                        FilledTonalButton(
-                            onClick = {
-                                if (gameFinished) {
-                                    loadLevel(1)
-                                } else {
-                                    loadLevel(level + 1)
-                                }
-                            },
-                            shape = RoundedCornerShape(24.dp),
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = ButtonYellow,
-                                contentColor = OnButtonYellow
-                            )
-                        ) {
-                            Text(
-                                text = if (gameFinished) xs.playAgain else s.common.nextLevel,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-
+                LessonNavRow {
                     FilledTonalButton(
                         onClick = { loadLevel(level) },
                         shape = RoundedCornerShape(24.dp),
@@ -746,6 +702,31 @@ fun EqualSameGroupDifferentScreen(
                         )
                     ) {
                         Text(xs.restart, fontWeight = FontWeight.Bold)
+                    }
+
+                    FilledTonalButton(
+                        onClick = {
+                            when {
+                                gameFinished -> loadLevel(1)
+                                levelFinished -> loadLevel(level + 1)
+                                else -> nextQuestion()
+                            }
+                        },
+                        enabled = showCorrect || levelFinished || gameFinished,
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = Color(0xFF4CAF50),
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Text(
+                            text = when {
+                                gameFinished -> xs.playAgain
+                                levelFinished -> s.common.nextLevel
+                                else -> s.common.next
+                            },
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
 
@@ -769,71 +750,79 @@ fun EqualSameGroupDifferentScreen(
                 LessonFooterSpacer()
             }
 
-            Box(
-                modifier = Modifier
-                    .lessonFooter(Alignment.BottomStart)
-                    .padding(bottom = 8.dp, start = 8.dp)
-            ) {
-                val uriHandler = LocalUriHandler.current
+            GameSourcesMenu(Modifier.lessonFooter(Alignment.BottomStart))
+        }
+    }
+}
 
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
-                        .clickable { showSourcesMenu = true }
-                        .padding(8.dp)
-                ) {
-                    Icon(
-                        Icons.Filled.Book,
-                        contentDescription = null,
-                        modifier = Modifier.size(32.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = s.common.sources,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+@Composable
+private fun GameSourcesMenu(modifier: Modifier = Modifier) {
+    val s = LocalUiStrings.current
+    val context = LocalContext.current
+    var showSourcesMenu by remember { mutableStateOf(false) }
+    var showMainTextSubmenu by remember { mutableStateOf(false) }
 
-                DropdownMenu(
-                    expanded = showSourcesMenu && !showMainTextSubmenu,
-                    onDismissRequest = { showSourcesMenu = false }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(s.common.originalText) },
-                        trailingIcon = {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                        },
-                        onClick = { showMainTextSubmenu = true }
-                    )
-                }
+    Box(
+        modifier = modifier.padding(bottom = 8.dp, start = 8.dp)
+    ) {
+        val uriHandler = LocalUriHandler.current
 
-                DropdownMenu(
-                    expanded = showSourcesMenu && showMainTextSubmenu,
-                    onDismissRequest = { showMainTextSubmenu = false }
-                ) {
-                    val url = "https://www.historytracers.org/index.html?page=class_content&arg=00513774-3f13-422c-8d4a-de9001df335f"
-                    DropdownMenuItem(
-                        text = { Text(s.common.copyUrl) },
-                        onClick = {
-                            showSourcesMenu = false
-                            showMainTextSubmenu = false
-                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            clipboard.setPrimaryClip(ClipData.newPlainText("URL", url))
-                            Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(s.common.goToUrl) },
-                        onClick = {
-                            showSourcesMenu = false
-                            showMainTextSubmenu = false
-                            safeOpenUri(uriHandler, url)
-                        }
-                    )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .clickable { showSourcesMenu = true }
+                .padding(8.dp)
+        ) {
+            Icon(
+                Icons.Filled.Book,
+                contentDescription = null,
+                modifier = Modifier.size(32.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = s.common.sources,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        DropdownMenu(
+            expanded = showSourcesMenu && !showMainTextSubmenu,
+            onDismissRequest = { showSourcesMenu = false }
+        ) {
+            DropdownMenuItem(
+                text = { Text(s.common.originalText) },
+                trailingIcon = {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                },
+                onClick = { showMainTextSubmenu = true }
+            )
+        }
+
+        DropdownMenu(
+            expanded = showSourcesMenu && showMainTextSubmenu,
+            onDismissRequest = { showMainTextSubmenu = false }
+        ) {
+            val url = "https://www.historytracers.org/index.html?page=class_content&arg=00513774-3f13-422c-8d4a-de9001df335f"
+            DropdownMenuItem(
+                text = { Text(s.common.copyUrl) },
+                onClick = {
+                    showSourcesMenu = false
+                    showMainTextSubmenu = false
+                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(ClipData.newPlainText("URL", url))
+                    Toast.makeText(context, s.common.copyUrl, Toast.LENGTH_SHORT).show()
                 }
-            }
+            )
+            DropdownMenuItem(
+                text = { Text(s.common.goToUrl) },
+                onClick = {
+                    showSourcesMenu = false
+                    showMainTextSubmenu = false
+                    safeOpenUri(uriHandler, url)
+                }
+            )
         }
     }
 }

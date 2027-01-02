@@ -66,6 +66,8 @@ import com.historytracers.app.ui.components.ScreenAudioButton
 import com.historytracers.app.ui.components.LessonFooterSpacer
 import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.LessonNavRow
+import com.historytracers.app.ui.components.ReservedMessage
+import com.historytracers.app.ui.components.lessonImage
 import androidx.compose.foundation.layout.heightIn
 
 private const val ATW_SMARTPHONE_FILE = "1071ad37-4ee3-477a-85bb-9cd3e40e3139"
@@ -515,6 +517,8 @@ private fun resolveAtwDates(text: String, dates: List<HTDate>?): String {
     val calendar = LocalAppCalendar.current
     var result = text
     DateUtils.formatDate(dates, calendar, common)?.forEachIndexed { index, formatted ->
+        // "A.E.C." already ends with a period: do not write a second one at the end of a sentence.
+        if (formatted.endsWith(".")) result = result.replace("<htdate$index>.", formatted)
         result = result.replace("<htdate$index>", formatted)
     }
     return result
@@ -536,7 +540,7 @@ private fun AtwMapImage(html: String, imgDesc: String?) {
         contentDescription = imgDesc,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(max = maxHeight)
+            .lessonImage(maxHeight)
             .padding(vertical = 8.dp),
         contentScale = ContentScale.Fit,
         loading = {
@@ -679,11 +683,10 @@ private fun AtwContent(
                     }
 
                     if (tool != null) {
-                        Spacer(Modifier.height(8.dp))
                         AtwExercise(tool = tool, onSolved = { award(2) })
                     }
 
-                    Spacer(Modifier.height(24.dp))
+                    Spacer(Modifier.height(if (tool != null) 8.dp else 24.dp))
 
                     Spacer(Modifier.weight(1f))
                     LessonNavRow {
@@ -761,13 +764,28 @@ private fun AtwContent(
     }
 }
 
+/** How the tool builds [value] (e.g. 8 = 5 + 1 + 1 + 1), or null when it uses a single piece. */
+private fun atwSum(tool: AtwTool, value: Int): String? {
+    val parts = when (tool) {
+        AtwTool.MESO -> List(value / 5) { 5 } + List(value % 5) { 1 }
+        AtwTool.CALCULI, AtwTool.SOROBAN ->
+            if (value >= 10) emptyList() else List(value / 5) { 5 } + List(value % 5) { 1 }
+        AtwTool.YUPANA ->
+            if (value >= 10) emptyList() else getMarkersForDigit(value).map { listOf(5, 3, 2, 1)[it - 1] }.sortedDescending()
+        else -> emptyList()
+    }
+    return if (parts.size > 1) "$value = ${parts.joinToString(" + ")}" else null
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun AtwExercise(tool: AtwTool, onSolved: () -> Unit) {
     val s = LocalUiStrings.current
     val xs = aroundTheWorldScreenStringsForLanguage(LocalAppLanguage.current)
 
-    fun randomTarget(): Int = Random.nextInt(1, 11)
+    // A group of knots of a quipu shows at most 9: the tens are tied higher on the string.
+    val maxValue = if (tool == AtwTool.QUIPU) 9 else 10
+    fun randomTarget(): Int = Random.nextInt(1, maxValue + 1)
 
     var target by remember { mutableIntStateOf(randomTarget()) }
     var seqStart by remember { mutableIntStateOf(Random.nextInt(1, 7)) }
@@ -872,6 +890,12 @@ private fun AtwExercise(tool: AtwTool, onSolved: () -> Unit) {
                 resetKey = exerciseKey,
                 onValueChange = { value = it.toInt() }
             )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "${s.common.value}: $value",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
         } else {
             Canvas(
                 modifier = Modifier
@@ -913,7 +937,7 @@ private fun AtwExercise(tool: AtwTool, onSolved: () -> Unit) {
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
-                IconButton(onClick = { if (!solved && value < 10) value++ }, enabled = !solved && value < 10) {
+                IconButton(onClick = { if (!solved && value < maxValue) value++ }, enabled = !solved && value < maxValue) {
                     Icon(
                         Icons.Filled.KeyboardArrowUp,
                         contentDescription = null,
@@ -928,19 +952,14 @@ private fun AtwExercise(tool: AtwTool, onSolved: () -> Unit) {
             modifier = Modifier.fillMaxWidth().bringIntoViewRequester(feedbackRequester),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-        if (solved) {
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = xs.correctMessage,
-                color = Color(0xFF2E7D32),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
+            val message = listOfNotNull(xs.correctMessage, atwSum(tool, effectiveTarget)).joinToString("\n")
+            Spacer(Modifier.height(8.dp))
+            ReservedMessage(
+                text = if (solved) message else null,
+                reserved = listOf(message)
             )
-        }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
 
         OutlinedButton(onClick = { newExercise() }) {
             Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(20.dp))

@@ -4,7 +4,6 @@ package com.historytracers.app.ui.features
 import androidx.compose.runtime.staticCompositionLocalOf
 
 data class AroundTheWorldScreenStrings(
-    val instruction: String,
     val missingInstruction: String,
     val correctMessage: String,
     val targetLabel: String,
@@ -12,26 +11,23 @@ data class AroundTheWorldScreenStrings(
 )
 
 val EnAroundTheWorldScreenStrings = AroundTheWorldScreenStrings(
-    instruction = "Represent the number %d with the tool below.",
-    missingInstruction = "Find the missing number in the sequence.",
+    missingInstruction = "Which number is missing?",
     correctMessage = "\uD83C\uDF89 Correct! You earned 2 points. \uD83C\uDF89",
-    targetLabel = "Represent: %d",
+    targetLabel = "Show the number %d",
     home = "Main Menu",
 )
 
 val PtAroundTheWorldScreenStrings = AroundTheWorldScreenStrings(
-    instruction = "Represente o n\u00famero %d com a ferramenta abaixo.",
-    missingInstruction = "Encontre o n\u00famero que falta na sequ\u00eancia.",
+    missingInstruction = "Qual n\u00famero est\u00e1 faltando?",
     correctMessage = "\uD83C\uDF89 Correto! Voc\u00ea ganhou 2 pontos. \uD83C\uDF89",
-    targetLabel = "Represente: %d",
+    targetLabel = "Mostre o n\u00famero %d",
     home = "Menu Principal",
 )
 
 val EsAroundTheWorldScreenStrings = AroundTheWorldScreenStrings(
-    instruction = "Representa el n\u00famero %d con la herramienta de abajo.",
-    missingInstruction = "Encuentra el n\u00famero que falta en la secuencia.",
+    missingInstruction = "\u00bfQu\u00e9 n\u00famero falta?",
     correctMessage = "\uD83C\uDF89 \u00a1Correcto! Ganaste 2 puntos. \uD83C\uDF89",
-    targetLabel = "Representa: %d",
+    targetLabel = "Muestra el n\u00famero %d",
     home = "Men\u00fa Principal",
 )
 

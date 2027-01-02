@@ -76,10 +76,10 @@ val EsSequenceGameDecimalOrderScreenStrings = SequenceGameDecimalOrderScreenStri
     newGame = "Nuevo juego",
     playAgain = "Jugar de nuevo",
     families = listOf(
-        "Quintillón", "Cuatrillón", "Trillón", "Billón",
+        "Trillón", "Mil billones", "Billón", "Mil millones",
         "Millón", "Mil", "Unidades",
         "Décimos", "Centésimos", "Milésimos",
-        "Millonésimos", "Billonésimos", "Trillonésimos",
+        "Millonésimos", "Milmillonésimos", "Billonésimos",
     ),
 )
 
