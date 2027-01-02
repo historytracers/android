@@ -49,7 +49,7 @@ private val CONTINUITY_CLASS = FillingSpacesClass(
     sectionId = CONTINUITY_SECTION_ID,
     texts = { language ->
         val strings = continuityScreenStringsForLanguage(language)
-        FillingSpacesClassTexts(strings.title, strings.wrongAnswerMessage, strings.scoreDoubledMessage)
+        FillingSpacesClassTexts(strings.title)
     },
     figure = { contentId -> ContinuityFigureFor(contentId) }
 )

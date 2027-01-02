@@ -28,7 +28,7 @@ private val NEW_FRONTIERS_CLASS = FillingSpacesClass(
     sectionId = NEW_FRONTIERS_SECTION_ID,
     texts = { language ->
         val strings = newFrontiersScreenStringsForLanguage(language)
-        FillingSpacesClassTexts(strings.title, strings.wrongAnswerMessage, strings.scoreDoubledMessage)
+        FillingSpacesClassTexts(strings.title)
     },
     figure = { contentId -> NewFrontiersFigureFor(contentId) }
 )

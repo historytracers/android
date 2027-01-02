@@ -59,7 +59,7 @@ private val GREATER_OR_SMALLER_REAL_CLASS = FillingSpacesClass(
     sectionId = GREATER_OR_SMALLER_REAL_SECTION_ID,
     // No yes/no question in this class, so there are no answer messages.
     texts = { language ->
-        FillingSpacesClassTexts(greaterOrSmallerRealScreenStringsForLanguage(language).title, "", "")
+        FillingSpacesClassTexts(greaterOrSmallerRealScreenStringsForLanguage(language).title)
     },
     figure = {}
 )

@@ -5,8 +5,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 
 data class MeasuringTwoDirectionsScreenStrings(
     val title: String,
-    val wrongAnswerMessage: String,
-    val scoreDoubledMessage: String,
     val labelOne: String,
     val labelTwo: String,
     val length: String,
@@ -19,8 +17,6 @@ data class MeasuringTwoDirectionsScreenStrings(
 
 val EnMeasuringTwoDirectionsScreenStrings = MeasuringTwoDirectionsScreenStrings(
     title = "Measuring in Two Directions",
-    wrongAnswerMessage = "This is not the expected answer. But you have learned something new, so we are going to reward you with 1 point in your score.",
-    scoreDoubledMessage = "Great! Because you answered correctly, your score for this screen will be doubled. Keep paying attention and learning!",
     labelOne = "1",
     labelTwo = "2",
     length = "Length",
@@ -33,8 +29,6 @@ val EnMeasuringTwoDirectionsScreenStrings = MeasuringTwoDirectionsScreenStrings(
 
 val PtMeasuringTwoDirectionsScreenStrings = MeasuringTwoDirectionsScreenStrings(
     title = "Medindo em duas direções",
-    wrongAnswerMessage = "Esta não é a resposta esperada. Mas você aprendeu algo novo, então ganhou 1 ponto.",
-    scoreDoubledMessage = "Ótimo! Como você respondeu corretamente, sua pontuação nesta tela será dobrada. Continue prestando atenção e aprendendo!",
     labelOne = "1",
     labelTwo = "2",
     length = "Comprimento",
@@ -47,8 +41,6 @@ val PtMeasuringTwoDirectionsScreenStrings = MeasuringTwoDirectionsScreenStrings(
 
 val EsMeasuringTwoDirectionsScreenStrings = MeasuringTwoDirectionsScreenStrings(
     title = "Midiendo en dos direcciones",
-    wrongAnswerMessage = "Esta no es la respuesta esperada. Pero has aprendido algo nuevo, así que vamos a recompensarte con 1 punto en tu puntuación.",
-    scoreDoubledMessage = "¡Genial! Como respondiste correctamente, tu puntuación en esta pantalla se duplicará. ¡Sigue prestando atención y aprendiendo!",
     labelOne = "1",
     labelTwo = "2",
     length = "Longitud",

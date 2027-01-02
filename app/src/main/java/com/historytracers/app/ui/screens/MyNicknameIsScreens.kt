@@ -43,7 +43,7 @@ private val MY_NICKNAME_IS_CLASS = FillingSpacesClass(
     sectionId = MY_NICKNAME_IS_SECTION_ID,
     texts = { language ->
         val strings = myNicknameIsScreenStringsForLanguage(language)
-        FillingSpacesClassTexts(strings.title, strings.wrongAnswerMessage, strings.scoreDoubledMessage)
+        FillingSpacesClassTexts(strings.title)
     },
     figure = { contentId -> MyNicknameIsFigureFor(contentId) }
 )

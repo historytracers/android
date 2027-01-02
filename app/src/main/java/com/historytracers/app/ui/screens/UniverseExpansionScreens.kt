@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.YesNoQuestion
 import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -286,15 +287,15 @@ fun UniverseExpansionScreen(
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth()
                         )
-                        Spacer(Modifier.height(16.dp))
-                        UniverseQuestionSection(
+                        YesNoQuestion(
                             correctAnswer = true,
                             wrongAnswerMessage = xs.wrongAnswerMessage,
-                            scoreDoubledMessage = xs.scoreDoubledMessage,
-                            onCorrect = {
-                                val awardKey = "universe_expansion_question"
-                                scope.launch { preferences.markScreenAwarded(awardKey) }
-                                onScoreChanged(currentScore + 1)
+                            onAnswered = { isCorrect ->
+                                if (isCorrect) {
+                                    val awardKey = "universe_expansion_question"
+                                    scope.launch { preferences.markScreenAwarded(awardKey) }
+                                    onScoreChanged(currentScore + 1)
+                                }
                             }
                         )
                     }
@@ -382,79 +383,6 @@ fun UniverseExpansionScreen(
                 sources = sources,
                 modifier = Modifier.lessonFooter(Alignment.BottomStart)
             )
-        }
-    }
-}
-
-@Composable
-private fun UniverseQuestionSection(
-    correctAnswer: Boolean,
-    wrongAnswerMessage: String,
-    scoreDoubledMessage: String,
-    onCorrect: () -> Unit
-) {
-    val s = LocalUiStrings.current
-    var selected by remember { mutableStateOf<String?>(null) }
-    var hasSubmitted by remember { mutableStateOf(false) }
-    var awarded by remember { mutableStateOf(false) }
-
-    fun submit(answer: String) {
-        selected = answer
-        hasSubmitted = true
-        if (!awarded) {
-            awarded = true
-            if ((answer == "yes") == correctAnswer) {
-                onCorrect()
-            }
-        }
-    }
-
-    if (!hasSubmitted) {
-        Row(
-            modifier = Modifier.keepButtonsWhole(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Button(
-                onClick = { submit("yes") },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF4CAF50),
-                    contentColor = Color.White
-                )
-            ) {
-                Text(s.common.yes)
-            }
-            Button(
-                onClick = { submit("no") },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF4CAF50),
-                    contentColor = Color.White
-                )
-            ) {
-                Text(s.common.no)
-            }
-        }
-    } else {
-        val isCorrect = (selected == "yes") == correctAnswer
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(horizontal = 16.dp)
-        ) {
-            Text(
-                text = if (isCorrect) "\uD83C\uDF89 ${s.common.correct} \uD83C\uDF89" else wrongAnswerMessage,
-                color = if (isCorrect) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
-            if (isCorrect) {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = scoreDoubledMessage,
-                    color = Color(0xFF2E7D32),
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center
-                )
-            }
         }
     }
 }

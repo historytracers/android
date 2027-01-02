@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.AnswerSection
 import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.LessonNavRow
 import com.historytracers.app.ui.components.ScreenBackButton
@@ -31,7 +32,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Book
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -307,7 +307,7 @@ private fun IbnAlHaythamContent(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            IbnAlHaythamAnswerSection(
+                            AnswerSection(
                                 content = content,
                                 onAnswered = { points -> award(points) }
                             )
@@ -479,65 +479,6 @@ private fun IbnAlHaythamBottomRow(content: SMGameContent, modifier: Modifier = M
                     .align(Alignment.BottomEnd)
                     .padding(bottom = 4.dp, end = 4.dp)
             )
-        }
-    }
-}
-
-@Composable
-private fun IbnAlHaythamAnswerSection(
-    content: SMGameContent,
-    onAnswered: (Int) -> Unit
-) {
-    val s = LocalUiStrings.current
-    val xs = ibnAlHaythamScreenStringsForLanguage(LocalAppLanguage.current)
-    var selected by remember { mutableStateOf<String?>(null) }
-    var awarded by remember { mutableStateOf(false) }
-    val correctAnswer = content.answer?.toString()?.lowercase()
-
-    fun submit(answer: String) {
-        if (awarded) return
-        selected = answer
-        awarded = true
-        onAnswered(if (answer == correctAnswer) content.score else content.score / 2)
-    }
-
-    Spacer(Modifier.height(12.dp))
-
-    val answer = selected
-    if (answer == null) {
-        val green = ButtonDefaults.buttonColors(
-            containerColor = Color(0xFF4CAF50),
-            contentColor = Color.White
-        )
-        Row(
-            modifier = Modifier.keepButtonsWhole(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Button(onClick = { submit("yes") }, colors = green) { Text(s.common.yes) }
-            Button(onClick = { submit("no") }, colors = green) { Text(s.common.no) }
-        }
-    } else {
-        val isCorrect = answer == correctAnswer
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(horizontal = 16.dp)
-        ) {
-            Text(
-                text = if (isCorrect) "🎉 ${s.common.correct} 🎉" else xs.wrongAnswerMessage,
-                color = if (isCorrect) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
-            if (isCorrect) {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = xs.scoreDoubledMessage,
-                    color = Color(0xFF2E7D32),
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center
-                )
-            }
         }
     }
 }

@@ -80,7 +80,7 @@ private val SEQUENCE_GAME_DECIMAL_ORDER_CLASS = FillingSpacesClass(
     sectionId = SEQUENCE_GAME_DECIMAL_ORDER_SECTION_ID,
     // No yes/no question in this class, so there are no answer messages.
     texts = { language ->
-        FillingSpacesClassTexts(sequenceGameDecimalOrderScreenStringsForLanguage(language).title, "", "")
+        FillingSpacesClassTexts(sequenceGameDecimalOrderScreenStringsForLanguage(language).title)
     },
     figure = { contentId -> if (contentId == FAMILIES_ID) FamiliesTable() }
 )

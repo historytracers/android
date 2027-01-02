@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.AnswerSection
 import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -25,7 +26,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.historytracers.app.data.ContentRepository
@@ -43,7 +43,6 @@ import com.historytracers.app.ui.components.drawYupanaRow
 import com.historytracers.app.ui.features.reverseMovementScreenStringsForLanguage
 import com.historytracers.app.ui.features.yupanaSharedStringsForLanguage
 import com.historytracers.common.HTSource
-import com.historytracers.common.SMGameContent
 import com.historytracers.common.SMGameFile
 import com.historytracers.app.ui.components.keepButtonsWhole
 import com.historytracers.app.ui.components.safeOpenUri
@@ -550,7 +549,7 @@ private fun ReverseMovementGameContent(
                     }
 
                     if (content.answer != null) {
-                        ReverseMovementAnswerSection(
+                        AnswerSection(
                             content = content,
                             onAnswered = { points -> award(points) }
                         )
@@ -628,82 +627,6 @@ private fun ReverseMovementGameContent(
                 ReverseMovementSourcesMenu(
                     sources = sources,
                     modifier = Modifier.lessonFooter(Alignment.BottomStart)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ReverseMovementAnswerSection(
-    content: SMGameContent,
-    onAnswered: (Int) -> Unit
-) {
-    val s = LocalUiStrings.current
-    val xs = reverseMovementScreenStringsForLanguage(LocalAppLanguage.current)
-    var selected by remember { mutableStateOf<String?>(null) }
-    var hasSubmitted by remember { mutableStateOf(false) }
-
-    val correctAnswer = when (val answer = content.answer) {
-        is Boolean -> answer
-        is String -> answer.equals("yes", ignoreCase = true)
-        else -> null
-    }
-
-    fun submit(answer: String) {
-        selected = answer
-        hasSubmitted = true
-        val answeredCorrectly = correctAnswer != null && (answer == "yes") == correctAnswer
-        val points = if (answeredCorrectly) content.score else maxOf(content.score / 2, 1)
-        onAnswered(points)
-    }
-
-    Spacer(Modifier.height(16.dp))
-
-    if (!hasSubmitted) {
-        Row(
-            modifier = Modifier.keepButtonsWhole(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Button(
-                onClick = { submit("yes") },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF4CAF50),
-                    contentColor = Color.White
-                )
-            ) {
-                Text(s.common.yes)
-            }
-            Button(
-                onClick = { submit("no") },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF4CAF50),
-                    contentColor = Color.White
-                )
-            ) {
-                Text(s.common.no)
-            }
-        }
-    } else {
-        val isCorrect = (selected == "yes") == correctAnswer
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(horizontal = 16.dp)
-        ) {
-            Text(
-                text = if (isCorrect) "\uD83C\uDF89 ${s.common.correct} \uD83C\uDF89" else xs.wrongAnswerMessage,
-                color = if (isCorrect) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
-            if (isCorrect) {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = xs.scoreDoubledMessage,
-                    color = Color(0xFF2E7D32),
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center
                 )
             }
         }

@@ -79,6 +79,7 @@ import com.historytracers.app.data.UserPreferences
 import com.historytracers.app.ui.LocalAppCalendar
 import com.historytracers.app.ui.LocalAppLanguage
 import com.historytracers.app.ui.LocalUiStrings
+import com.historytracers.app.ui.components.AnswerSection
 import com.historytracers.app.ui.components.AutoSizeTitleText
 import com.historytracers.app.ui.components.DateUtils
 import com.historytracers.app.ui.components.HtmlRenderer
@@ -599,7 +600,7 @@ internal fun SourcesGameTextScreen(
                 ) {
                     SourcesGameTexts(content)
                     if (content.answer != null) {
-                        SourcesGameAnswerSection(
+                        AnswerSection(
                             content = content,
                             onAnswered = { points -> award(points) }
                         )
@@ -621,66 +622,6 @@ internal fun SourcesGameTextScreen(
                 SourcesGameBottomRow(
                     content = content,
                     modifier = Modifier.lessonFooter(Alignment.BottomStart)
-                )
-            }
-        }
-    }
-}
-
-/** Yes/No buttons of a question screen; the result is shown once, below the question. */
-@Composable
-private fun SourcesGameAnswerSection(
-    content: SMGameContent,
-    onAnswered: (Int) -> Unit
-) {
-    val s = LocalUiStrings.current
-    val xs = sourcesGameStringsForLanguage(LocalAppLanguage.current)
-    var selected by remember { mutableStateOf<String?>(null) }
-    var awarded by remember { mutableStateOf(false) }
-    val correctAnswer = content.answer?.toString()?.lowercase()
-
-    fun submit(answer: String) {
-        if (awarded) return
-        selected = answer
-        awarded = true
-        onAnswered(if (answer == correctAnswer) content.score else content.score / 2)
-    }
-
-    Spacer(Modifier.height(12.dp))
-
-    val answer = selected
-    if (answer == null) {
-        val green = ButtonDefaults.buttonColors(
-            containerColor = Color(0xFF4CAF50),
-            contentColor = Color.White
-        )
-        Row(
-            modifier = Modifier.keepButtonsWhole(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Button(onClick = { submit("yes") }, colors = green) { Text(s.common.yes) }
-            Button(onClick = { submit("no") }, colors = green) { Text(s.common.no) }
-        }
-    } else {
-        val isCorrect = answer == correctAnswer
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(horizontal = 16.dp)
-        ) {
-            Text(
-                text = if (isCorrect) "🎉 ${s.common.correct} 🎉" else xs.wrongAnswerMessage,
-                color = if (isCorrect) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
-            if (isCorrect) {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = xs.scoreDoubledMessage,
-                    color = Color(0xFF2E7D32),
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center
                 )
             }
         }

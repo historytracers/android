@@ -25,8 +25,6 @@ data class SourcesGameStrings(
     val firstTryScore: String,
     val playAgain: String,
     /** Feedback of the yes/no questions of the introduction. */
-    val wrongAnswerMessage: String,
-    val scoreDoubledMessage: String,
 )
 
 val EnSourcesGameStrings = SourcesGameStrings(
@@ -34,8 +32,6 @@ val EnSourcesGameStrings = SourcesGameStrings(
     questionProgress = "Question %d of %d",
     firstTryScore = "You answered %d of %d questions correctly on the first try.",
     playAgain = "Play again",
-    wrongAnswerMessage = "This is not the expected answer. But you have learned something new, so we are going to reward you with 1 point in your score.",
-    scoreDoubledMessage = "Great! Because you answered correctly, your score for this screen will be doubled. Keep paying attention and learning!",
 )
 
 val PtSourcesGameStrings = SourcesGameStrings(
@@ -43,8 +39,6 @@ val PtSourcesGameStrings = SourcesGameStrings(
     questionProgress = "Pergunta %d de %d",
     firstTryScore = "Você respondeu corretamente %d de %d perguntas na primeira tentativa.",
     playAgain = "Jogar de novo",
-    wrongAnswerMessage = "Esta não é a resposta esperada. Mas você aprendeu algo novo, então ganhou 1 ponto.",
-    scoreDoubledMessage = "Ótimo! Como você respondeu corretamente, sua pontuação nesta tela será dobrada. Continue prestando atenção e aprendendo!",
 )
 
 val EsSourcesGameStrings = SourcesGameStrings(
@@ -52,8 +46,6 @@ val EsSourcesGameStrings = SourcesGameStrings(
     questionProgress = "Pregunta %d de %d",
     firstTryScore = "Respondiste correctamente %d de %d preguntas en el primer intento.",
     playAgain = "Jugar de nuevo",
-    wrongAnswerMessage = "Esta no es la respuesta esperada. Pero has aprendido algo nuevo, así que vamos a recompensarte con 1 punto en tu puntuación.",
-    scoreDoubledMessage = "¡Genial! Como respondiste correctamente, tu puntuación en esta pantalla se duplicará. ¡Sigue prestando atención y aprendiendo!",
 )
 
 val LocalSourcesGameStrings = staticCompositionLocalOf { EnSourcesGameStrings }

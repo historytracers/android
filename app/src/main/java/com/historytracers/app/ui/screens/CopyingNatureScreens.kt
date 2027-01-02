@@ -41,7 +41,7 @@ private val COPYING_NATURE_CLASS = FillingSpacesClass(
     sectionId = COPYING_NATURE_SECTION_ID,
     texts = { language ->
         val strings = copyingNatureScreenStringsForLanguage(language)
-        FillingSpacesClassTexts(strings.title, strings.wrongAnswerMessage, strings.scoreDoubledMessage)
+        FillingSpacesClassTexts(strings.title)
     },
     figure = { contentId -> CopyingNatureFigureFor(contentId) }
 )

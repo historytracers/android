@@ -7,6 +7,8 @@ data class AppCommonStrings(
     val breakTime: String, val breakTimeDesc: String, val minutes: String,
     val all: String, val exercises: String, val yes: String, val no: String,
     val correct: String, val incorrect: String, val retry: String,
+    // Results of the Yes/No questions, shown by components/AnswerSection.kt.
+    val wrongAnswerMessage: String, val scoreDoubledMessage: String,
     val tryAgain: String, val score: String,
     val step: String, val previous: String, val next: String, val jump: String,
     val selectLevel: String, val answer: String, val unknown: String,
