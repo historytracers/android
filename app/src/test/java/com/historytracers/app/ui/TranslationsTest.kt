@@ -19,6 +19,18 @@ import com.historytracers.app.ui.features.theZeroScreenStringsForLanguage
 import com.historytracers.app.ui.features.towardInfinityScreenStringsForLanguage
 import com.historytracers.app.ui.features.whereAreTheyScreenStringsForLanguage
 import com.historytracers.app.ui.features.whoAmIScreenStringsForLanguage
+import com.historytracers.app.ui.features.advancingAndComplementingScreenStringsForLanguage
+import com.historytracers.app.ui.features.carryOrNotCarryScreenStringsForLanguage
+import com.historytracers.app.ui.features.carryingInAdditionScreenStringsForLanguage
+import com.historytracers.app.ui.features.orderOfAdditionScreenStringsForLanguage
+import com.historytracers.app.ui.features.playingWithAxiomsScreenStringsForLanguage
+import com.historytracers.app.ui.features.practicingAdditionChosenScreenStringsForLanguage
+import com.historytracers.app.ui.features.practicingAdditionRoadScreenStringsForLanguage
+import com.historytracers.app.ui.features.practicingAdditionTypedScreenStringsForLanguage
+import com.historytracers.app.ui.features.roadToSomewhereScreenStringsForLanguage
+import com.historytracers.app.ui.features.runningAmongNumbersScreenStringsForLanguage
+import com.historytracers.app.ui.features.sunTzuAdditionScreenStringsForLanguage
+import com.historytracers.app.ui.features.walkAmongNumbersScreenStringsForLanguage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -129,6 +141,20 @@ class TranslationsTest {
             assertEquals(whereAreTheyScreenStringsForLanguage(language).title, firstSteps.whereAreThey)
             assertEquals(towardInfinityScreenStringsForLanguage(language).title, hub.goingToInfinity)
             assertEquals(familyPart1ScreenStringsForLanguage(language).title, hub.familyPart1)
+
+            val road = roadToSomewhereScreenStringsForLanguage(language)
+            assertEquals(hub.aRoadToSomewhere, road.title)
+            assertEquals(walkAmongNumbersScreenStringsForLanguage(language).title, road.walkAmongNumbers)
+            assertEquals(carryingInAdditionScreenStringsForLanguage(language).title, road.carryingInAddition)
+            assertEquals(orderOfAdditionScreenStringsForLanguage(language).title, road.theOrderOfAddition)
+            assertEquals(playingWithAxiomsScreenStringsForLanguage(language).title, road.playingWithAxioms)
+            assertEquals(runningAmongNumbersScreenStringsForLanguage(language).title, road.runningAmongNumbers)
+            assertEquals(advancingAndComplementingScreenStringsForLanguage(language).title, road.advancingAndComplementing)
+            assertEquals(carryOrNotCarryScreenStringsForLanguage(language).title, road.carryOrNotCarry)
+            assertEquals(sunTzuAdditionScreenStringsForLanguage(language).title, road.sunTzuAddition)
+            assertEquals(practicingAdditionRoadScreenStringsForLanguage(language).title, road.practicingAddition)
+            assertEquals(practicingAdditionTypedScreenStringsForLanguage(language).title, road.practicingAdditionTyped)
+            assertEquals(practicingAdditionChosenScreenStringsForLanguage(language).title, road.practicingAdditionChosen)
         }
     }
 }

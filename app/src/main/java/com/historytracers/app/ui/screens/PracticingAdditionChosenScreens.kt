@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.ReservedMessage
 import com.historytracers.app.ui.components.LessonFrame
 import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
@@ -566,6 +567,16 @@ fun PracticingAdditionChosenGameScreen(
                     Spacer(Modifier.height(16.dp))
 
                     Text(
+                        text = xs.description,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp)
+                    )
+
+                    Spacer(Modifier.height(16.dp))
+
+                    Text(
                         text = xs.setupTitle,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
@@ -660,6 +671,26 @@ fun PracticingAdditionChosenGameScreen(
                     Spacer(Modifier.height(12.dp))
 
                     val currentOrder = chosenOrderName(current.column)
+                    // The messages this column can show: the space of the largest one is reserved.
+                    val columnSum = current.sum
+                    val complement = if (current.base < 10) 10 - current.base else 0
+                    val wrongDigitMessage = when {
+                        current.base >= 10 ->
+                            xs.wrongDigitOver.format(current.base, current.addendDigit, currentOrder)
+                        current.addendDigit >= complement ->
+                            xs.wrongDigitTen.format(current.base, current.addendDigit, complement, currentOrder)
+                        else ->
+                            xs.wrongDigitBelow.format(current.base, current.addendDigit, complement, currentOrder)
+                    }
+                    val wrongCarryMessage = xs.wrongCarry.format(current.base, current.addendDigit)
+                    val explanation = (if (columnSum >= 10) xs.msgCarry else xs.msgNoCarry)
+                        .format(current.base, current.addendDigit, columnSum, columnSum % 10, currentOrder)
+                    val correctMessage = if (current.column >= current.columns - 1) {
+                        xs.perfect.format(current.first, current.addend, current.first + current.addend) +
+                            "\n" + explanation
+                    } else {
+                        xs.congrats + "\n" + explanation
+                    }
                     val question = xs.questionTemplate.format(
                         currentOrder,
                         current.base,
@@ -707,68 +738,20 @@ fun PracticingAdditionChosenGameScreen(
                                     val sum = current.sum
                                     val correctDigit = sum % 10
                                     val correctCarry = if (sum >= 10) 1 else 0
-                                    val complement = if (current.base < 10) 10 - current.base else 0
                                     val digitOk = newDigit.isNotEmpty() &&
                                         newDigit.toIntOrNull() == correctDigit
                                     val carryOk = !current.carryNeeded ||
                                         (carryText.isNotEmpty() &&
                                             carryText.toIntOrNull() == correctCarry)
                                     if (newDigit.isNotEmpty() && !digitOk) {
-                                        feedback = when {
-                                            current.base >= 10 -> xs.wrongDigitOver.format(
-                                                current.base,
-                                                current.addendDigit,
-                                                currentOrder
-                                            )
-                                            current.addendDigit >= complement -> xs.wrongDigitTen.format(
-                                                current.base,
-                                                current.addendDigit,
-                                                complement,
-                                                currentOrder
-                                            )
-                                            else -> xs.wrongDigitBelow.format(
-                                                current.base,
-                                                current.addendDigit,
-                                                complement,
-                                                currentOrder
-                                            )
-                                        }
+                                        feedback = wrongDigitMessage
                                         feedbackIsError = true
                                     } else if (current.carryNeeded && carryText.isNotEmpty() && !carryOk) {
-                                        feedback = xs.wrongCarry.format(
-                                            current.base,
-                                            current.addendDigit
-                                        )
+                                        feedback = wrongCarryMessage
                                         feedbackIsError = true
                                     } else if (digitOk && carryOk) {
-                                        val isLast = current.column >= current.columns - 1
                                         state = current.resolve()
-                                        val explanation = if (sum >= 10) {
-                                            xs.msgCarry.format(
-                                                current.base,
-                                                current.addendDigit,
-                                                sum,
-                                                sum % 10,
-                                                currentOrder
-                                            )
-                                        } else {
-                                            xs.msgNoCarry.format(
-                                                current.base,
-                                                current.addendDigit,
-                                                sum,
-                                                sum % 10,
-                                                currentOrder
-                                            )
-                                        }
-                                        feedback = if (isLast) {
-                                            xs.perfect.format(
-                                                current.first,
-                                                current.addend,
-                                                current.first + current.addend
-                                            ) + "\n" + explanation
-                                        } else {
-                                            xs.congrats + "\n" + explanation
-                                        }
+                                        feedback = correctMessage
                                         feedbackIsError = false
                                     } else {
                                         feedback = ""
@@ -788,40 +771,11 @@ fun PracticingAdditionChosenGameScreen(
                                         (newCarry.isNotEmpty() &&
                                             newCarry.toIntOrNull() == correctCarry)
                                     if (current.carryNeeded && newCarry.isNotEmpty() && !carryOk) {
-                                        feedback = xs.wrongCarry.format(
-                                            current.base,
-                                            current.addendDigit
-                                        )
+                                        feedback = wrongCarryMessage
                                         feedbackIsError = true
                                     } else if (digitOk && carryOk) {
-                                        val isLast = current.column >= current.columns - 1
                                         state = current.resolve()
-                                        val explanation = if (sum >= 10) {
-                                            xs.msgCarry.format(
-                                                current.base,
-                                                current.addendDigit,
-                                                sum,
-                                                sum % 10,
-                                                currentOrder
-                                            )
-                                        } else {
-                                            xs.msgNoCarry.format(
-                                                current.base,
-                                                current.addendDigit,
-                                                sum,
-                                                sum % 10,
-                                                currentOrder
-                                            )
-                                        }
-                                        feedback = if (isLast) {
-                                            xs.perfect.format(
-                                                current.first,
-                                                current.addend,
-                                                current.first + current.addend
-                                            ) + "\n" + explanation
-                                        } else {
-                                            xs.congrats + "\n" + explanation
-                                        }
+                                        feedback = correctMessage
                                         feedbackIsError = false
                                     } else {
                                         feedback = ""
@@ -834,20 +788,22 @@ fun PracticingAdditionChosenGameScreen(
 
                     Spacer(Modifier.height(12.dp))
 
+                    // Above the squares, so the keyboard does not hide the tip.
+                    ReservedMessage(
+                        text = feedback.ifEmpty { null },
+                        reserved = listOfNotNull(
+                            wrongDigitMessage,
+                            if (current.carryNeeded) wrongCarryMessage else null,
+                            correctMessage
+                        ),
+                        color = if (feedbackIsError) MaterialTheme.colorScheme.error else ChosenGreenDark,
+                        contentAlignment = Alignment.TopCenter,
+                        modifier = Modifier.padding(horizontal = 20.dp)
+                    )
+
+                    Spacer(Modifier.height(12.dp))
+
                     ChosenColumnSquares(state = current, digitText = digitText)
-
-                    if (feedback.isNotEmpty()) {
-                        Spacer(Modifier.height(12.dp))
-
-                        Text(
-                            text = feedback,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
-                            color = if (feedbackIsError) MaterialTheme.colorScheme.error else ChosenGreenDark,
-                            modifier = Modifier.padding(horizontal = 20.dp)
-                        )
-                    }
 
                     if (current.answered) {
                         Spacer(Modifier.height(12.dp))

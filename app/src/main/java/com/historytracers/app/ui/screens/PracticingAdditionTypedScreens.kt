@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.historytracers.app.ui.screens
 
+import com.historytracers.app.ui.components.ReservedMessage
 import com.historytracers.app.ui.components.ScreenBackButton
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -91,8 +92,9 @@ private data class TypedAdditionState(
     val sum: Int get() = base + addendDigit
 }
 
+/** The digits of [value], from the units to the hundreds (the order of the columns). */
 private fun typedDigits(value: Int): List<Int> =
-    listOf(value / 100, (value / 10) % 10, value % 10)
+    listOf(value % 10, (value / 10) % 10, value / 100)
 
 private fun TypedAdditionState.setupColumn(): TypedAdditionState {
     val columnBase = firstDigits[column] + incoming
@@ -226,7 +228,7 @@ fun PracticingAdditionTypedIntroScreen(
                 Spacer(Modifier.height(16.dp))
 
                 Text(
-                    text = xs.checkingBody,
+                    text = xs.complementBody,
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -236,7 +238,7 @@ fun PracticingAdditionTypedIntroScreen(
                 Spacer(Modifier.height(16.dp))
 
                 Text(
-                    text = xs.complementBody,
+                    text = xs.checkingBody,
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -624,9 +626,20 @@ fun PracticingAdditionTypedGameScreen(
     val complement = if (state.base < 10) 10 - state.base else 0
     val lastColumnDone = state.answered && state.column >= TYPED_ADD_DIGITS - 1
 
+    // The messages this column can show: the space of the largest one is reserved on the page.
+    val sum = state.sum
+    val wrongDigitMessage = xs.wrongDigit.format(state.base, complement, currentOrder)
+    val wrongCarryMessage = xs.wrongCarry.format(state.base, state.addendDigit)
+    val explanation = (if (sum >= 10) xs.msgCarry else xs.msgNoCarry)
+        .format(state.base, state.addendDigit, sum, sum % 10, currentOrder)
+    val correctMessage = if (state.column >= TYPED_ADD_DIGITS - 1) {
+        xs.perfect.format(state.first, state.addend, state.first + state.addend) + "\n" + explanation
+    } else {
+        xs.congrats + "\n" + explanation
+    }
+
     fun evaluate(newDigit: String, newCarry: String) {
         if (state.answered) return
-        val sum = state.sum
         val correctDigit = sum % 10
         val correctCarry = if (sum >= 10) 1 else 0
         val digitOk = newDigit.isNotEmpty() && newDigit.toIntOrNull() == correctDigit
@@ -634,28 +647,14 @@ fun PracticingAdditionTypedGameScreen(
             (newCarry.isNotEmpty() && newCarry.toIntOrNull() == correctCarry)
 
         if (newDigit.isNotEmpty() && !digitOk) {
-            feedback = xs.wrongDigit.format(state.base, complement, currentOrder)
+            feedback = wrongDigitMessage
             feedbackIsError = true
-            return
-        }
-        if (state.carryNeeded && newCarry.isNotEmpty() && !carryOk) {
-            feedback = xs.wrongCarry.format(state.base, state.addendDigit)
+        } else if (state.carryNeeded && newCarry.isNotEmpty() && !carryOk) {
+            feedback = wrongCarryMessage
             feedbackIsError = true
-            return
-        }
-        if (digitOk && carryOk) {
-            val isLast = state.column >= TYPED_ADD_DIGITS - 1
+        } else if (digitOk && carryOk) {
             state = state.resolve()
-            val explanation = if (sum >= 10) {
-                xs.msgCarry.format(state.base, state.addendDigit, sum, sum % 10, currentOrder)
-            } else {
-                xs.msgNoCarry.format(state.base, state.addendDigit, sum, sum % 10, currentOrder)
-            }
-            feedback = if (isLast) {
-                xs.perfect.format(state.first, state.addend, state.first + state.addend) + "\n" + explanation
-            } else {
-                xs.congrats + "\n" + explanation
-            }
+            feedback = correctMessage
             feedbackIsError = false
         } else {
             feedback = ""
@@ -777,20 +776,22 @@ fun PracticingAdditionTypedGameScreen(
 
                 Spacer(Modifier.height(12.dp))
 
+                // Above the squares, so the keyboard does not hide the tip.
+                ReservedMessage(
+                    text = feedback.ifEmpty { null },
+                    reserved = listOfNotNull(
+                        wrongDigitMessage,
+                        if (state.carryNeeded) wrongCarryMessage else null,
+                        correctMessage
+                    ),
+                    color = if (feedbackIsError) MaterialTheme.colorScheme.error else TypedGreenDark,
+                    contentAlignment = Alignment.TopCenter,
+                    modifier = Modifier.padding(horizontal = 20.dp)
+                )
+
+                Spacer(Modifier.height(12.dp))
+
                 TypedColumnSquares(state = state, digitText = digitText)
-
-                if (feedback.isNotEmpty()) {
-                    Spacer(Modifier.height(12.dp))
-
-                    Text(
-                        text = feedback,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                        color = if (feedbackIsError) MaterialTheme.colorScheme.error else TypedGreenDark,
-                        modifier = Modifier.padding(horizontal = 20.dp)
-                    )
-                }
 
                 if (state.answered) {
                     Spacer(Modifier.height(12.dp))
